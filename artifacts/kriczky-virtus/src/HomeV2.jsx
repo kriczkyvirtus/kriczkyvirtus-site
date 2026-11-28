@@ -91,22 +91,22 @@ const PAINS = [
 const PATH = [
   { n: "01", tone: T.gold, icon: "/icons/reinvest-harvest/c1.png", tag: "Free · about 7 minutes",
     t: "Take the Reinvest or Harvest Scorecard",
-    d: "Twenty questions on the business and your personal wealth. You get a report that shows which way your next dollar of profit should go, and why.",
+    d: "Find out whether your next dollar of profit should go back into the business or out to you, and what to fix first. So you stop deciding on gut feel.",
     href: "/reinvest-harvest", cta: "Take the scorecard" },
   { n: "02", tone: T.gold, icon: "/icons/reinvest-harvest/c3.png", tag: "In person · one afternoon",
     t: "Come to a Reinvest or Harvest Workshop",
-    d: "Twenty owners, one afternoon in West Chester. Work Stations 01 to 03 on your own numbers and leave with a written 90-day plan.",
+    d: "Spend one afternoon on your own numbers with twenty owners and leave with a written 90-day plan. So next quarter goes to the moves that matter, not the loudest fire.",
     href: "/workshop-rh", cta: "See the workshop" },
   { n: "03", tone: T.green, icon: "/icons/roadmap-system/get-green.png", tag: "One to one · 60 minutes",
     t: "Book your Execution Debrief",
-    d: "After the workshop, we decide together what gets executed first, how you’ll know it’s working, and where it fits in the next 24 months.",
+    d: "Decide what gets done first and how you’ll know it’s working week by week. So your plan doesn’t stall in the first month, when most plans quietly stop.",
     href: null, cta: "Booked at the workshop" },
 ];
 
 const LEAVE_WITH = [
-  ["Stations 01 to 03, done", "Reinvest or Harvest, Know Your Numbers, and Find The Constraint, worked on your numbers rather than in theory."],
-  ["Your 90-day sprint", "Three moves, the weekly signal that tells you each one is working, and what you do before Friday."],
-  ["Your workbook and Sprint Ledger", "A workbook printed with your name on the cover, and the Ledger you bring back every quarter."],
+  ["Clarity on where the money goes", "Reinvest or harvest, your real numbers and the one constraint capping growth, worked out on your business instead of in theory. So you stop spreading money across problems you don’t have yet."],
+  ["A 90-day plan you’ll actually run", "Three moves, plus the weekly signal that tells you each one is working. So you know by week two, not day 90, and fix course while it’s cheap."],
+  ["Something that keeps you on track", "A workbook printed with your name on it, and a Sprint Ledger you bring back every quarter. So progress compounds instead of starting over each quarter."],
 ];
 
 const TEAM = [
@@ -117,19 +117,19 @@ const TEAM = [
 
 const WAYS = [
   { n: "01", tone: T.gold, name: "Clarity Partner", tag: "1-on-1",
-    d: "Someone working inside your business with you, so your constraint gets removed instead of just discussed. Eight 90-day sprints over 24 months.",
-    pts: ["Monthly 1-1 working sessions, plus the biweekly semi-private sessions",
-          "A Customized Value Enhancement Playbook, with its execution overseen",
-          "Your CPA, attorney and financial advisor aligned to one plan",
+    d: "Your constraint gets removed instead of just discussed, with someone working inside the business with you. So growth stops depending on you finding the time.",
+    pts: ["Your constraint worked every two weeks, not only when you find time",
+          "A playbook built for your business, with its execution overseen so it actually gets done",
+          "Your CPA, attorney and financial advisor on one plan, so you stop being the go-between",
           "Everything in the Virtus Collective"],
     price: "$36,000", per: "/ year", note: "Billed $3,000 monthly. No contract, no minimum term. Only 3 spots open right now.",
     href: "/free-session", cta: "Book a free working session" },
   { n: "02", tone: T.green, name: "The Virtus Collective", tag: "Semi-private",
-    d: "A room of owners solving the same problems you are, so you keep making real progress between workshops.",
-    pts: ["Biweekly sessions with ten owners in your revenue tier",
-          "A seat at every quarterly Reinvest or Harvest workshop",
-          "Monthly invite-only happy hours, with a guest invite each time",
-          "Monthly Sales Q&A and quarterly Sales Deep-Dive Trainings"],
+    d: "A room of owners solving the same problems you are. So you keep making progress between workshops instead of drifting back into firefighting.",
+    pts: ["Accountability every two weeks from ten owners at your stage",
+          "Every quarterly workshop, so each 90 days starts with a plan",
+          "A straight answer at the monthly happy hour, the month the question comes up",
+          "Sales training, so growth doesn’t run through you"],
     pre: "Starting at", price: "$797", per: "/ month", note: "Locked for as long as you stay. The price rises after the first 20 members.",
     href: "/cohort", cta: "Apply for a seat" },
   { n: "03", tone: T.cyan, name: "Wealth clients", tag: "Separate firm",
@@ -183,7 +183,7 @@ export default function HomeV2() {
             <div style={KICKER}>For owners doing $1M–$10M a year</div>
             <h1 style={H1}>Grow the business. Build the outside. <span style={EM}>Keep it all aligned.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,2.3vw,20.5px)", lineHeight: 1.55, marginTop: 22, maxWidth: 620 }}>
-              Your business strategy, wealth strategy and tax strategy should compound together, not silently sabotage each other. We build them as one plan, run by one team, one 90-day sprint at a time.
+              When your business, wealth and tax plans pull in different directions, you work harder and keep less. We build them as one plan, run by one team, so every dollar you reinvest has a reason behind it and your freedom grows alongside the company instead of waiting on it.
             </p>
             <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 30 }}>
               <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
@@ -231,7 +231,7 @@ export default function HomeV2() {
       <Sec id="roadmap" style={{ paddingTop: 0 }}>
         <div style={wrap}>
           <Head kicker="The Owner’s Virtus Roadmap" center
-            sub="Six stations, from where you are today to work being optional. Each one feeds the next, and every owner we work with is somewhere on this map.">
+            sub="Six stations, from where you are today to work being optional. Knowing which one you’re at tells you what to work on now and what can wait, so you stop paying for problems you don’t have yet.">
             One map for the business <span style={EM}>and your wealth</span>
           </Head>
           <div style={{ marginTop: "clamp(18px,3vw,34px)" }}><RoadmapSystem onCta={toWorkshop} /></div>
@@ -241,7 +241,7 @@ export default function HomeV2() {
       {/* ── HOW IT STARTS ── */}
       <Sec id="start" style={{ paddingTop: 0 }}>
         <div style={wrap}>
-          <Head kicker="How it starts" center sub="Three steps, in order. Most owners start with the scorecard; some come straight to a workshop.">
+          <Head kicker="How it starts" center sub="Three steps that take you from guessing to a plan you trust. Most owners start with the scorecard; some come straight to a workshop.">
             From your first answer to <span style={EM}>a plan you run</span>
           </Head>
           <div className="hv-grid3 hv-path" style={{ marginTop: 40 }}>
@@ -279,7 +279,7 @@ export default function HomeV2() {
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
             <Head kicker="Reinvest or Harvest Workshop">Not notes. <span style={EM}>A plan.</span></Head>
             <p style={{ ...P, marginBottom: 18 }}>
-              One afternoon, twenty owners, in person in West Chester. Lunch through happy hour. You work on your own business with your own numbers, and you leave knowing exactly what happens in the next 90 days.
+              One afternoon in West Chester, lunch through happy hour, with twenty owners at your stage. You work on your own business with your own numbers, so you leave knowing exactly what to do in the next 90 days, and what to stop doing.
             </p>
             {LEAVE_WITH.map(([t, d], i) => (
               <div key={t} style={{ display: "flex", gap: 14, padding: "13px 0", borderTop: i ? `1px solid ${C.ruleLight}` : "none" }}>
@@ -304,7 +304,7 @@ export default function HomeV2() {
       <Sec id="office" style={{ paddingTop: 0 }}>
         <div style={wrap}>
           <Head kicker="How clients work with me" center
-            sub="Your reinvestment goes to your highest-return opportunities, and you build personal financial freedom without slowing the business down. One plan, run by one team.">
+            sub="One plan, run by one team, so your reinvestment goes to your highest-return opportunities and you build personal freedom without slowing the business down. And you stop being the go-between for five advisors who never talk to each other.">
             The Owner&rsquo;s <span style={EM}>Office</span>
           </Head>
 
@@ -397,7 +397,7 @@ export default function HomeV2() {
             <h2 style={{ ...H2, fontSize: "clamp(30px,4.4vw,46px)" }}>A quarterback for every domain of <span style={EM}>your wealth</span></h2>
             <p style={P}>I started as an aerospace engineer, co-leading a team of 25: hiring, scaling the team, and building the comp plans to help keep them. Then I left to build my own business.</p>
             <p style={{ ...P, marginTop: 12, color: C.ink1 }}>Working with business owners taught me one thing above everything else: <strong style={{ color: T.gold.ink, fontWeight: 700 }}>roughly 80% of an owner&rsquo;s net worth sits inside the business.</strong> Almost nobody helps with that 80%, let alone gets it rowing in the same direction as the other 20%.</p>
-            <p style={{ ...P, marginTop: 12 }}>My job is to keep your business, your wealth and your existing advisors working on one plan, so you can run the company instead of coordinating everyone around it.</p>
+            <p style={{ ...P, marginTop: 12 }}>My job is to keep your business, your wealth and your existing advisors working on one plan. So you get to run the company instead of coordinating everyone around it, and what you build inside the business turns into freedom outside it.</p>
             <p style={{ fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, fontSize: 24, color: C.ink1, margin: "20px 0 0" }}>
               Edward Kriczky, <span style={{ color: T.gold.ink }}>CEPA&reg;</span></p>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase", color: C.ink3, marginTop: 2 }}>Founder, Kriczky Virtus</div>
@@ -408,14 +408,14 @@ export default function HomeV2() {
       {/* ── FREE TOOLS ── */}
       <Sec id="tools" style={{ paddingTop: 0 }}>
         <div style={wrap}>
-          <Head kicker="Not ready for a room yet?" center sub="Start on your own. Each tool gives you a report on your own business, and none of them ask for a credit card.">
+          <Head kicker="Not ready for a room yet?" center sub="Start on your own tonight. In a few minutes, see what’s working, what’s quietly costing you and what to fix first. No credit card.">
             Start with a <span style={EM}>free tool</span>
           </Head>
           <div className="hv-grid3" style={{ marginTop: 36 }}>
             {[
-              { icon: "/icons/reinvest-harvest/c1.png", t: "Reinvest or Harvest Scorecard", d: "Should your next dollar of profit go back into the business or out to you? Twenty questions, about 7 minutes.", href: "/reinvest-harvest", cta: "Take the scorecard" },
-              { icon: "/icons/reinvest-harvest/c2.png", t: "Recurring Revenue Roadmap", d: "Score your business across the 12 C’s of recurring revenue and see which ones would make your revenue more predictable.", href: "/12cs-recurring-revenue", cta: "Score your revenue" },
-              { icon: "/icons/reinvest-harvest/c3.png", t: "Every free tool", d: "Deep dives on your team, your customers and your systems, plus the rest of the library, all in one place.", href: "/tools-v2", cta: "Browse the library" },
+              { icon: "/icons/reinvest-harvest/c1.png", t: "Reinvest or Harvest Scorecard", d: "Stop splitting profit on gut feel. See which way your next dollar should go, and what to fix first, in about 7 minutes.", href: "/reinvest-harvest", cta: "Take the scorecard" },
+              { icon: "/icons/reinvest-harvest/c2.png", t: "Recurring Revenue Roadmap", d: "Stop starting every month from zero. See which revenue repeats on its own, so you can hire and invest from a forecast you trust.", href: "/12cs-recurring-revenue", cta: "Score your revenue" },
+              { icon: "/icons/reinvest-harvest/c3.png", t: "Every free tool", d: "Find what’s quietly holding back your team, your customers or your systems, before it costs you a key person, a big account or a busy season.", href: "/tools-v2", cta: "Browse the library" },
             ].map(x => (
               <a key={x.t} href={x.href} className="lift hv-tool" style={{ ...CARD, padding: "26px 26px 24px", textDecoration: "none", display: "flex", flexDirection: "column" }}>
                 <Tile src={x.icon} size={56} />
@@ -473,7 +473,7 @@ export default function HomeV2() {
             <Tile src="/icons/roadmap-system/shield.png" size={68} />
             <h2 style={{ ...H2, fontSize: "clamp(32px,5vw,50px)", margin: "20px 0 14px" }}>Start with <span style={EM}>one afternoon</span></h2>
             <p style={{ ...P, maxWidth: 560, margin: "0 auto 28px" }}>
-              Bring your numbers, work on your own business, and leave with a 90-day plan you believe in. Or take the scorecard first and see where you stand today.
+              Bring your numbers and leave with a 90-day plan you believe in, so next quarter goes to what actually moves the business. Or take the scorecard tonight and see where you stand.
             </p>
             <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
               <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>

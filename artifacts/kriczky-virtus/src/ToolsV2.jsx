@@ -1,22 +1,25 @@
 import { useState } from "react";
 import { SitePage, SiteNav, SiteFooter, wrap } from "./SiteChrome.jsx";
+import ReportPreview, { REPORT_PREVIEW_CSS } from "./ReportPreview.jsx";
 import { C, T, glow, CARD, KICKER, Num, HaloButton } from "./CreamKit.jsx";
 
 /* ═══════════════════════════════════════════════════════════════════
    FREE TOOLS v2 - /tools-v2 (review build, noindex). Will replace /tools.
 
-   The old hub sorted tools by "tier" and "capital". This one answers the
-   owner's question instead: where do I start? Three ways in, top to bottom:
+   Built around the owner's question, "where do I start?":
      Start here      the Reinvest or Harvest Scorecard (roadmap station 01)
-     The finder      pick the question on your mind -> the tool that answers it
-     By station      every live tool under the roadmap station it serves (01-03);
+     The finder      pick the problem that sounds like you -> the tool for it
+     By station      every tool under the roadmap station it serves (01-03);
                      04-06 are the personal side, worked one to one
    then how the tools work, the bridge to the workshop, and an FAQ.
 
-   Only live tools are listed: Owner Dependency and Cash Flow Fortress have no
-   page yet, so they are left off rather than shown as "coming soon".
-   Copy rules: no em dashes, growth-first, no "capital" in our own words
-   (the deep dives keep their product names until those pages are renamed).
+   Every card previews the inside of its report (ReportPreview), not the cover.
+   Copy principle: lead with the benefit (often a problem avoided), then the
+   benefit of that benefit ("So ..."). Features stay in the small chips.
+   Tools listed: the six current cream tools. Not listed: Constraint Roadmap and
+   Business Independence Blueprint (removed 27 Nov 2026), Owner Dependency and
+   Cash Flow Fortress (no pages yet). No em dashes, growth-first, no "capital"
+   in our own words (the deep dives keep their product names for now).
    ═══════════════════════════════════════════════════════════════════ */
 
 const H1 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.02, letterSpacing: "-.02em", margin: 0, fontSize: "clamp(42px,7vw,80px)", textWrap: "balance" };
@@ -24,6 +27,7 @@ const H2 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C
 const H3 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.15, margin: 0, fontSize: "clamp(22px,2.5vw,26px)" };
 const EM = { fontStyle: "italic", fontWeight: 500, color: T.gold.ink };
 const P = { fontSize: "clamp(15.5px,2vw,17px)", lineHeight: 1.7, color: C.ink2, margin: 0 };
+const SO = { fontSize: 14.5, lineHeight: 1.55, color: T.gold.ink, fontStyle: "italic", margin: 0 };
 
 const Sec = ({ id, children, style }) => (
   <section id={id} style={{ padding: "clamp(46px,7vw,88px) 0", scrollMarginTop: 80, ...style }}>{children}</section>
@@ -33,109 +37,123 @@ const Tile = ({ src, size = 52 }) => (
     <img src={src} alt="" width={Math.round(size * 0.66)} height={Math.round(size * 0.66)} draggable="false" style={{ display: "block" }} /></span>
 );
 
+/* The inside pages each report is previewed with (never the cover). */
+const deep = (dir, dim) => [
+  { src: `/img/${dir}/page-03.jpg`, t: "Each area, scored" },
+  { src: `/img/${dir}/page-09.jpg`, t: dim },
+  { src: `/img/${dir}/page-13.jpg`, t: "Your score and what it means" },
+];
+
 /* ═══════════════════ THE TOOLS ═══════════════════ */
 
 const TOOLS = {
-  rh: { name: "Reinvest or Harvest Scorecard", href: "/reinvest-harvest", icon: "/icons/reinvest-harvest/c1.png", cover: "/img/rh-sample/page-01.jpg",
-        q: "Should your next dollar of profit go back into the business, or out to you?",
-        d: "Ten areas across the business and your personal wealth. Your report places you on the Reinvest or Harvest map and shows what to work on first.",
+  rh: { name: "Reinvest or Harvest Scorecard", href: "/reinvest-harvest", icon: "/icons/reinvest-harvest/c1.png",
+        pages: [{ src: "/img/reinvest-harvest/page-04.jpg", t: "Your business side, scored" },
+                { src: "/img/reinvest-harvest/page-05.jpg", t: "Your personal side, scored" },
+                { src: "/img/reinvest-harvest/page-03.jpg", t: "What your result means" },
+                { src: "/img/reinvest-harvest/page-06.jpg", t: "Your first three moves" }],
+        q: "Stop splitting profit on gut feel.",
+        d: "See whether your next dollar should go back into the business or out to you, and the three moves to make first.",
+        so: "So the business keeps growing while more of what you earn becomes yours.",
         meta: ["20 questions", "About 7 minutes", "16-page report"] },
-  vd: { name: "Value Drivers", href: "/tools/wmbw", icon: "/icons/reinvest-harvest/c2.png", cover: "/img/vd-sample/page-01.jpg",
-        q: "What’s driving your growth, and what’s holding it back?",
-        d: "Rate the drivers that make a business stronger and easier to grow, and see which ones are working for you and which are costing you.",
-        meta: ["Scored report", "Business side"] },
-  constraint: { name: "Constraint Roadmap", href: "/constraint-roadmap", icon: "/icons/reinvest-harvest/c3.png", cover: null,
-        q: "What’s the one thing capping your growth right now?",
-        d: "Find the single biggest thing holding the business back, with three moves to start on, matched to your revenue.",
-        meta: ["7 questions", "No email to start"] },
-  team: { name: "Team Deep Dive", product: "Human Capital Deep-Dive", href: "/tools/human-capital", icon: "/img/icons/stage-fulfill-light.svg", cover: "/img/human/page-01.jpg",
-        q: "Is your team ready for the next stage of growth?",
-        d: "Hiring, keeping your best people, leadership depth and who can run things without you.",
+  vd: { name: "Value Drivers", href: "/tools/wmbw", icon: "/icons/reinvest-harvest/c2.png",
+        pages: [{ src: "/img/vd-sample/page-02.jpg", t: "Where you land today" },
+                { src: "/img/vd-sample/page-03.jpg", t: "Each driver, scored" },
+                { src: "/img/vd-sample/page-07.jpg", t: "Your first three moves" }],
+        q: "Find what’s quietly holding growth back.",
+        d: "Score the ten drivers that make a business stronger and easier to grow, and see which ones are working against you.",
+        so: "So you put money into the fix that moves the business, not the one that only feels urgent.",
+        meta: ["10 drivers", "Scored report"] },
+  team: { name: "Team Deep Dive", product: "Human Capital Deep-Dive", href: "/tools/human-capital", icon: "/img/icons/stage-fulfill-light.svg",
+        pages: deep("human", "One area up close"),
+        q: "Stop being one resignation away from trouble.",
+        d: "See where hiring, keeping your best people and leadership depth are strong, and where a key person could take the business with them.",
+        so: "So the business can grow without every decision landing back on your desk.",
         meta: ["10 areas", "Scored 1 to 6"] },
-  customers: { name: "Customer Deep Dive", product: "Customer Capital Deep-Dive", href: "/tools/customer-capital", icon: "/img/icons/stage-leads-light.svg", cover: "/img/customer/page-01.jpg",
-        q: "How strong are the customer relationships that power your revenue?",
-        d: "How loyal your customers are, how concentrated your revenue is, and what keeps them coming back.",
+  customers: { name: "Customer Deep Dive", product: "Customer Capital Deep-Dive", href: "/tools/customer-capital", icon: "/img/icons/stage-leads-light.svg",
+        pages: deep("customer", "One area up close"),
+        q: "Make sure one phone call can’t sink a good year.",
+        d: "See how exposed you are to losing a big customer, and what keeps the rest coming back.",
+        so: "So your revenue holds steady and you can plan around it.",
         meta: ["10 areas", "Scored 1 to 6"] },
-  systems: { name: "Systems Deep Dive", product: "Structural Capital Deep-Dive", href: "/tools/structural-capital", icon: "/img/icons/stage-sell-light.svg", cover: "/img/structural/page-01.jpg",
-        q: "Are your systems ready to handle more volume?",
-        d: "Written processes, the tools you run on, your data, and what breaks first when volume goes up.",
+  systems: { name: "Systems Deep Dive", product: "Structural Capital Deep-Dive", href: "/tools/structural-capital", icon: "/img/icons/stage-sell-light.svg",
+        pages: deep("structural", "One area up close"),
+        q: "Find what breaks first when you get busy.",
+        d: "Spot the processes, tools and data that will crack under more volume, before your customers find them for you.",
+        so: "So you can say yes to more work without your team or your quality paying for it.",
         meta: ["10 areas", "Scored 1 to 6"] },
-  rr: { name: "Recurring Revenue Roadmap", product: "The 12 C’s", href: "/12cs-recurring-revenue", icon: "/icons/roadmap-system/why.png", cover: "/img/12cs-sample/page-01.jpg",
-        q: "How predictable is your revenue, really?",
-        d: "Score the 12 C’s that make revenue sticky. Skip the ones that don’t fit your business; the score only counts the ones that do.",
+  rr: { name: "Recurring Revenue Roadmap", product: "The 12 C’s", href: "/12cs-recurring-revenue", icon: "/icons/roadmap-system/why.png",
+        pages: [{ src: "/img/12cs-sample/page-03.jpg", t: "Each C, scored" },
+                { src: "/img/12cs-sample/page-15.jpg", t: "Your results at a glance" },
+                { src: "/img/12cs-sample/page-16.jpg", t: "Your first moves" }],
+        q: "Stop starting every month from zero.",
+        d: "See which revenue you have to win again every month, and which of the 12 C’s would make more of it repeat on its own.",
+        so: "So you can hire and invest from a forecast you trust instead of hoping next month shows up.",
         meta: ["12 C’s", "Scored 1 to 6"] },
-  bib: { name: "Business Independence Blueprint", href: "/tools/bib", icon: "/icons/roadmap-system/shield.png", cover: null,
-        q: "Could the business keep growing without you in the room?",
-        d: "How much of the business depends on you, across your team, your customers, your systems and your relationships.",
-        meta: ["12 areas"] },
 };
 
-/* The finder: the question on an owner's mind -> the tool that answers it. */
+/* The finder: a problem an owner would say out loud -> the tool for it. */
 const FINDER = [
-  ["Where should my next dollar of profit go?", "rh"],
-  ["What’s driving my growth, and what’s holding it back?", "vd"],
-  ["What’s the one thing capping growth right now?", "constraint"],
-  ["Is my team ready for more growth?", "team"],
-  ["How strong are my customer relationships?", "customers"],
-  ["Are my systems ready for more volume?", "systems"],
-  ["How predictable is my revenue?", "rr"],
-  ["Could the business run without me?", "bib"],
+  ["I’m not sure how much to put back in vs take out", "rh"],
+  ["We’re growing, just not as fast as we should be", "vd"],
+  ["Everything still runs through me", "team"],
+  ["I’m worried about losing key people", "team"],
+  ["Too much revenue rides on a few customers", "customers"],
+  ["Things break when we get busy", "systems"],
+  ["Our revenue is hard to predict month to month", "rr"],
 ];
 
 const STATIONS = [
   { n: "01", name: "Reinvest or Harvest?", tone: T.gold, icon: "/icons/reinvest-harvest/c1.png", tools: ["rh"],
-    line: "Decide where the next dollar of profit goes, on purpose." },
+    line: "Decide where profit goes on purpose, so growth and your freedom stop competing." },
   { n: "02", name: "Know Your Numbers", tone: T.gold, icon: "/icons/reinvest-harvest/c2.png", tools: ["vd"],
-    line: "See what’s really driving the business, and what it’s costing you." },
-  { n: "03", name: "Find The Constraint", tone: T.gold, icon: "/icons/reinvest-harvest/c3.png", tools: ["constraint", "team", "customers", "systems", "rr", "bib"],
-    line: "Find the one thing capping growth, then look underneath it." },
+    line: "See what really drives the business before you spend money to fix it." },
+  { n: "03", name: "Find The Constraint", tone: T.gold, icon: "/icons/reinvest-harvest/c3.png", tools: ["team", "customers", "systems", "rr"],
+    line: "Find the one thing capping growth, so you stop paying for problems you don’t have yet." },
 ];
 
 const HOW = [
-  ["Answer honestly", "Rough numbers are fine. Nobody audits anything, and you can stop and come back."],
-  ["Get your report", "A scored report on your own business, with what to work on first. Some send it by email, so have yours handy."],
-  ["Bring it to the room", "Your report is the starting point for a workshop or a free working session, so the time goes to your business."],
+  ["No prep, no spreadsheets", "Rough numbers and good guesses work, so you can do it tonight instead of waiting for the books to close."],
+  ["See your blind spots in minutes", "Your report shows what’s working, what’s quietly costing you and what to do first, so you stop guessing where to start."],
+  ["Turn it into a plan", "Bring your report to a workshop or a free working session, so the time goes straight to your business instead of the basics."],
 ];
 
 const FAQ = [
   ["Are the tools really free?", "Yes. No credit card, no trial, nothing to cancel. Some ask for your email so we can send your report."],
-  ["Which one should I take first?", "The Reinvest or Harvest Scorecard. It covers the business and your personal wealth together, and points to where to look next. If one question is already keeping you up at night, use the finder above instead."],
-  ["Do I need exact numbers?", "No. Ranges and good guesses are fine. The point is to see where you stand and which direction you’re heading."],
-  ["What happens after I get my report?", "You can use it on your own. If you want a plan built on it, bring it to a Reinvest or Harvest Workshop or book a free working session."],
+  ["Which one should I take first?", "The Reinvest or Harvest Scorecard. It looks at the business and your personal wealth together, so it tells you where to look next. If one problem is already keeping you up at night, use the finder above instead."],
+  ["Do I need exact numbers?", "No. Ranges and good guesses are fine. The point is to see where you stand and which way you’re heading, not to audit anything."],
+  ["What happens after I get my report?", "Use it on your own if you like. If you want it turned into a plan you’ll actually run, bring it to a Reinvest or Harvest Workshop or book a free working session."],
 ];
 
 /* ═══════════════════ PIECES ═══════════════════ */
 
-const Meta = ({ items, tone = T.gold }) => (
+const Meta = ({ items }) => (
   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
     {items.map(m => (
-      <span key={m} style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".06em", color: tone.ink, padding: "5px 10px", borderRadius: 999,
+      <span key={m} style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".06em", color: T.gold.ink, padding: "5px 10px", borderRadius: 999,
         background: "linear-gradient(180deg,#FFFEFB 0%,#F5EFE3 100%)", border: "1px solid #E6DFD1" }}>{m}</span>
     ))}
   </div>
 );
 
-/* A tool card. `hit` lights it when the finder points at it. */
+/* A tool card: the inside of its report on top, then the benefit. `hit` lights it from the finder. */
 const ToolCard = ({ id, hit }) => {
   const t = TOOLS[id];
   return (
     <a id={`tool-${id}`} href={t.href} className={`lift tv-tool${hit ? " hit" : ""}`}
       style={{ ...CARD, padding: 0, textDecoration: "none", display: "flex", flexDirection: "column", overflow: "hidden", scrollMarginTop: 110 }}>
-      {t.cover ? (
-        <div className="tv-cover"><img src={t.cover} alt={`${t.name} report cover`} width="680" height="880" loading="lazy" draggable="false" /></div>
-      ) : (
-        <div className="tv-cover tv-nocover"><Tile src={t.icon} size={84} /></div>
-      )}
-      <div style={{ padding: "20px 22px 22px", display: "flex", flexDirection: "column", flex: 1 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-          {t.cover && <Tile src={t.icon} size={40} />}
+      <div style={{ padding: "12px 12px 0" }}><ReportPreview pages={t.pages} aspect="16 / 11" label={t.name} /></div>
+      <div style={{ padding: "18px 22px 22px", display: "flex", flexDirection: "column", flex: 1 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+          <Tile src={t.icon} size={40} />
           <div>
-            <div style={{ ...H3, fontSize: 22 }}>{t.name}</div>
-            {t.product && <div style={{ fontSize: 11.5, color: C.ink4, marginTop: 2 }}>{t.product}</div>}
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: C.ink3 }}>{t.name}</div>
+            {t.product && <div style={{ fontSize: 11.5, color: C.ink4, marginTop: 1 }}>{t.product}</div>}
           </div>
         </div>
-        <p style={{ fontSize: 15, lineHeight: 1.55, color: C.ink1, fontWeight: 600, margin: "0 0 6px" }}>{t.q}</p>
-        <p style={{ ...P, fontSize: 14.5, lineHeight: 1.6, marginBottom: 14 }}>{t.d}</p>
+        <div style={{ ...H3, marginBottom: 8 }}>{t.q}</div>
+        <p style={{ ...P, fontSize: 15, lineHeight: 1.6, marginBottom: 8 }}>{t.d}</p>
+        <p style={{ ...SO, marginBottom: 16 }}>{t.so}</p>
         <div style={{ marginTop: "auto" }}>
           <Meta items={t.meta} />
           <div style={{ fontSize: 14.5, fontWeight: 700, color: T.gold.ink, marginTop: 14 }}>Start this tool <span aria-hidden="true">&rarr;</span></div>
@@ -146,7 +164,7 @@ const ToolCard = ({ id, hit }) => {
 };
 
 /* One station: its header, then its tools. */
-const Station = ({ s, pick, single }) => (
+const Station = ({ s, pick, cols }) => (
   <div style={{ marginTop: "clamp(40px,6vw,64px)", display: "flex", flexDirection: "column" }}>
     <div className="tv-stationhead">
       <Tile src={s.icon} size={56} />
@@ -156,7 +174,7 @@ const Station = ({ s, pick, single }) => (
         <p style={{ ...P, fontSize: 15, marginTop: 2 }}>{s.line}</p>
       </div>
     </div>
-    <div className={single ? "tv-one" : "tv-grid"}>
+    <div className={`tv-grid c${cols}`}>
       {s.tools.map(id => <ToolCard key={id} id={id} hit={pick === id} />)}
     </div>
   </div>
@@ -165,17 +183,13 @@ const Station = ({ s, pick, single }) => (
 /* ═══════════════════ PAGE ═══════════════════ */
 
 export default function ToolsV2() {
-  const [pick, setPick] = useState(null);       /* the finder's chosen tool id */
+  const [pick, setPick] = useState(null);       /* the finder's chosen chip (its index) */
   const [openQ, setOpenQ] = useState(null);
-
-  const choose = (id) => {
-    setPick(id);
-    /* on a phone the answer card sits right under the chips, so leave the scroll alone */
-  };
-  const picked = pick ? TOOLS[pick] : null;
+  const pickedId = pick === null ? null : FINDER[pick][1];
+  const picked = pickedId ? TOOLS[pickedId] : null;
 
   return (
-    <SitePage css={CSS}>
+    <SitePage css={REPORT_PREVIEW_CSS + CSS}>
       <SiteNav current="Free Tools" />
 
       {/* ── HERO ── */}
@@ -183,19 +197,20 @@ export default function ToolsV2() {
         <div style={{ ...wrap, display: "flex", gap: "clamp(28px,5vw,64px)", alignItems: "center" }} className="tv-split">
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
             <div style={KICKER}>Free tools for owners</div>
-            <h1 style={H1}>Know where you stand <span style={EM}>before you change anything.</span></h1>
+            <h1 style={H1}>Know where you stand <span style={EM}>before you spend a dollar fixing it.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,2.3vw,20px)", lineHeight: 1.55, marginTop: 22, maxWidth: 600 }}>
-              Each tool takes one question about your business and gives you a scored report on your own numbers. No credit card, no sales call, nothing to cancel.
+              In a few minutes, see what’s working, what’s quietly costing you and what to fix first. So your next hire, your next dollar and your next hour go where they move the business, instead of where the loudest problem is.
             </p>
             <div className="tv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 30 }}>
               <HaloButton href="/reinvest-harvest">Start with the scorecard</HaloButton>
               <a href="#finder" className="pbtn" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "18px 30px", borderRadius: 999,
                 fontSize: 16, fontWeight: 700, textDecoration: "none", color: C.ink1 }}>Find the right tool</a>
             </div>
+            <p style={{ fontSize: 13.5, color: C.ink3, margin: "16px 0 0" }}>Free. No credit card, no sales call, nothing to cancel.</p>
           </div>
-          {/* three real report covers, fanned like the workbook on the homepage */}
+          {/* three real inside pages, fanned */}
           <div className="tv-fan" aria-hidden="true">
-            {["/img/vd-sample/page-01.jpg", "/img/rh-sample/page-01.jpg", "/img/12cs-sample/page-01.jpg"].map((src, i) => (
+            {["/img/vd-sample/page-03.jpg", "/img/reinvest-harvest/page-06.jpg", "/img/12cs-sample/page-15.jpg"].map((src, i) => (
               <img key={src} src={src} alt="" className={`tv-fanpage p${i}`} width="680" height="880" draggable="false" />
             ))}
           </div>
@@ -205,22 +220,22 @@ export default function ToolsV2() {
       {/* ── START HERE ── */}
       <Sec style={{ paddingTop: 0 }}>
         <div style={wrap}>
-          <div style={{ ...glow(T.gold), padding: "clamp(26px,4vw,42px)", display: "flex", gap: "clamp(24px,4vw,48px)", alignItems: "center" }} className="tv-split tv-start">
-            <div style={{ flex: "0 0 auto", width: "min(32%, 300px)" }} className="tv-startpic">
-              <img src="/img/rh-sample/page-01.jpg" alt="The Reinvest or Harvest report" width="680" height="880" loading="lazy"
-                style={{ width: "100%", height: "auto", display: "block", borderRadius: 8, boxShadow: "0 1px 2px rgba(10,14,20,.08), 0 18px 40px rgba(10,14,20,.22), 0 0 30px rgba(200,162,78,.28)" }} />
+          <div style={{ ...glow(T.gold), padding: "clamp(22px,3.6vw,38px)", display: "flex", gap: "clamp(24px,4vw,48px)", alignItems: "center" }} className="tv-split tv-start">
+            <div style={{ flex: "0 0 auto", width: "min(42%, 430px)" }} className="tv-startpic">
+              <ReportPreview pages={TOOLS.rh.pages} aspect="5 / 6" label="Inside the Reinvest or Harvest report" />
             </div>
             <div style={{ flex: "1 1 0", minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
                 <span className="ppill" style={{ height: 30, padding: "0 12px 0 10px", fontSize: 12, color: T.gold.ink, borderColor: `${T.gold.fill}88` }}>
                   <span className="gem" style={{ background: `radial-gradient(circle at 35% 30%, #fff 0%, ${T.gold.fill} 45%, ${T.gold.ink} 100%)`, boxShadow: `0 0 8px ${T.gold.fill}aa` }} />
                   Start here</span>
-                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase", color: C.ink3 }}>Roadmap station 01</span>
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase", color: C.ink3 }}>The Reinvest or Harvest Scorecard</span>
               </div>
-              <h2 style={{ ...H2, fontSize: "clamp(32px,4.6vw,48px)" }}>The Reinvest or Harvest <span style={EM}>Scorecard</span></h2>
-              <p style={{ ...P, marginBottom: 16 }}>
-                Every dollar of profit goes one of two places: back into the business, or out to you. Twenty questions show which way your next dollar should go, across ten areas of the business and your personal wealth, and what to work on first.
+              <h2 style={{ ...H2, fontSize: "clamp(32px,4.6vw,48px)" }}>Stop splitting profit <span style={EM}>on gut feel</span></h2>
+              <p style={{ ...P, marginBottom: 12 }}>
+                Every dollar of profit goes one of two places: back into the business, or out to you. Most owners load one side for years without noticing the other is empty. In about 7 minutes you’ll see which way your next dollar should go, and the three moves to make first.
               </p>
+              <p style={{ ...SO, fontSize: 16, marginBottom: 16 }}>So growing the business and building your own freedom stop competing for the same dollar.</p>
               <Meta items={TOOLS.rh.meta} />
               <div style={{ marginTop: 24 }}><HaloButton href="/reinvest-harvest">Take the free scorecard</HaloButton></div>
             </div>
@@ -233,12 +248,12 @@ export default function ToolsV2() {
         <div style={{ ...wrap, maxWidth: 1000 }}>
           <div style={{ textAlign: "center", maxWidth: 760, margin: "0 auto" }}>
             <div style={KICKER}>Not sure where to start?</div>
-            <h2 style={H2}>What&rsquo;s on your <span style={EM}>mind?</span></h2>
-            <p style={P}>Pick the question that sounds most like you. We&rsquo;ll point you at the tool that answers it.</p>
+            <h2 style={H2}>What&rsquo;s keeping you <span style={EM}>up at night?</span></h2>
+            <p style={P}>Pick the one that sounds most like you, and skip straight to the tool that deals with it.</p>
           </div>
-          <div className="tv-chips" role="group" aria-label="Pick a question">
-            {FINDER.map(([q, id]) => (
-              <button key={q} type="button" onClick={() => choose(id)} aria-pressed={pick === id} className={`tv-chip${pick === id ? " on" : ""}`}>{q}</button>
+          <div className="tv-chips" role="group" aria-label="Pick what sounds like you">
+            {FINDER.map(([q], i) => (
+              <button key={q} type="button" onClick={() => setPick(i)} aria-pressed={pick === i} className={`tv-chip${pick === i ? " on" : ""}`}>{q}</button>
             ))}
           </div>
           <div className="tv-answer" aria-live="polite">
@@ -246,8 +261,8 @@ export default function ToolsV2() {
               <div style={{ ...glow(T.gold), padding: "20px 22px", display: "flex", gap: 16, alignItems: "center" }} className="tv-answerrow">
                 <Tile src={picked.icon} size={58} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase", color: T.gold.ink, marginBottom: 4 }}>Your best starting point</div>
-                  <div style={{ ...H3, fontSize: 24 }}>{picked.name}</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase", color: T.gold.ink, marginBottom: 4 }}>Start with the {picked.name}</div>
+                  <div style={{ ...H3, fontSize: 24 }}>{picked.q}</div>
                   <p style={{ ...P, fontSize: 14.5, marginTop: 4 }}>{picked.d}</p>
                 </div>
                 <HaloButton href={picked.href} size={15} style={{ padding: "15px 26px", flex: "0 0 auto" }}>Start</HaloButton>
@@ -264,15 +279,15 @@ export default function ToolsV2() {
         <div style={wrap}>
           <div style={{ textAlign: "center", maxWidth: 780, margin: "0 auto" }}>
             <div style={KICKER}>Every free tool</div>
-            <h2 style={H2}>Sorted by where they sit <span style={EM}>on the roadmap</span></h2>
-            <p style={P}>The Owner&rsquo;s Virtus Roadmap has six stations. The free tools cover the first three, the business side. They&rsquo;re the same three stations you work at a Reinvest or Harvest Workshop.</p>
+            <h2 style={H2}>The right problem, <span style={EM}>in the right order</span></h2>
+            <p style={P}>Each tool matches a station on the Owner&rsquo;s Virtus Roadmap, so you work on what matters now and leave what can wait. The free tools cover the first three stations, the business side, the same three you work at a Reinvest or Harvest Workshop.</p>
           </div>
 
-          {/* 01 and 02 hold one tool each, so they share a row; 03 gets the full grid */}
+          {/* 01 and 02 hold one tool each, so they share a row; 03 gets the grid */}
           <div className="tv-pair">
-            {STATIONS.slice(0, 2).map(s => <Station key={s.n} s={s} pick={pick} single />)}
+            {STATIONS.slice(0, 2).map(s => <Station key={s.n} s={s} pick={pickedId} cols={1} />)}
           </div>
-          <Station s={STATIONS[2]} pick={pick} />
+          <Station s={STATIONS[2]} pick={pickedId} cols={2} />
 
           {/* stations 04-06 */}
           <div style={{ ...CARD, marginTop: "clamp(40px,6vw,64px)", padding: "clamp(24px,3.6vw,34px)", display: "flex", gap: 22, alignItems: "center" }} className="tv-split tv-personal">
@@ -281,8 +296,8 @@ export default function ToolsV2() {
             </div>
             <div style={{ flex: "1 1 0", minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: T.green.ink, marginBottom: 4 }}>Stations 04 to 06 &middot; the personal side</div>
-              <div style={{ ...H3, marginBottom: 6 }}>The Profit Split System, Build The Outside, Your Wealth North Star</div>
-              <p style={{ ...P, fontSize: 15 }}>These depend on your whole financial picture, so they&rsquo;re worked one to one rather than by a form. The scorecard gives you a first read on the personal side; the rest starts at your Execution Debrief after a workshop.</p>
+              <div style={{ ...H3, marginBottom: 6 }}>Where what the business earns becomes wealth that doesn&rsquo;t depend on it</div>
+              <p style={{ ...P, fontSize: 15 }}>The Profit Split System, Build The Outside and Your Wealth North Star depend on your whole financial picture, so they&rsquo;re worked one to one, starting at your Execution Debrief after a workshop. The scorecard gives you a first read on your personal side today.</p>
             </div>
           </div>
         </div>
@@ -293,7 +308,7 @@ export default function ToolsV2() {
         <div style={wrap}>
           <div style={{ textAlign: "center" }}>
             <div style={KICKER}>How the tools work</div>
-            <h2 style={H2}>Three steps, <span style={EM}>no catch</span></h2>
+            <h2 style={H2}>A few minutes in, <span style={EM}>a clear next move out</span></h2>
           </div>
           <div className="tv-grid3" style={{ marginTop: 30 }}>
             {HOW.map(([t, d], i) => (
@@ -313,8 +328,8 @@ export default function ToolsV2() {
           <div style={{ ...glow(T.gold), padding: "clamp(32px,5vw,50px) clamp(22px,5vw,48px)", textAlign: "center" }}>
             <Tile src="/icons/roadmap-system/shield.png" size={66} />
             <h2 style={{ ...H2, fontSize: "clamp(30px,4.6vw,46px)", margin: "20px 0 14px" }}>A tool tells you where you stand. <span style={EM}>A workshop gives you the plan.</span></h2>
-            <p style={{ ...P, maxWidth: 600, margin: "0 auto 28px" }}>
-              Bring your report to a Reinvest or Harvest Workshop: one afternoon in West Chester with twenty owners, working Stations 01 to 03 on your numbers. You leave with a written 90-day plan.
+            <p style={{ ...P, maxWidth: 620, margin: "0 auto 28px" }}>
+              Bring your report to a Reinvest or Harvest Workshop. In one afternoon with twenty owners, you turn what you found into a written 90-day plan, so next quarter goes to the moves that matter instead of the loudest fire.
             </p>
             <div className="tv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
               <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
@@ -352,34 +367,27 @@ export default function ToolsV2() {
 }
 
 const CSS = `
-  .tv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
+  .tv-grid { display: grid; gap: 18px; margin-top: 22px; flex: 1; }
+  .tv-grid.c1 { grid-template-columns: 1fr; }
+  .tv-grid.c1 > a { height: 100%; }
+  .tv-grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
   .tv-pair > div { min-width: 0; }
-  .tv-one { display: grid; grid-template-columns: 1fr; margin-top: 22px; flex: 1; }
-  .tv-one > a { height: 100%; }
-  .tv-one .tv-cover img { width: min(44%, 230px); }
   .tv-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .tv-stationhead { display: flex; gap: 16px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid ${C.rule}; }
 
-  /* a tool card: the report's own cover on top */
-  .tv-cover { height: 210px; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; padding-top: 20px;
-    background: linear-gradient(180deg, #EFE9DE 0%, #F7F3EC 100%); border-bottom: 1px solid ${C.ruleLight}; }
-  .tv-cover img { width: 62%; height: auto; border-radius: 5px; box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 14px 30px rgba(10,14,20,.22);
-    transition: transform .4s ease; }
-  .tv-nocover { align-items: center; padding-top: 0; }
   @media (hover: hover) and (pointer: fine) {
     .tv-tool:hover { border-color: ${T.gold.fill}88 !important; box-shadow: 0 0 26px ${T.gold.fill}33, 0 10px 28px rgba(10,14,20,.08) !important; }
-    .tv-tool:hover .tv-cover img { transform: translateY(-4px) rotate(-1deg); }
   }
   .tv-tool.hit { border-color: ${T.gold.fill} !important; box-shadow: 0 0 0 1px ${T.gold.fill}, 0 0 34px ${T.gold.fill}55, 0 10px 28px rgba(10,14,20,.1) !important; }
 
-  /* the fanned covers in the hero */
+  /* three inside pages, fanned, in the hero */
   .tv-fan { flex: 0 0 auto; width: min(46%, 500px); height: clamp(340px, 36vw, 470px); position: relative; }
   .tv-fanpage { position: absolute; top: 50%; left: 50%; width: 52%; height: auto; border-radius: 6px;
-    box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 22px 46px rgba(10,14,20,.26); transition: transform .5s cubic-bezier(.4,0,.2,1); }
+    box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 22px 46px rgba(10,14,20,.22); transition: transform .5s cubic-bezier(.4,0,.2,1); }
   .tv-fanpage.p0 { transform: translate(-96%, -50%) rotate(-9deg) scale(.88); }
   .tv-fanpage.p2 { transform: translate(-4%, -50%) rotate(9deg) scale(.88); }
-  .tv-fanpage.p1 { transform: translate(-50%, -52%); z-index: 2; box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 26px 54px rgba(10,14,20,.3), 0 0 36px rgba(200,162,78,.3); }
+  .tv-fanpage.p1 { transform: translate(-50%, -52%); z-index: 2; box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 26px 54px rgba(10,14,20,.26), 0 0 36px rgba(200,162,78,.3); }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .tv-fan:hover .p0 { transform: translate(-108%, -50%) rotate(-13deg) scale(.88); }
     .tv-fan:hover .p2 { transform: translate(8%, -50%) rotate(13deg) scale(.88); }
@@ -397,19 +405,15 @@ const CSS = `
   .tv-answer { margin-top: 22px; min-height: 60px; }
   .tv-faq:hover span { color: ${T.gold.ink}; }
 
-  @media (max-width: 1000px) {
-    .tv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
   @media (max-width: 960px) {
     .tv-split { flex-direction: column !important; align-items: stretch !important; }
     .tv-fan { width: 100%; max-width: 460px; margin: 0 auto; height: clamp(280px, 72vw, 400px); }
-    .tv-startpic { width: min(60%, 260px) !important; margin: 0 auto; }
+    .tv-startpic { width: 100% !important; max-width: 460px; margin: 0 auto; }
     .tv-personal > div:first-child { justify-content: center; }
     .tv-grid3 { grid-template-columns: 1fr; }
   }
-  @media (max-width: 760px) { .tv-pair { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .tv-pair, .tv-grid.c2 { grid-template-columns: 1fr; } }
   @media (max-width: 640px) {
-    .tv-grid { grid-template-columns: 1fr; }
     .tv-ctas > * { width: 100%; }
     .tv-chips { justify-content: flex-start; }
     .tv-chip { font-size: 14px; text-align: left; }
