@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import App from './App.jsx'
+import HomeV2 from './HomeV2.jsx'
 import ResourcesHub from './ResourcesHub.jsx'
 import {
   ValueDriversSiteFlow, ValueDriversWorkshopFlow, ValueDriversSiteNext,
@@ -46,13 +47,14 @@ const TITLES = {
   '/reinvest-harvest/start':  'Reinvest or Harvest — Capital Allocation Scorecard',
   '/reinvest-harvest/next':   'Your Reinvest or Harvest Results',
   '/workshop-rh':             'Reinvest or Harvest Workshop — Kriczky Virtus',
+  '/home-v2':                 'Kriczky Virtus - Homepage v2 (review)',
   '/execution-debrief':       'Execution Debrief — Kriczky Virtus',
   '/tools/structural-capital/v2': 'Systems to Run Your Business Without You',
   '/12cs-recurring-revenue':  'The 12 Cs of Recurring Revenue',
 }
 
 /* Unlinked previews and rollbacks stay out of search. */
-const NOINDEX = new Set(['/tools/structural-capital/v2', '/workshop-rh/snapshot', '/workshop-rh/scorecard', '/workshop-rh/scorecard/next'])
+const NOINDEX = new Set(['/home-v2', '/tools/structural-capital/v2', '/workshop-rh/snapshot', '/workshop-rh/scorecard', '/workshop-rh/scorecard/next'])
 
 const DEFAULT_TITLE = 'Build Businesses Worth Owning - Kriczky Virtus'
 
@@ -82,6 +84,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <TitleManager />
       <Routes>
         <Route path="/" element={<App />} />
+        <Route path="/home-v2" element={<HomeV2 />} />  {/* review build: replaces / once approved */}
         <Route path="/tools" element={<ResourcesHub />} />
         <Route path="/tools/wmbw" element={<ValueDriversSiteFlow />} />
         <Route path="/tools/wmbw/next" element={<ValueDriversSiteNext />} />
