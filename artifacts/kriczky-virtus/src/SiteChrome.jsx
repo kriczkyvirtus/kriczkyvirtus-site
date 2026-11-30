@@ -64,8 +64,8 @@ export const MENU = [
         d: "Find the one thing capping growth, so you stop paying for problems you don’t have yet." },
     ],
     linksTitle: "Tools",
-    links: [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
-            ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["Recurring Revenue Roadmap", "/12cs-recurring-revenue"]],
+    links: [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
+            ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["The 12 C’s of Recurring Revenue", "/12cs-recurring-revenue"]],
     more: ["View all free tools", TOOLS],
     promo: { img: "/img/reinvest-harvest/page-06.jpg", title: "Stop splitting profit on gut feel",
              d: "The Reinvest or Harvest Scorecard shows where your next dollar should go. About 7 minutes.", cta: "Take the scorecard", href: "/reinvest-harvest" } },
@@ -195,7 +195,7 @@ export function SiteNav({ current }) {
       <div className={`sc-mega${openMenu ? " show" : ""}`} onMouseEnter={() => clearTimeout(closeT.current)}>
         {openMenu && <MegaPanel m={openMenu} onPick={pick} />}
       </div>
-      <div className={`sc-veil${openMenu ? " show" : ""}`} aria-hidden="true" onClick={() => setOpen(null)} />
+      <div className={`sc-veil${openMenu ? " show" : ""}`} aria-hidden="true" onClick={() => setOpen(null)} onMouseEnter={leave} />
 
       {/* phone menu */}
       <div className={`sc-drawer${drawer ? " show" : ""}`} aria-hidden={!drawer}>
@@ -235,8 +235,8 @@ export const DISCLOSURE = "Business advisory services are provided by Kriczky Vi
 const FOOT = [
   ["The Workshop", [["Reserve a seat", "/workshop-rh"], ["What you leave with", `${HOME}#workshop`], ["Book a free working session", "/free-session"]]],
   ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["Clarity Partner", "/free-session"], ["The Virtus Collective", "/cohort"], ["Wealth clients", `${HOME}#office`]]],
-  ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
-                  ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["Recurring Revenue Roadmap", "/12cs-recurring-revenue"]]],
+  ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
+                  ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["The 12 C’s of Recurring Revenue", "/12cs-recurring-revenue"]]],
   ["Company", [["About Edward", `${HOME}#about`], ["Case studies and trainings", `${HOME}#learn`], ["Owner reviews", `${HOME}#proof`], ["Common questions", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
 ];
 
@@ -250,12 +250,12 @@ export function SiteFooter() {
           <div className="sc-fbrand">
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}><ShieldTile size={46} /><Wordmark dark /></div>
             <p style={{ fontFamily: "'Cormorant Garamond',serif", fontStyle: "italic", fontSize: 24, lineHeight: 1.25, color: "#E8ECF1", margin: "22px 0 10px", maxWidth: 360 }}>
-              Grow the business. Build the outside. <span style={{ color: T.gold.fill }}>Keep it all aligned.</span></p>
+              Build Businesses <span style={{ color: T.gold.fill }}>Worth Owning.</span></p>
             <p style={{ fontSize: 14.5, lineHeight: 1.65, color: "#8B95A5", margin: "0 0 20px", maxWidth: 360 }}>
-              Business strategy, wealth strategy and tax strategy for owners doing $1M&ndash;$10M a year, built as one plan, one 90-day sprint at a time.</p>
+              Aligning your business strategy, wealth strategy, and tax strategy for owners doing $1M&ndash;$10M+ a year, built as one coordinated plan, executed one 90-day sprint at a time.</p>
             <div className="sc-fcontact">
               <a href="mailto:ekriczky@kriczkyvirtus.com">ekriczky@kriczkyvirtus.com</a>
-              <span>West Chester, PA &middot; {"Chester County and Greater Philadelphia"}</span>
+              <span>West Chester, PA</span>
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
               <a href="https://x.com/edwardkriczky" className="sc-social" aria-label="Edward Kriczky on X" target="_blank" rel="noopener noreferrer">
