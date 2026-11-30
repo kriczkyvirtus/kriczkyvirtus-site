@@ -255,7 +255,6 @@ export function SiteFooter() {
               Aligning your business strategy, wealth strategy, and tax strategy for owners doing $1M&ndash;$10M+ a year, built as one coordinated plan, executed one 90-day sprint at a time.</p>
             <div className="sc-fcontact">
               <a href="mailto:ekriczky@kriczkyvirtus.com">ekriczky@kriczkyvirtus.com</a>
-              <span>West Chester, PA</span>
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
               <a href="https://x.com/edwardkriczky" className="sc-social" aria-label="Edward Kriczky on X" target="_blank" rel="noopener noreferrer">
