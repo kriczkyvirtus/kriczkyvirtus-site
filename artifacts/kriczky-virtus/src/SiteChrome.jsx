@@ -1,20 +1,26 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import PageTexture from "./PageTexture.jsx";
-import { C, T, DARK, CREAM_CSS, FONTS, ContactFooter } from "./CreamKit.jsx";
+import { C, T, DARK, CREAM_CSS, FONTS } from "./CreamKit.jsx";
 
 /* ═══════════════════════════════════════════════════════════════════
    SITE CHROME - what every v2 site page shares (homepage, /tools, ...):
    the cream ground with its engraving, the cursor lamp and gold sheen,
-   the sticky header and the footer with both firms' disclosure.
+   the header with its mega menus, and the full footer.
 
    Funnel pages (workshop, scorecard, booking) keep their own single-logo
    header on purpose: a landing page has one way forward. Site pages get
    the full menu.
 
    <SitePage> wraps a page:  <SitePage css={extraCss}> ...sections... </SitePage>
+
+   When v2 replaces the live pages: change HOME to "/" and TOOLS to "/tools".
    ═══════════════════════════════════════════════════════════════════ */
 
-export const wrap = { maxWidth: 1180, margin: "0 auto", padding: "0 24px" };
+const HOME = "/home-v2";
+const TOOLS = "/tools-v2";
+
+/* Full-width sites breathe: up to 1400px, with margins that grow with the screen. */
+export const wrap = { maxWidth: 1400, margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)" };
 
 /* The gold lattice the cursor lamp polishes up - same cut as /workshop-rh. */
 const guilloche = (stroke, op, w) => {
@@ -23,59 +29,263 @@ const guilloche = (stroke, op, w) => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
 const TEX_GOLD = guilloche("#B08A3A", 0.5, 0.9);
+const TEX_DARK = guilloche("#C8A24E", 0.13, 0.7);
 
-export const NAV = [
-  ["The Workshop", "/workshop-rh"],
-  ["The Roadmap", "/home-v2#roadmap"],
-  ["How We Work", "/home-v2#office"],
-  ["Free Tools", "/tools-v2"],
-  ["About", "/home-v2#about"],
+/* ═══════════════════ THE MENU ═══════════════════
+   kind "mega": a full-width panel - numbered pillars, a list of links, a promo card.
+   kind "list": a small panel under its trigger.   No kind: a plain link. */
+
+export const MENU = [
+  { label: "The Workshop", href: "/workshop-rh" },
+  { label: "How We Work", kind: "mega",
+    pillarsTitle: "Three ways to work together",
+    pillars: [
+      { title: "Clarity Partner", icon: "/icons/reinvest-harvest/c3.png", href: "/free-session",
+        d: "Someone working inside the business with you, so your constraint gets removed, not just discussed." },
+      { title: "The Virtus Collective", icon: "/icons/reinvest-harvest/c5.png", href: "/cohort",
+        d: "Ten owners at your stage, so you keep making progress between workshops." },
+      { title: "Wealth clients", icon: "/icons/reinvest-harvest/c6.png", href: `${HOME}#office`,
+        d: "Your business, tax and wealth strategy run by one team. Through a separate firm." },
+    ],
+    linksTitle: "Start here",
+    links: [["The Reinvest or Harvest Workshop", "/workshop-rh"], ["Book a free working session", "/free-session"],
+            ["The Owner’s Office", `${HOME}#office`], ["The Owner’s Virtus Roadmap", `${HOME}#roadmap`], ["How it starts", `${HOME}#start`]],
+    more: ["See how it works", `${HOME}#office`],
+    promo: { img: "/img/workshop/books-cream.webp", title: "The Reinvest or Harvest Workshop",
+             d: "One afternoon, twenty owners, and a written 90-day plan you’ll actually run.", cta: "Reserve your seat", href: "/workshop-rh" } },
+  { label: "Free Tools", kind: "mega",
+    pillarsTitle: "By roadmap station",
+    pillars: [
+      { title: "Reinvest or Harvest?", icon: "/icons/reinvest-harvest/c1.png", href: "/reinvest-harvest",
+        d: "Decide where profit goes on purpose, so growth and your freedom stop competing." },
+      { title: "Know Your Numbers", icon: "/icons/reinvest-harvest/c2.png", href: "/tools/wmbw",
+        d: "See what really drives growth before you spend money to fix it." },
+      { title: "Find The Constraint", icon: "/icons/reinvest-harvest/c3.png", href: `${TOOLS}#all`,
+        d: "Find the one thing capping growth, so you stop paying for problems you don’t have yet." },
+    ],
+    linksTitle: "Tools",
+    links: [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
+            ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["Recurring Revenue Roadmap", "/12cs-recurring-revenue"]],
+    more: ["View all free tools", TOOLS],
+    promo: { img: "/img/reinvest-harvest/page-06.jpg", title: "Stop splitting profit on gut feel",
+             d: "The Reinvest or Harvest Scorecard shows where your next dollar should go. About 7 minutes.", cta: "Take the scorecard", href: "/reinvest-harvest" } },
+  { label: "Resources", kind: "list",
+    links: [["Case studies and trainings", `${HOME}#learn`, "Real owner decisions, broken down"],
+            ["Owner reviews", `${HOME}#proof`, "What owners say after the room"],
+            ["Common questions", `${HOME}#faq`, "Straight answers before you commit"],
+            ["Disclosures", "/disclosures", "What this is, and what it isn’t"]] },
+  { label: "About", href: `${HOME}#about` },
 ];
-/* When v2 replaces the live pages, change "/home-v2" to "/" and "/tools-v2" to "/tools" here. */
+
+/* ═══════════════════ HEADER ═══════════════════ */
+
+const Wordmark = ({ dark }) => (
+  <span className="sc-word" style={{ fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, fontSize: 18, color: dark ? "#E8ECF1" : C.ink1, letterSpacing: ".14em", whiteSpace: "nowrap" }}>
+    KRICZKY <span style={{ color: dark ? T.gold.fill : "#9A7A34" }}>VIRTUS</span></span>
+);
+const ShieldTile = ({ size = 38 }) => (
+  <span className="tile" style={{ width: size, height: size, borderRadius: Math.round(size * 0.26) }}>
+    <img src="/icons/roadmap-system/shield.png" alt="" width={Math.round(size * 0.68)} height={Math.round(size * 0.68)} draggable="false" style={{ display: "block" }} /></span>
+);
+const Caret = ({ open }) => (
+  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .2s ease" }}>
+    <path d="M5 9l7 7 7-7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
+function MegaPanel({ m, onPick }) {
+  return (
+    <div className="sc-mega-in" style={{ ...wrap }}>
+      <div className="sc-mega-grid">
+        <div>
+          <div className="sc-mtitle">{m.pillarsTitle}</div>
+          {m.pillars.map((p, i) => (
+            <a key={p.title} href={p.href} className="sc-pillar" onClick={onPick}>
+              <span className="tile" style={{ width: 44, height: 44, borderRadius: 12 }}>
+                <img src={p.icon} alt="" width="30" height="30" draggable="false" style={{ display: "block" }} /></span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span className="sc-ptitle">{p.title}</span>
+                <span className="sc-pdesc">{p.d}</span>
+              </span>
+              <span className="sc-pnum" aria-hidden="true">{i + 1}</span>
+            </a>
+          ))}
+        </div>
+        <div>
+          <div className="sc-mtitle">{m.linksTitle}</div>
+          <ul className="sc-mlinks">
+            {m.links.map(([l, h]) => <li key={l}><a href={h} onClick={onPick}>{l}</a></li>)}
+          </ul>
+          {m.more && <a href={m.more[1]} className="sc-more" onClick={onPick}>{m.more[0]} <span aria-hidden="true">&#9656;</span></a>}
+        </div>
+        <div className="sc-promo-cell">
+          <a href={m.promo.href} className="sc-promo" onClick={onPick}>
+            <span className="sc-promo-img"><img src={m.promo.img} alt="" draggable="false" loading="lazy" /></span>
+            <span className="sc-promo-title">{m.promo.title}</span>
+            <span className="sc-promo-d">{m.promo.d}</span>
+            <span className="sc-promo-cta">{m.promo.cta}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function SiteNav({ current }) {
+  const [open, setOpen] = useState(null);       /* label of the open menu */
+  const [drawer, setDrawer] = useState(false);  /* phone menu */
+  const [acc, setAcc] = useState(null);         /* phone accordion */
+  const closeT = useRef(0);
+  const headRef = useRef(null);
+
+  /* Hover opens at once and closes after a short grace, so moving the pointer
+     from the word down into the panel never snaps it shut. Click toggles
+     (touch screens, keyboards); Escape and a click outside close it. */
+  const enter = (label) => { clearTimeout(closeT.current); setOpen(label); };
+  const leave = () => { clearTimeout(closeT.current); closeT.current = setTimeout(() => setOpen(null), 180); };
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") { setOpen(null); setDrawer(false); } };
+    const onDown = (e) => { if (headRef.current && !headRef.current.contains(e.target)) setOpen(null); };
+    window.addEventListener("keydown", onKey); window.addEventListener("pointerdown", onDown);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown); clearTimeout(closeT.current); };
+  }, []);
+  useEffect(() => { document.body.style.overflow = drawer ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [drawer]);
+
+  const openMenu = MENU.find(m => m.label === open && m.kind === "mega");
+  const pick = () => { setOpen(null); setDrawer(false); };
+
   return (
-    <header className="sc-nav">
-      <div className="sc-bar" style={{ ...wrap, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, height: 72 }}>
-        <a href="/home-v2" style={{ display: "flex", alignItems: "center", gap: 11, textDecoration: "none" }}>
-          <span className="tile" style={{ width: 38, height: 38, borderRadius: 10 }}>
-            <img src="/icons/roadmap-system/shield.png" alt="" width="26" height="26" draggable="false" style={{ display: "block" }} /></span>
-          <span className="sc-word" style={{ fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, fontSize: 18, color: C.ink1, letterSpacing: ".14em", whiteSpace: "nowrap" }}>
-            KRICZKY <span style={{ color: "#9A7A34" }}>VIRTUS</span></span>
+    <header ref={headRef} className={`sc-nav${open ? " open" : ""}`} onMouseLeave={leave}>
+      <div className="sc-bar" style={{ ...wrap, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, height: 76 }}>
+        <a href={HOME} style={{ display: "flex", alignItems: "center", gap: 11, textDecoration: "none" }} onMouseEnter={() => setOpen(null)}>
+          <ShieldTile /><Wordmark />
         </a>
-        <nav className="sc-links">
-          {NAV.map(([l, h]) => <a key={l} href={h} className={current === l ? "on" : undefined} aria-current={current === l ? "page" : undefined}>{l}</a>)}
+
+        <nav className="sc-links" aria-label="Main">
+          {MENU.map(m => m.kind ? (
+            <div key={m.label} className="sc-item" onMouseEnter={() => enter(m.label)}>
+              <button type="button" className={`sc-trig${open === m.label ? " on" : ""}${current === m.label ? " cur" : ""}`}
+                aria-expanded={open === m.label} aria-haspopup="true"
+                onClick={() => setOpen(open === m.label ? null : m.label)}>
+                {m.label} <Caret open={open === m.label} />
+              </button>
+              {m.kind === "list" && open === m.label && (
+                <div className="sc-drop" role="menu">
+                  {m.links.map(([l, h, d]) => (
+                    <a key={l} href={h} role="menuitem" onClick={pick}><span className="sc-dl">{l}</span><span className="sc-dd">{d}</span></a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <a key={m.label} href={m.href} className={`sc-trig${current === m.label ? " cur" : ""}`} onMouseEnter={() => setOpen(null)}
+              aria-current={current === m.label ? "page" : undefined}>{m.label}</a>
+          ))}
         </nav>
-        <a href="/workshop-rh" className="cta sc-navcta" style={{ display: "inline-flex", alignItems: "center", padding: "11px 20px", borderRadius: 999, background: DARK,
-          color: T.gold.fill, fontWeight: 700, fontSize: 14, textDecoration: "none", whiteSpace: "nowrap" }}>Reserve a seat</a>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <a href="/workshop-rh" className="cta sc-navcta" onMouseEnter={() => setOpen(null)} style={{ display: "inline-flex", alignItems: "center", padding: "12px 22px", borderRadius: 999, background: DARK,
+            color: T.gold.fill, fontWeight: 700, fontSize: 14, textDecoration: "none", whiteSpace: "nowrap" }}>Reserve a seat</a>
+          <button type="button" className="sc-burger" aria-label={drawer ? "Close menu" : "Open menu"} aria-expanded={drawer} onClick={() => setDrawer(!drawer)}>
+            <span /><span />
+          </button>
+        </div>
+      </div>
+
+      {/* the mega panel, full width under the bar */}
+      <div className={`sc-mega${openMenu ? " show" : ""}`} onMouseEnter={() => clearTimeout(closeT.current)}>
+        {openMenu && <MegaPanel m={openMenu} onPick={pick} />}
+      </div>
+      <div className={`sc-veil${openMenu ? " show" : ""}`} aria-hidden="true" onClick={() => setOpen(null)} />
+
+      {/* phone menu */}
+      <div className={`sc-drawer${drawer ? " show" : ""}`} aria-hidden={!drawer}>
+        <div style={{ padding: "8px 20px 40px" }}>
+          {MENU.map(m => m.kind ? (
+            <div key={m.label} className="sc-acc">
+              <button type="button" onClick={() => setAcc(acc === m.label ? null : m.label)} aria-expanded={acc === m.label}>
+                {m.label} <Caret open={acc === m.label} />
+              </button>
+              {acc === m.label && (
+                <div className="sc-accbody">
+                  {(m.pillars || []).map(p => (
+                    <a key={p.title} href={p.href} onClick={pick} className="sc-accp">
+                      <span className="tile" style={{ width: 38, height: 38, borderRadius: 10 }}><img src={p.icon} alt="" width="26" height="26" /></span>
+                      <span><b>{p.title}</b><span>{p.d}</span></span>
+                    </a>
+                  ))}
+                  {m.links.map(([l, h]) => <a key={l} href={h} onClick={pick} className="sc-accl">{l}</a>)}
+                </div>
+              )}
+            </div>
+          ) : (
+            <a key={m.label} href={m.href} onClick={pick} className="sc-acclink">{m.label}</a>
+          ))}
+          <a href="/workshop-rh" onClick={pick} className="cta" style={{ display: "flex", justifyContent: "center", marginTop: 26, padding: "16px 22px", borderRadius: 999, background: DARK,
+            color: T.gold.fill, fontWeight: 700, fontSize: 16, textDecoration: "none" }}>Reserve a workshop seat</a>
+        </div>
       </div>
     </header>
   );
 }
 
+/* ═══════════════════ FOOTER ═══════════════════ */
+
 export const DISCLOSURE = "Business advisory services are provided by Kriczky Virtus, LLC. Investment advisory services are provided by Kriczky Wealth Management LLC, an Investment Advisor in the state of Pennsylvania and Virginia. Professionals are registered with Kriczky Wealth Management LLC. Edward Kriczky owns both firms, which is a conflict of interest disclosed in Form ADV. You are never required to engage either firm to work with the other, and you may use any business consultant or investment advisor you choose. Form ADV is provided before any investment advisory agreement is signed. Client examples describe individual engagements; individual results vary and are not representative of all clients. No outcome is projected or guaranteed. Nothing on this page is individualized financial, tax, legal, or accounting advice.";
+
+const FOOT = [
+  ["The Workshop", [["Reserve a seat", "/workshop-rh"], ["What you leave with", `${HOME}#workshop`], ["Book a free working session", "/free-session"]]],
+  ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["Clarity Partner", "/free-session"], ["The Virtus Collective", "/cohort"], ["Wealth clients", `${HOME}#office`]]],
+  ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
+                  ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["Recurring Revenue Roadmap", "/12cs-recurring-revenue"]]],
+  ["Company", [["About Edward", `${HOME}#about`], ["Case studies and trainings", `${HOME}#learn`], ["Owner reviews", `${HOME}#proof`], ["Common questions", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
+];
 
 export function SiteFooter() {
   return (
-    <footer style={{ ...wrap, paddingBottom: 56 }}>
-      <div style={{ height: 1, background: `linear-gradient(90deg, transparent, ${C.rule}, transparent)`, marginBottom: 28 }} />
-      <nav className="sc-foot" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "10px 26px", marginBottom: 22 }}>
-        <a href="/workshop-rh">The Workshop</a>
-        <a href="/reinvest-harvest">Free Scorecard</a>
-        <a href="/tools-v2">Free Tools</a>
-        <a href="/cohort">The Virtus Collective</a>
-        <a href="/disclosures">Disclosures</a>
-      </nav>
-      <p style={{ fontSize: 11.5, lineHeight: 1.65, color: C.ink4, textAlign: "center", maxWidth: 860, margin: "0 auto 28px" }}>{DISCLOSURE}</p>
-      <ContactFooter />
-      <p style={{ fontSize: 11.5, color: C.ink4, textAlign: "center", margin: "18px 0 0" }}>&copy; {new Date().getFullYear()} Kriczky Virtus, LLC. Building Businesses Worth Owning.</p>
+    <footer className="sc-footer" style={{ background: DARK, position: "relative", overflow: "hidden", marginTop: "clamp(30px,5vw,60px)" }}>
+      <div aria-hidden="true" style={{ position: "absolute", inset: 0, backgroundImage: TEX_DARK, backgroundSize: "40px 40px", opacity: 1,
+        WebkitMaskImage: "linear-gradient(180deg, #000 0%, rgba(0,0,0,.25) 40%, transparent 70%)", maskImage: "linear-gradient(180deg, #000 0%, rgba(0,0,0,.25) 40%, transparent 70%)" }} />
+      <div style={{ ...wrap, position: "relative", paddingTop: "clamp(48px,6vw,80px)", paddingBottom: 36 }}>
+        <div className="sc-fgrid">
+          <div className="sc-fbrand">
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}><ShieldTile size={46} /><Wordmark dark /></div>
+            <p style={{ fontFamily: "'Cormorant Garamond',serif", fontStyle: "italic", fontSize: 24, lineHeight: 1.25, color: "#E8ECF1", margin: "22px 0 10px", maxWidth: 360 }}>
+              Grow the business. Build the outside. <span style={{ color: T.gold.fill }}>Keep it all aligned.</span></p>
+            <p style={{ fontSize: 14.5, lineHeight: 1.65, color: "#8B95A5", margin: "0 0 20px", maxWidth: 360 }}>
+              Business strategy, wealth strategy and tax strategy for owners doing $1M&ndash;$10M a year, built as one plan, one 90-day sprint at a time.</p>
+            <div className="sc-fcontact">
+              <a href="mailto:ekriczky@kriczkyvirtus.com">ekriczky@kriczkyvirtus.com</a>
+              <span>West Chester, PA &middot; {"Chester County and Greater Philadelphia"}</span>
+            </div>
+            <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
+              <a href="https://x.com/edwardkriczky" className="sc-social" aria-label="Edward Kriczky on X" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.9L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>
+              </a>
+            </div>
+          </div>
+          {FOOT.map(([title, links]) => (
+            <div key={title}>
+              <div className="sc-fhead">{title}</div>
+              <ul className="sc-flinks">{links.map(([l, h]) => <li key={l}><a href={h}>{l}</a></li>)}</ul>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ height: 1, background: "linear-gradient(90deg, transparent, rgba(200,162,78,.35), transparent)", margin: "44px 0 26px" }} />
+        <p style={{ fontSize: 11.5, lineHeight: 1.7, color: "#6B7482", margin: "0 0 22px", maxWidth: 1100 }}>{DISCLOSURE}</p>
+        <div className="sc-fbottom">
+          <span>&copy; {new Date().getFullYear()} Kriczky Virtus, LLC. Building Businesses Worth Owning.</span>
+          <span style={{ display: "flex", gap: 20 }}><a href="/disclosures">Disclosures</a><a href="mailto:ekriczky@kriczkyvirtus.com">Contact</a></span>
+        </div>
+      </div>
     </footer>
   );
 }
 
-/* The page ground: cream, engraving, a soft glow behind the top, and on
-   desktop the travelling lamp. Written to the DOM in a rAF loop, never
-   setState per pixel; off for touch and for reduced motion. */
+/* ═══════════════════ PAGE GROUND ═══════════════════
+   Cream, engraving, a soft glow behind the top, and on desktop the travelling
+   lamp. Written to the DOM in a rAF loop, never setState per pixel; off for
+   touch and for reduced motion. */
 export function SitePage({ children, css = "", glowTone = T.gold }) {
   const lampRef = useRef(null);
   const sheenRef = useRef(null);
@@ -105,11 +315,11 @@ export function SitePage({ children, css = "", glowTone = T.gold }) {
   }, []);
 
   return (
-    <div style={{ background: C.page, minHeight: "100vh", fontFamily: "'DM Sans',sans-serif", color: C.ink1, position: "relative", isolation: "isolate", overflowX: "hidden" }}>
+    <div style={{ background: C.page, minHeight: "100vh", fontFamily: "'DM Sans',sans-serif", color: C.ink1, position: "relative", isolation: "isolate", overflowX: "clip" }}>
       <link href={FONTS} rel="stylesheet" />
       <style>{CREAM_CSS + SITE_CSS + css}</style>
       <PageTexture />
-      <div aria-hidden="true" style={{ position: "absolute", top: -80, left: "50%", transform: "translateX(-50%)", width: "min(1200px,150vw)", height: 640,
+      <div aria-hidden="true" style={{ position: "absolute", top: -80, left: "50%", transform: "translateX(-50%)", width: "min(1400px,160vw)", height: 680,
         background: `radial-gradient(ellipse at center, ${glowTone.fill}1f 0%, transparent 66%)`, pointerEvents: "none", zIndex: -1 }} />
       <div ref={lampRef} aria-hidden="true" style={{ position: "fixed", top: 0, left: 0, width: 680, height: 680, borderRadius: "50%",
         background: `radial-gradient(circle, ${T.gold.fill}38 0%, ${T.gold.fill}16 30%, transparent 64%)`,
@@ -124,17 +334,114 @@ const SITE_CSS = `
   .sc-sheen { --lx: 50vw; --ly: 30vh;
     -webkit-mask-image: radial-gradient(circle 250px at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.55) 40%, transparent 100%);
             mask-image: radial-gradient(circle 250px at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.55) 40%, transparent 100%); }
-  .sc-nav { position: sticky; top: 0; z-index: 20; background: rgba(242,238,230,.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(220,212,197,.7); }
-  .sc-links { display: flex; gap: 26px; }
-  .sc-links a, .sc-foot a { font-size: 14.5px; font-weight: 600; color: ${C.ink2}; text-decoration: none; transition: color .2s ease; }
-  .sc-links a:hover, .sc-foot a:hover, .sc-links a.on { color: ${T.gold.ink}; }
-  .sc-links a.on { text-decoration: underline; text-decoration-color: ${T.gold.fill}; text-underline-offset: 6px; text-decoration-thickness: 2px; }
-  .sc-navcta { padding: 11px 20px !important; font-size: 14px !important; }
-  @media (max-width: 1040px) { .sc-links { display: none; } }
-  @media (max-width: 440px) {
-    .sc-bar { padding: 0 14px !important; gap: 10px !important; height: 64px !important; }
-    .sc-word { font-size: 15px !important; letter-spacing: .1em !important; }
-    .sc-navcta { padding: 9px 14px !important; font-size: 13px !important; }
+
+  /* header */
+  /* the blur lives on a layer behind the bar: blur on the header itself would trap the
+     fixed phone menu and veil inside it */
+  .sc-nav { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid rgba(220,212,197,.7); }
+  .sc-nav::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(242,238,230,.9);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: background .2s ease; }
+  .sc-nav.open::before { background: #F7F3EC; }
+  .sc-links { display: flex; align-items: center; gap: 6px; }
+  .sc-item { position: relative; display: flex; align-items: center; }
+  .sc-trig { display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border: none; background: transparent; cursor: pointer;
+    font-family: 'DM Sans',sans-serif; font-size: 15.5px; font-weight: 600; color: ${C.ink2}; text-decoration: none; border-radius: 999px;
+    position: relative; transition: color .2s ease; }
+  .sc-trig::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px; border-radius: 2px; background: ${T.gold.fill};
+    transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+  .sc-trig:hover, .sc-trig.on, .sc-trig.cur { color: ${C.ink1}; }
+  .sc-trig.on::after, .sc-trig.cur::after, .sc-trig:hover::after { transform: scaleX(1); }
+  .sc-trig:focus-visible { outline: 2px solid ${T.gold.fill}; outline-offset: 2px; }
+  .sc-navcta { padding: 12px 22px !important; font-size: 14px !important; }
+
+  /* mega panel */
+  .sc-mega { position: absolute; left: 0; right: 0; top: 100%; background: #F9F6F0; border-bottom: 1px solid ${C.rule};
+    box-shadow: 0 24px 50px rgba(10,14,20,.12); opacity: 0; transform: translateY(-8px); pointer-events: none; visibility: hidden;
+    transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
+  .sc-mega.show { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity .22s ease, transform .22s ease; }
+  .sc-veil { position: fixed; left: 0; right: 0; top: 76px; bottom: 0; background: rgba(10,14,20,.18); opacity: 0; pointer-events: none; transition: opacity .22s ease; z-index: -1; }
+  .sc-veil.show { opacity: 1; pointer-events: auto; }
+  .sc-mega-grid { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,.85fr) minmax(0,1fr); gap: 0 56px; min-height: 360px; }
+  .sc-mega-in { padding-top: 0; padding-bottom: 0; }
+  .sc-mega-grid > div:not(.sc-promo-cell) { padding: 40px 0 36px; }
+  .sc-mtitle { font-size: 11.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: ${T.green.ink}; margin-bottom: 18px; }
+  .sc-pillar { position: relative; display: flex; gap: 16px; align-items: flex-start; padding: 18px 70px 18px 0; text-decoration: none;
+    border-bottom: 1px dashed ${C.rule}; overflow: hidden; }
+  .sc-pillar:last-child { border-bottom: none; }
+  .sc-ptitle { display: block; font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: 25px; line-height: 1.1; color: ${C.ink1}; transition: color .2s ease; }
+  .sc-pdesc { display: block; font-size: 14.5px; line-height: 1.55; color: ${C.ink3}; margin-top: 5px; }
+  .sc-pnum { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-family: 'Playfair Display',serif; font-weight: 700; font-size: 88px; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px ${C.rule}; transition: -webkit-text-stroke-color .25s ease; pointer-events: none; }
+  .sc-pillar:hover .sc-ptitle { color: ${T.gold.ink}; }
+  .sc-pillar:hover .sc-pnum { -webkit-text-stroke-color: ${T.gold.fill}; }
+  .sc-mlinks { list-style: none; margin: 0; padding: 0; }
+  .sc-mlinks a { display: block; padding: 9px 0; font-size: 16.5px; color: ${C.ink2}; text-decoration: none; transition: color .2s ease, transform .2s ease; }
+  .sc-mlinks a:hover { color: ${T.gold.ink}; transform: translateX(3px); }
+  .sc-more { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 11px 18px; border-radius: 10px; border: 1px solid ${C.ink2};
+    font-size: 15px; font-weight: 700; color: ${C.ink1}; text-decoration: none; transition: background .2s ease, color .2s ease; }
+  .sc-more:hover { background: ${C.ink1}; color: #F2EEE6; }
+  .sc-promo-cell { position: relative; display: flex; align-items: center; justify-content: center; padding: 32px 0 32px 40px; }
+  .sc-promo-cell::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: calc(-1 * max(0px, (100vw - 1400px) / 2) - clamp(20px, 4vw, 64px));
+    background: #EEE7DA radial-gradient(rgba(122,92,30,.16) 1px, transparent 1.4px) 0 0 / 7px 7px; z-index: -1; }
+  .sc-promo { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; max-width: 380px; padding: 22px 24px 26px; border-radius: 16px;
+    background: #FFFFFF; border: 1px solid ${C.rule}; box-shadow: 0 14px 34px rgba(10,14,20,.1); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; }
+  .sc-promo:hover { transform: translateY(-2px); box-shadow: 0 0 26px ${T.gold.fill}33, 0 18px 40px rgba(10,14,20,.12); }
+  .sc-promo-img { display: block; width: 100%; height: 150px; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg,#EFE9DE,#F7F3EC); }
+  .sc-promo-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+  .sc-promo-title { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: 23px; line-height: 1.15; color: ${C.ink1}; margin-top: 16px; }
+  .sc-promo-d { font-size: 14px; line-height: 1.55; color: ${C.ink3}; margin-top: 6px; }
+  .sc-promo-cta { margin-top: 14px; font-size: 15px; font-weight: 700; color: ${C.ink1}; padding-bottom: 3px; border-bottom: 2px solid ${T.gold.fill}; }
+
+  /* small dropdown */
+  .sc-drop { position: absolute; top: calc(100% + 14px); left: -10px; width: 330px; padding: 10px; border-radius: 16px; background: #FFFFFF;
+    border: 1px solid ${C.rule}; box-shadow: 0 24px 50px rgba(10,14,20,.14); animation: sc-in .2s ease both; }
+  .sc-drop::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }
+  .sc-drop a { display: block; padding: 12px 14px; border-radius: 10px; text-decoration: none; transition: background .2s ease; }
+  .sc-drop a:hover { background: #F7F3EC; }
+  .sc-dl { display: block; font-size: 15px; font-weight: 700; color: ${C.ink1}; }
+  .sc-dd { display: block; font-size: 13px; color: ${C.ink3}; margin-top: 2px; }
+  @keyframes sc-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  /* phone menu */
+  .sc-burger { display: none; width: 44px; height: 44px; border-radius: 10px; border: 1px solid ${C.rule}; background: #FFFFFF; cursor: pointer; position: relative; }
+  .sc-burger span { position: absolute; left: 12px; right: 12px; height: 2px; border-radius: 2px; background: ${C.ink1}; transition: transform .25s ease, top .25s ease; }
+  .sc-burger span:first-child { top: 17px; } .sc-burger span:last-child { top: 25px; }
+  .sc-burger[aria-expanded="true"] span:first-child { top: 21px; transform: rotate(45deg); }
+  .sc-burger[aria-expanded="true"] span:last-child { top: 21px; transform: rotate(-45deg); }
+  .sc-drawer { position: fixed; left: 0; right: 0; top: 64px; bottom: 0; background: #F7F3EC; overflow-y: auto; transform: translateX(100%); transition: transform .3s ease; z-index: 39; }
+  .sc-drawer.show { transform: none; }
+  .sc-acc > button, .sc-acclink { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 18px 2px; border: none; background: transparent;
+    border-bottom: 1px solid ${C.rule}; font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: 26px; color: ${C.ink1}; text-decoration: none; cursor: pointer; }
+  .sc-accbody { padding: 8px 0 14px; border-bottom: 1px solid ${C.rule}; }
+  .sc-accp { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; text-decoration: none; }
+  .sc-accp b { display: block; font-size: 16px; color: ${C.ink1}; }
+  .sc-accp span span { display: block; font-size: 13.5px; color: ${C.ink3}; line-height: 1.5; margin-top: 2px; }
+  .sc-accl { display: block; padding: 10px 0; font-size: 16px; color: ${C.ink2}; text-decoration: none; }
+
+  /* footer */
+  .sc-fgrid { display: grid; grid-template-columns: minmax(0,1.6fr) repeat(4, minmax(0,1fr)); gap: 40px 32px; }
+  .sc-fhead { font-size: 11.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: ${T.gold.fill}; margin-bottom: 16px; }
+  .sc-flinks { list-style: none; margin: 0; padding: 0; }
+  .sc-flinks a, .sc-fbottom a, .sc-fcontact a { color: #B7BFCB; text-decoration: none; transition: color .2s ease; }
+  .sc-flinks a { display: block; padding: 6px 0; font-size: 14.5px; }
+  .sc-flinks a:hover, .sc-fbottom a:hover, .sc-fcontact a:hover { color: ${T.gold.fill}; }
+  .sc-fcontact { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #8B95A5; }
+  .sc-social { width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #E8ECF1;
+    border: 1px solid rgba(200,162,78,.35); transition: border-color .2s ease, color .2s ease; }
+  .sc-social:hover { color: ${T.gold.fill}; border-color: ${T.gold.fill}; }
+  .sc-fbottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #6B7482; }
+
+  @media (max-width: 1120px) {
+    .sc-links { display: none; }
+    .sc-burger { display: inline-block; }
+    .sc-mega, .sc-veil { display: none; }
   }
+  @media (max-width: 1000px) { .sc-fgrid { grid-template-columns: repeat(2, minmax(0,1fr)); } .sc-fbrand { grid-column: 1 / -1; } }
+  @media (max-width: 520px) {
+    .sc-bar { gap: 8px !important; height: 64px !important; }
+    .sc-word { font-size: 15px !important; letter-spacing: .1em !important; }
+    .sc-navcta { display: none !important; }
+    .sc-fgrid { grid-template-columns: 1fr 1fr; gap: 32px 20px; }
+  }
+  @media (min-width: 521px) { .sc-drawer { top: 76px; } }
 `;
