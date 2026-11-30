@@ -158,7 +158,7 @@ const PATH = [
     href: "/reinvest-harvest", cta: "Take the scorecard" },
   { n: "02", tone: T.gold, icon: "/icons/reinvest-harvest/c3.png", tag: "In person · one afternoon",
     t: "Come to a Reinvest or Harvest Workshop",
-    d: "Spend one afternoon on your own numbers with twenty owners and leave with a written 90-day plan. So next quarter goes to the moves that matter, not the loudest fire.",
+    d: "Spend one afternoon on your own numbers alongside owners at your stage and leave with a written 90-day plan. So next quarter goes to the moves that matter, not the loudest fire.",
     href: "/workshop-rh", cta: "See the workshop" },
   { n: "03", tone: T.green, icon: "/icons/roadmap-system/get-green.png", tag: "One to one · 60 minutes",
     t: "Book your Execution Debrief",
@@ -236,63 +236,127 @@ const FAQ = [
 ];
 
 /* ═══════════════════ HERO VISUAL: three strategies, one plan ═══════════════════
-   Business, wealth and tax strategy, each in its porcelain tile, feeding one plan
-   at the centre. Gold dots travel the lines inward while it's on screen. */
+   Business, Wealth and Tax Strategy, each in its porcelain tile, orbit the plan
+   clockwise. Hover (or tap) and all three fold in behind the centre tile, which
+   grows to fill the ring: three strategies, one plan. Everything moves in one rAF
+   loop through refs, paused off screen; reduced motion gets no orbit and no easing. */
 
+const PLATINUM = { ink: "#3A4756", fill: "#8C9CAF" };
 const NODES = [
-  { x: 96,  y: 92,  name: "Business strategy", tone: T.gold,  icon: "/icons/reinvest-harvest/c2.png", path: "M96 92 C 150 180, 190 214, 260 228" },
-  { x: 424, y: 92, name: "Wealth strategy",   tone: T.cyan,  icon: "/icons/reinvest-harvest/c6.png", path: "M424 92 C 370 180, 330 214, 260 228" },
-  { x: 260, y: 426, name: "Tax strategy",      tone: T.green, icon: "/icons/reinvest-harvest/c4.png", path: "M260 426 C 226 370, 214 300, 260 228" },
+  { a: -150, name: "Business Strategy", tone: T.gold,  icon: "/icons/strategy/business.png" },
+  { a: -30,  name: "Wealth Strategy",   tone: T.green, icon: "/icons/strategy/wealth.png" },
+  { a: 90,   name: "Tax Strategy",      tone: PLATINUM, icon: "/icons/strategy/tax.png" },
 ];
+const VB = { w: 520, h: 500, cx: 260, cy: 250, ring: 176 };
+const ORBIT_DEG_PER_S = 6;   /* one turn a minute */
 
 function OnePlan() {
-  const ref = useRef(null);
-  const [live, setLive] = useState(false);
+  const ref = useRef(null), center = useRef(null), ring = useRef(null);
+  const nodes = useRef([]), lines = useRef([]), glows = useRef([]), dots = useRef([]);
+  const [open, setOpen] = useState(false);          /* true = folded into one plan */
+  const want = useRef(0);
+  useEffect(() => { want.current = open ? 1 : 0; }, [open]);
+
   useEffect(() => {
+    const el = ref.current; if (!el) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { threshold: 0.2 });
-    if (ref.current) io.observe(ref.current);
-    return () => io.disconnect();
+    let raf = 0, last = 0, seen = true, angle = 0, k = 0, t0 = performance.now();
+    const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const frame = now => {
+      const dt = Math.min(64, now - (last || now)); last = now;
+      if (!still) angle += ORBIT_DEG_PER_S * dt / 1000;
+      k = still ? want.current : k + (want.current - k) * Math.min(1, dt / 240);
+      if (Math.abs(k - want.current) < .002) k = want.current;
+      const e = ease(k);
+      const W = el.offsetWidth, s = W / VB.w;
+      const n0 = nodes.current[0];
+      const tile = n0 ? n0.firstChild.offsetHeight : 80, pill = n0 ? n0.lastChild.offsetHeight : 30, pw = n0 ? n0.lastChild.offsetWidth : 130;
+      const below = (tile / 2 + 10 + pill) / s, side = (pw / 2) / s;
+      const R = Math.max(110, Math.min(VB.ring, VB.cy - below - 2, VB.cx - side - 4));
+      if (ring.current) ring.current.setAttribute("r", R.toFixed(1));
+      NODES.forEach((n, i) => {
+        const rad = (n.a + angle) * Math.PI / 180, r = R * (1 - e);
+        const x = VB.cx + r * Math.cos(rad), y = VB.cy + r * Math.sin(rad);
+        const nd = nodes.current[i];
+        if (nd) {
+          nd.style.left = `${(x / VB.w) * 100}%`; nd.style.top = `${(y / VB.h) * 100}%`;
+          nd.style.opacity = (1 - e * 1.15 < 0 ? 0 : 1 - e * 1.15).toFixed(3);
+          nd.style.transformOrigin = `50% ${tile / 2}px`;
+          nd.style.transform = `translate(-50%, -${tile / 2}px) scale(${(1 - .45 * e).toFixed(3)})`;
+        }
+        /* a gentle swirl from tile to centre */
+        const cr = (n.a + angle - 38) * Math.PI / 180;
+        const qx = VB.cx + R * .55 * Math.cos(cr), qy = VB.cy + R * .55 * Math.sin(cr);
+        const d = `M${x.toFixed(1)} ${y.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)}, ${VB.cx} ${VB.cy}`;
+        lines.current[i]?.setAttribute("d", d); glows.current[i]?.setAttribute("d", d);
+        lines.current[i]?.setAttribute("stroke-opacity", (.75 * (1 - e)).toFixed(3));
+        glows.current[i]?.setAttribute("stroke-opacity", (.28 * (1 - e)).toFixed(3));
+        [0, 1, 2].forEach(j => {
+          const c = dots.current[i * 3 + j]; if (!c) return;
+          if (still) { c.setAttribute("opacity", "0"); return; }
+          const p = ((now - t0) / 3600 + j / 3) % 1, q = ease(p);
+          const bx = (1 - q) * (1 - q) * x + 2 * (1 - q) * q * qx + q * q * VB.cx;
+          const by = (1 - q) * (1 - q) * y + 2 * (1 - q) * q * qy + q * q * VB.cy;
+          c.setAttribute("cx", bx.toFixed(1)); c.setAttribute("cy", by.toFixed(1));
+          c.setAttribute("opacity", ((1 - e) * Math.min(1, p * 6, (1 - p) * 6)).toFixed(3));
+        });
+      });
+      const ct = center.current;
+      if (ct) {
+        const tl = ct.firstChild, pl = ct.lastChild;
+        const target = (R * 2 * .78) * s, S = 1 + (target / tl.offsetHeight - 1) * e;
+        const drop = (pl.offsetHeight - 16) / 2;     /* keep tile + pill centred as it grows */
+        ct.style.transform = `translate(-50%, -50%) translateY(${(-drop * (S - 1)).toFixed(1)}px) scale(${S.toFixed(3)})`;
+      }
+      raf = seen ? requestAnimationFrame(frame) : 0;
+    };
+    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([en]) => {
+      seen = en.isIntersecting;
+      if (seen && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+    }, { threshold: 0.05 });
+    io?.observe(el);
+    raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); io?.disconnect(); };
   }, []);
-  const pct = (v, of) => `${(v / of) * 100}%`;
+
+  const hoverable = useRef(false);
   return (
-    <div ref={ref} className="hv-plan" role="img" aria-label="Business strategy, wealth strategy and tax strategy feeding one plan">
-      <svg viewBox="0 0 520 470" preserveAspectRatio="xMidYMid meet" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} aria-hidden="true">
+    <div ref={ref} className={`hv-plan${open ? " folded" : ""}`} role="img" tabIndex={0}
+      aria-label="Business Strategy, Wealth Strategy and Tax Strategy orbiting and folding into One Plan"
+      onPointerEnter={e => { if (e.pointerType === "mouse") { hoverable.current = true; setOpen(true); } }}
+      onPointerLeave={e => { if (e.pointerType === "mouse") setOpen(false); }}
+      onClick={() => { if (!hoverable.current) setOpen(o => !o); }}
+      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(o => !o); } }}
+      onBlur={() => setOpen(false)}>
+      <svg viewBox={`0 0 ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} aria-hidden="true">
         <defs>
           <pattern id="hvdots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r="1.1" fill="#C9BFA9" opacity=".55" /></pattern>
           <radialGradient id="hvglow"><stop offset="0%" stopColor="#C8A24E" stopOpacity=".38" /><stop offset="100%" stopColor="#C8A24E" stopOpacity="0" /></radialGradient>
           <radialGradient id="hvfade"><stop offset="55%" stopColor="#000" stopOpacity="1" /><stop offset="100%" stopColor="#000" stopOpacity="0" /></radialGradient>
-          <mask id="hvmask"><rect width="520" height="470" fill="url(#hvfade)" /></mask>
+          <mask id="hvmask"><rect width={VB.w} height={VB.h} fill="url(#hvfade)" /></mask>
         </defs>
-        <rect width="520" height="470" fill="url(#hvdots)" mask="url(#hvmask)" />
-        <circle cx="260" cy="228" r="150" fill="url(#hvglow)" />
-        <circle cx="260" cy="228" r="108" fill="none" stroke="#C8A24E" strokeOpacity=".35" strokeDasharray="2 7" className="hv-spin" />
-        <circle cx="260" cy="228" r="176" fill="none" stroke="#C9C2B4" strokeOpacity=".7" />
-        {NODES.map(n => (
+        <rect width={VB.w} height={VB.h} fill="url(#hvdots)" mask="url(#hvmask)" />
+        <circle cx={VB.cx} cy={VB.cy} r="170" fill="url(#hvglow)" className="hv-glow" />
+        <circle cx={VB.cx} cy={VB.cy} r="108" fill="none" stroke="#C8A24E" strokeOpacity=".35" strokeDasharray="2 7" className="hv-spin" />
+        <circle ref={ring} cx={VB.cx} cy={VB.cy} r={VB.ring} fill="none" stroke="#C9C2B4" strokeOpacity=".8" strokeWidth="1.2" />
+        {NODES.map((n, i) => (
           <g key={n.name}>
-            <path d={n.path} fill="none" stroke={n.tone.fill} strokeOpacity=".28" strokeWidth="7" strokeLinecap="round" />
-            <path id={`hv-${n.name.split(" ")[0]}`} d={n.path} fill="none" stroke={n.tone.ink} strokeOpacity=".75" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="1 6" />
-            {live && [0, 1, 2].map(k => (
-              <circle key={k} r="4" fill={n.tone.fill} stroke="#fff" strokeWidth="1.2">
-                <animateMotion dur="3.6s" begin={`${k * 1.2}s`} repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .55 1">
-                  <mpath href={`#hv-${n.name.split(" ")[0]}`} />
-                </animateMotion>
-              </circle>
-            ))}
+            <path ref={el => (glows.current[i] = el)} fill="none" stroke={n.tone.fill} strokeOpacity=".28" strokeWidth="7" strokeLinecap="round" />
+            <path ref={el => (lines.current[i] = el)} fill="none" stroke={n.tone.ink} strokeOpacity=".75" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="1 6" />
+            {[0, 1, 2].map(j => <circle key={j} ref={el => (dots.current[i * 3 + j] = el)} r="4" opacity="0" fill={n.tone.fill} stroke="#fff" strokeWidth="1.2" />)}
           </g>
         ))}
       </svg>
-      {NODES.map(n => (
-        <div key={n.name} className="hv-node" style={{ left: pct(n.x, 520), top: pct(n.y, 470) }}>
+      {NODES.map((n, i) => (
+        <div key={n.name} ref={el => (nodes.current[i] = el)} className="hv-node">
           <span className="tile hv-ntile" style={{ borderColor: `${n.tone.fill}77`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.9), 0 10px 22px rgba(10,14,20,.14), 0 0 22px ${n.tone.fill}40` }}>
             <img src={n.icon} alt="" draggable="false" /></span>
           <span className="hv-nlabel" style={{ color: n.tone.ink }}>{n.name}</span>
         </div>
       ))}
-      <div className="hv-node hv-center" style={{ left: pct(260, 520), top: pct(228, 470) }}>
+      <div ref={center} className="hv-center" style={{ left: "50%", top: `${(VB.cy / VB.h) * 100}%` }}>
         <span className="tile hv-ctile"><img src="/icons/roadmap-system/shield.png" alt="" draggable="false" /></span>
-        <span className="hv-clabel"><b>One plan</b><span>The Owner&rsquo;s Office</span></span>
+        <span className="hv-clabel"><b>One Plan</b><span>The Owner&rsquo;s Office</span></span>
       </div>
     </div>
   );
@@ -435,7 +499,7 @@ export default function HomeV2() {
             <div style={KICKER}>For owners doing $1M–$10M a year</div>
             <h1 style={H1}>Your business, wealth and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,1.8vw,20.5px)", lineHeight: 1.55, marginTop: 24, maxWidth: 640 }}>
-              We build all three as one plan, run by one team. So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
+              We build all three into one plan, then Kriczky Virtus, Kriczky Wealth Management and your own CPA work it as one team. So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
             </p>
             <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 32 }}>
               <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
@@ -461,7 +525,7 @@ export default function HomeV2() {
           ) : PLACEHOLDERS ? (
             <span className="hv-rating hv-rating-slot"><Stars n={0} size={18} /><span>Google rating and review count appear here once reviews are in</span></span>
           ) : null}
-          <span className="hv-fact"><b>20</b> owners per workshop</span>
+          <span className="hv-fact"><b>One afternoon</b>, a written 90-day plan</span>
           <span className="hv-fact"><b>In person</b> in West Chester, PA</span>
           <span className="hv-fact">Led by Edward Kriczky, <b>CEPA&reg;</b></span>
         </div>
@@ -472,7 +536,7 @@ export default function HomeV2() {
         <Sec id="watch">
           <div style={{ ...wrap, maxWidth: 1240 }}>
             <Head kicker="Watch" center
-              sub="One afternoon, twenty owners, real numbers. Watch owners walk in unsure where their next dollar should go, and walk out with a 90-day plan they believe in.">
+              sub="One afternoon, a room full of owners, their own real numbers. Watch owners walk in unsure where their next dollar should go, and walk out with a 90-day plan they believe in.">
               See what happens <span style={EM}>in the room</span>
             </Head>
             <div className="hv-film" style={{ marginTop: 34 }}>
@@ -536,7 +600,7 @@ export default function HomeV2() {
         <div style={wrap}>
           <Head kicker="The Owner’s Virtus Roadmap" center
             sub="Six stations, from where you are today to work being optional. Knowing which one you’re at tells you what to work on now and what can wait, so you stop paying for problems you don’t have yet.">
-            One map for the business <span style={EM}>and your wealth</span>
+            One Aligned Roadmap for The Business <span style={EM}>and Your Wealth</span>
           </Head>
           <div style={{ marginTop: "clamp(18px,3vw,34px)" }}><RoadmapSystem onCta={toWorkshop} /></div>
         </div>
@@ -580,7 +644,7 @@ export default function HomeV2() {
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
             <Head kicker="Reinvest or Harvest Workshop">Not notes. <span style={EM}>A plan.</span></Head>
             <p style={{ ...P, marginBottom: 18 }}>
-              One afternoon in West Chester, lunch through happy hour, with twenty owners at your stage. You work on your own business with your own numbers, so you leave knowing exactly what to do in the next 90 days, and what to stop doing.
+              One afternoon in West Chester, lunch through happy hour, with a room of owners at your stage. You work on your own business with your own numbers, so you leave knowing exactly what to do in the next 90 days, and what to stop doing.
             </p>
             {LEAVE_WITH.map(([t, d], i) => (
               <div key={t} style={{ display: "flex", gap: 14, padding: "14px 0", borderTop: i ? `1px solid ${C.ruleLight}` : "none" }}>
@@ -652,7 +716,7 @@ export default function HomeV2() {
       <Sec id="office" style={{ paddingTop: 0 }}>
         <div style={wrap}>
           <Head kicker="How clients work with me" center
-            sub="One plan, run by one team, so your reinvestment goes to your highest-return opportunities and you build personal freedom without slowing the business down. And you stop being the go-between for five advisors who never talk to each other.">
+            sub="One plan, with Kriczky Virtus, Kriczky Wealth Management and your own CPA working it as one team, so your reinvestment goes to your highest-return opportunities and you build personal freedom without slowing the business down. And you stop being the go-between for five advisors who never talk to each other.">
             The Owner&rsquo;s <span style={EM}>Office</span>
           </Head>
           <div className="hv-grid3" style={{ marginTop: 38, maxWidth: 1060, marginLeft: "auto", marginRight: "auto" }}>
@@ -853,23 +917,25 @@ const CSS = `
   .hv-faq:hover span { color: ${T.gold.ink}; }
 
   /* hero visual */
-  .hv-plan { position: relative; width: 100%; aspect-ratio: 520 / 470; }
-  .hv-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .hv-plan { position: relative; width: 100%; aspect-ratio: 520 / 500; outline: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hv-node { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; transform-origin: 50% var(--th, 42px); will-change: left, top, transform, opacity; pointer-events: none; }
   .hv-ntile { width: clamp(62px, 6.4vw, 84px); height: clamp(62px, 6.4vw, 84px); border-radius: 22px; }
-  .hv-ntile img { width: 66%; height: 66%; display: block; }
+  .hv-ntile img { width: 70%; height: 70%; display: block; }
   .hv-nlabel { font-size: 12.5px; font-weight: 700; white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: linear-gradient(180deg,#FFFEFB 0%,#F5EFE3 100%);
     border: 1px solid #E6DFD1; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 4px 12px rgba(10,14,20,.08); }
+  .hv-center { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); will-change: transform; }
   .hv-ctile { width: clamp(96px, 10vw, 132px); height: clamp(96px, 10vw, 132px); border-radius: 30px; border-color: ${T.gold.fill}99 !important;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 18px 40px rgba(10,14,20,.18), 0 0 46px ${T.gold.fill}66 !important; }
   .hv-ctile img { width: 72%; height: 72%; display: block; }
-  .hv-clabel { display: flex; flex-direction: column; align-items: center; padding: 7px 16px; border-radius: 14px; background: ${DARK};
-    box-shadow: 0 0 0 1px rgba(200,162,78,.45), 0 8px 20px rgba(10,14,20,.22); }
-  .hv-clabel b { font-family: 'Cormorant Garamond',serif; font-size: 19px; color: ${T.gold.fill}; line-height: 1.1; }
-  .hv-clabel span { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #B7BFCB; }
-  .hv-center { gap: 0; }
-  .hv-center .hv-clabel { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  .hv-clabel { position: absolute; top: calc(100% - 16px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+    display: flex; flex-direction: column; align-items: center; padding: 7px 20px 8px; border-radius: 16px; background: ${DARK};
+    box-shadow: 0 0 0 1px rgba(200,162,78,.5), 0 8px 20px rgba(10,14,20,.24); }
+  .hv-clabel b { font-family: 'Cormorant Garamond',serif; font-size: 25px; font-weight: 700; color: ${T.gold.fill}; line-height: 1.05; }
+  .hv-clabel span { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; color: #C3CAD4; margin-top: 1px; }
+  .hv-glow { transition: opacity .5s ease; } .hv-plan.folded .hv-glow { opacity: 1.6; }
+  .hv-plan.folded .hv-spin { opacity: 0; } .hv-spin { transition: opacity .4s ease; }
   @keyframes hv-spin { to { transform: rotate(360deg); } }
-  .hv-spin { transform-origin: 260px 228px; animation: hv-spin 60s linear infinite; }
+  .hv-spin { transform-origin: 260px 250px; animation: hv-spin 60s linear infinite; }
   @media (prefers-reduced-motion: reduce) { .hv-spin { animation: none; } }
 
   /* review strip */
@@ -950,10 +1016,10 @@ const CSS = `
     .hv-ctas > * { width: 100%; }
     .hv-f50 { flex-direction: column; align-items: flex-start !important; }
     .hv-nlabel { font-size: 11px; padding: 5px 9px; }
-    .hv-ntile { width: 52px; height: 52px; border-radius: 15px; }
-    .hv-ctile { width: 76px; height: 76px; border-radius: 21px; }
-    .hv-clabel { padding: 5px 12px; } .hv-clabel b { font-size: 15px; } .hv-clabel span { display: none; }
-    .hv-node { gap: 6px; }
+    .hv-ntile { width: 46px; height: 46px; border-radius: 13px; }
+    .hv-ctile { width: 62px; height: 62px; border-radius: 17px; }
+    .hv-clabel { padding: 4px 12px 5px; top: calc(100% - 10px); border-radius: 12px; } .hv-clabel b { font-size: 17px; } .hv-clabel span { display: none; }
+    .hv-node { gap: 5px; } .hv-nlabel { font-size: 10.5px; padding: 4px 9px; }
     .hv-stage { height: 340px; }
     .hv-stagecap { font-size: 12.5px; }
   }

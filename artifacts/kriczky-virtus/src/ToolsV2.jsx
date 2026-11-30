@@ -329,7 +329,7 @@ export default function ToolsV2() {
             <Tile src="/icons/roadmap-system/shield.png" size={66} />
             <h2 style={{ ...H2, fontSize: "clamp(30px,4.6vw,46px)", margin: "20px 0 14px" }}>A tool tells you where you stand. <span style={EM}>A workshop gives you the plan.</span></h2>
             <p style={{ ...P, maxWidth: 620, margin: "0 auto 28px" }}>
-              Bring your report to a Reinvest or Harvest Workshop. In one afternoon with twenty owners, you turn what you found into a written 90-day plan, so next quarter goes to the moves that matter instead of the loudest fire.
+              Bring your report to a Reinvest or Harvest Workshop. In one afternoon with owners at your stage, you turn what you found into a written 90-day plan, so next quarter goes to the moves that matter instead of the loudest fire.
             </p>
             <div className="tv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
               <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
