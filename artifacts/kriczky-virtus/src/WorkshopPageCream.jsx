@@ -1221,7 +1221,7 @@ export default function WorkshopPageCream() {
         </Sec>
 
         {/* ── THE TWO STORIES ── */}
-        <Sec>
+        <Sec id="stories" style={{ scrollMarginTop: 16 }}>
           <div style={wrap}>
             <Head kicker="Two owners, two wrong diagnoses" align="center"
               subWide sub="Both were about to spend real money fixing a stage that wasn’t preventing their growth.">

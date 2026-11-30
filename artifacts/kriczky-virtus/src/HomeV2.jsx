@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { SitePage, SiteNav, SiteFooter, wrap } from "./SiteChrome.jsx";
+import { SitePage, SiteNav, SiteFooter, wrap, SKOOL } from "./SiteChrome.jsx";
 import RoadmapSystem from "./RoadmapSystem";
+import BarbellMark from "./BarbellMark.jsx";
 import { WORKSHOPS } from "./workshopEvents.js";
 import { C, T, DARK, glow, CARD, KICKER, Num, HaloButton } from "./CreamKit.jsx";
 
@@ -14,15 +15,12 @@ import { C, T, DARK, glow, CARD, KICKER, Num, HaloButton } from "./CreamKit.jsx"
      Review strip    Google rating (fills in from GOOGLE below)
      Watch           the workshop film (VSL slot - fills in from VSL below)
      Industries      the scrolling banner from /workshop-rh
-     The problem     every dollar goes one of two places
+     Pain wall       twelve owner pain points, a sideways row
      The roadmap     the six stations (RoadmapSystem)
-     How it starts   scorecard -> workshop -> Execution Debrief
-     The workshop    what you leave with + the next date
-     Free tools      the reports themselves, the camera zooming and panning across them
-     Learn           case study breakdowns and trainings (CONTENT below)
-     Owner's Office  one team, three ways, the Founding 50
+     How it starts   scorecard -> workshop (wide, with the video and Skool paths) -> Execution Debrief
      Proof wall      Google reviews, video testimonials, workshop photos
-     Edward, fit, FAQ, last call, the full footer (SiteChrome)
+     Edward, FAQ, last call, the footnote, the full footer (SiteChrome)
+   Case studies and trainings live in the Education menu (SiteChrome).
 
    ── WHAT TO FILL IN AFTER THE FIRST WORKSHOP ──────────────────────────
    GOOGLE, VSL, REVIEWS, VIDEO_TESTIMONIALS and WORKSHOP_PHOTOS are empty until
@@ -55,27 +53,6 @@ const VIDEO_TESTIMONIALS = [];
 const WORKSHOP_PHOTOS = [];
 
 /* Case study breakdowns and trainings. href null = not published yet. */
-const CONTENT = [
-  { type: "Case study", icon: "/img/icons/landscaping-light.svg", industry: "Landscaping",
-    title: "They thought sales was the problem. It was leads.",
-    d: "Two owners were about to hire salespeople. Finding the real constraint first let them choose their jobs and raise prices instead.",
-    len: "Breakdown", href: null },
-  { type: "Case study", icon: "/img/icons/remodeling-light.svg", industry: "Residential Remodeling",
-    title: "They almost borrowed to brute-force growth.",
-    d: "Instead of debt for trucks and technicians, one remodeler doubled down on its best service. The cash flow problem took care of itself.",
-    len: "Breakdown", href: null },
-  { type: "Training", icon: "/icons/reinvest-harvest/c1.png", industry: "Station 01",
-    title: "Reinvest or harvest: where your next dollar should go",
-    d: "How to decide on purpose, so growing the business and building your own freedom stop competing.",
-    len: "Training", href: null },
-  { type: "Training", icon: "/icons/reinvest-harvest/c3.png", industry: "Station 03",
-    title: "The 3-Stage Constraint Framework",
-    d: "Leads, capacity to sell, capacity to fulfill. Find the one capping you, so you stop paying for problems you don’t have yet.",
-    len: "Training", href: null },
-];
-
-const MARKET = "Chester County and Greater Philadelphia area";
-
 /* The next workshop with a date that hasn't passed - read from workshopEvents.js. */
 const nextWorkshop = () => {
   const today = new Date().toISOString().slice(0, 10);
@@ -143,12 +120,18 @@ const Tick = ({ children, no }) => (
 /* ═══════════════════ COPY ═══════════════════ */
 
 const PAINS = [
-  { t: "Profit gets split on gut feel",
-    d: "Every reinvestment felt right at the time. Ten years of good calls later, the business is worth something and the owner isn’t." },
-  { t: "Most of your net worth is stuck in one place",
-    d: "Roughly 80% of an owner’s net worth sits inside the business. Grow the other 20% perfectly and it still won’t decide much." },
-  { t: "Five advisors, five different answers",
-    d: "Your CPA sees last year. Your advisor sees a portfolio. Nobody sees the whole picture, so you end up coordinating all of it on top of running the company." },
+  ["Profit gets split on ", "gut feel", " instead of tracked ROI data."],
+  ["Most of your net worth is ", "stuck in one place", "."],
+  ["You write a ", "six- or seven-figure check", " to the IRS every year."],
+  ["You’re making millions in revenue, but you’re ", "still cash poor", "."],
+  ["Revenue keeps growing, but ", "your bank account doesn’t feel it", "."],
+  ["Everyone says “reinvest in your business,” but ", "no one shows you where", " for your business."],
+  ["You can’t tell whether ", "your last big investment", " actually paid off."],
+  ["You want to grow, but you can’t tell if the problem is ", "leads, sales or delivery", "."],
+  ["The business keeps growing, and ", "depends on you more", " every year."],
+  ["Every new stage of growth feels ", "harder and riskier", " than the last."],
+  ["Five advisors across legal, tax and accounting who ", "never talk to each other", ", so the advice conflicts and you hold the full picture alone."],
+  ["Every quarter starts with a new plan and ", "ends with the same fires", "."],
 ];
 
 const PATH = [
@@ -163,8 +146,10 @@ const PATH = [
   { n: "03", tone: T.green, icon: "/icons/roadmap-system/get-green.png", tag: "One to one · 60 minutes",
     t: "Book your Execution Debrief",
     d: "Decide what gets done first and how you’ll know it’s working week by week. So your plan doesn’t stall in the first month, when most plans quietly stop.",
-    href: null, cta: "Booked at the workshop" },
+    href: null, cta: "Booked at the workshop",
+    after: "From there, the Owner’s Office keeps your business, wealth and tax strategy on one aligned plan, one 90-day sprint at a time." },
 ];
+
 
 const LEAVE_WITH = [
   ["Clarity on where the money goes", "Reinvest or harvest, your real numbers and the one constraint capping growth, worked out on your business instead of in theory. So you stop spreading money across problems you don’t have yet."],
@@ -180,59 +165,17 @@ const SECTORS = [
   ["Marketing Agencies", "marketing"], ["Education", "education"],
 ];
 
-const TEAM = [
-  ["Business strategy", "Kriczky Virtus, LLC"],
-  ["Wealth strategy", "Kriczky Wealth Management LLC"],
-  ["Tax and legal", "Both, coordinating with your CPA and attorney"],
-];
-
-const WAYS = [
-  { n: "01", tone: T.gold, name: "Clarity Partner", tag: "1-on-1",
-    d: "Your constraint gets removed instead of just discussed, with someone working inside the business with you. So growth stops depending on you finding the time.",
-    pts: ["Your constraint worked every two weeks, not only when you find time",
-          "A playbook built for your business, with its execution overseen so it actually gets done",
-          "Your CPA, attorney and financial advisor on one plan, so you stop being the go-between",
-          "Everything in the Virtus Collective"],
-    price: "$36,000", per: "/ year", note: "Billed $3,000 monthly. No contract, no minimum term. Only 3 spots open right now.",
-    href: "/free-session", cta: "Book a free working session" },
-  { n: "02", tone: T.green, name: "The Virtus Collective", tag: "Semi-private",
-    d: "A room of owners solving the same problems you are. So you keep making progress between workshops instead of drifting back into firefighting.",
-    pts: ["Accountability every two weeks from ten owners at your stage",
-          "Every quarterly workshop, so each 90 days starts with a plan",
-          "A straight answer at the monthly happy hour, the month the question comes up",
-          "Sales training, so growth doesn’t run through you"],
-    pre: "Starting at", price: "$797", per: "/ month", note: "Locked for as long as you stay. The price rises after the first 20 members.",
-    href: "/cohort", cta: "Apply for a seat" },
-  { n: "03", tone: T.cyan, name: "Wealth clients", tag: "Separate firm",
-    d: "Your business, tax and wealth strategies run by one coordinated team, so nothing falls through the cracks and you can focus on running the company.",
-    pts: ["For owners with $1M or more in investable assets",
-          "Through Kriczky Wealth Management LLC, a separate firm",
-          "Workshops, happy hours and Collective benefits included",
-          "Entirely optional: nothing else depends on it"],
-    price: "Included", per: "", note: "No additional cost for the Founding 50 - the first 50 owners in the " + MARKET + ".",
-    href: null, cta: null },
-];
-
-const FIT = ["You’re doing $1M–$10M a year and you’re profitable",
-             "You can’t say what last year’s reinvestment actually returned",
-             "You want the business and your personal wealth working as one plan",
-             "You’d rather execute a 90-day sprint than collect more ideas"];
-const NOT_FIT = ["You’re looking for tax tips or tactics",
-                 "You’d rather not share real numbers",
-                 "You want someone to hand you a plan and leave",
-                 "You’re happy with the business staying where it is"];
-
 const FAQ = [
   ["Where do I start?",
    "With the free scorecard if you want an answer today, or with a workshop if you’d rather work on your real numbers in a room of owners. Both lead to the same 90-day plan."],
+  ["Is this right for me?",
+   "It fits if you’re doing roughly $1M–$10M+ a year, you’re profitable, and you want the business and your personal wealth working as one plan, executed 90 days at a time. It isn’t a fit if you want quick tax tips, would rather not share real numbers, or want someone to hand you a plan and leave."],
   ["Is the workshop really free?",
    "The first two workshops are free. A $250 deposit holds your seat, and you get it back in full when you walk in. After those, seats are $2,000 per workshop."],
+  ["I’m not near West Chester. Can I still work with you?",
+   "Yes. The workshops are in person for now. Owners anywhere can book a free working session by video, or join the Virtus Collective community online."],
   ["Do I have to become a wealth client?",
    "No. Wealth management runs through a separate firm and is entirely optional. Nothing about the workshop, the Collective or Clarity Partner depends on it."],
-  ["Who do you work with?",
-   "Owners doing roughly $1M–$10M a year across home services, manufacturing, medical practices, professional services, SaaS and more. What changes between them is the constraint, not the method."],
-  ["Where are you based?",
-   "West Chester, PA. The workshops and happy hours are in person in the " + MARKET + "."],
 ];
 
 /* ═══════════════════ HERO VISUAL: three strategies, one plan ═══════════════════
@@ -361,112 +304,18 @@ function OnePlan() {
   );
 }
 
-/* ═══════════════════ FREE TOOLS: the camera ═══════════════════
-   The reports laid out on one big board; a camera zooms into a page, pans to
-   the next, pulls back out. Only while on screen; still under reduced motion. */
-
-const BOARD = { w: 2400, h: 1300, pw: 360, ph: 466 };
-const BOARD_PAGES = [
-  { src: "/img/reinvest-harvest/page-04.jpg", x: 150,  y: 130, r: -3 },
-  { src: "/img/reinvest-harvest/page-06.jpg", x: 590,  y: 80,  r: 2 },
-  { src: "/img/vd-sample/page-02.jpg",        x: 1030, y: 150, r: -2 },
-  { src: "/img/vd-sample/page-03.jpg",        x: 1470, y: 90,  r: 3 },
-  { src: "/img/12cs-sample/page-15.jpg",      x: 1910, y: 160, r: -2 },
-  { src: "/img/human/page-13.jpg",            x: 370,  y: 700, r: 2 },
-  { src: "/img/customer/page-03.jpg",         x: 810,  y: 760, r: -2 },
-  { src: "/img/structural/page-13.jpg",       x: 1250, y: 715, r: 2 },
-  { src: "/img/12cs-sample/page-16.jpg",      x: 1690, y: 755, r: -3 },
-];
-const SHOTS = [
-  { at: null, tool: null,   cap: "Six free tools. Every one ends in a scored report on your own business." },
-  { at: 0,    tool: "rh",   cap: "Reinvest or Harvest · your business side, scored" },
-  { at: 1,    tool: "rh",   cap: "Reinvest or Harvest · your first three moves" },
-  { at: 2,    tool: "vd",   cap: "Value Drivers · where you land today", wide: true },
-  { at: 3,    tool: "vd",   cap: "Value Drivers · each driver, scored" },
-  { row: true, tool: "deep", cap: "Team, Customer and Systems Deep Dives · ten areas each, scored 1 to 6" },
-  { at: 4,    tool: "rr",   cap: "Recurring Revenue Roadmap · your results at a glance" },
-  { at: 8,    tool: "rr",   cap: "Recurring Revenue Roadmap · your first moves" },
-];
-const SHOW_TOOLS = [
-  { id: "rh", name: "Reinvest or Harvest", href: "/reinvest-harvest", shot: 1 },
-  { id: "vd", name: "Value Drivers", href: "/tools/wmbw", shot: 4 },
-  { id: "deep", name: "Team Deep Dive", href: "/tools/human-capital", shot: 5 },
-  { id: "deep", name: "Customer Deep Dive", href: "/tools/customer-capital", shot: 5 },
-  { id: "deep", name: "Systems Deep Dive", href: "/tools/structural-capital", shot: 5 },
-  { id: "rr", name: "Recurring Revenue Roadmap", href: "/12cs-recurring-revenue", shot: 6 },
-];
-
-function ToolCamera() {
-  const stage = useRef(null);
-  const [size, setSize] = useState({ w: 1200, h: 560 });
-  const [i, setI] = useState(0);
-  const [live, setLive] = useState(false);
-  const [held, setHeld] = useState(false);
-  const [still, setStill] = useState(false);
-  useEffect(() => {
-    setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const el = stage.current; if (!el) return;
-    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
-    ro.observe(el);
-    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { threshold: 0.3 });
-    io.observe(el);
-    return () => { ro.disconnect(); io.disconnect(); };
-  }, []);
-  useEffect(() => {
-    if (!live || held || still) return;
-    const t = setTimeout(() => setI(n => (n + 1) % SHOTS.length), i === 0 ? 3600 : 3300);
-    return () => clearTimeout(t);
-  }, [i, live, held, still]);
-
-  /* where the camera points: the whole board, or the upper part of one page */
-  const shot = SHOTS[still ? 0 : i];
-  const fit = Math.min(size.w / BOARD.w, size.h / BOARD.h) * 1.02;
-  let s = fit, cx = BOARD.w / 2, cy = BOARD.h / 2;
-  if (shot.row) {
-    /* the deep dives stay at a distance: titles and scores read, body text doesn't */
-    s = Math.max(fit, (size.h * 0.62) / BOARD.ph);
-    cx = 990; cy = 700 + BOARD.ph * 0.5;
-  } else if (shot.at !== null) {
-    const p = BOARD_PAGES[shot.at];
-    s = Math.max(fit, (size.h * 1.18) / BOARD.ph) * (shot.wide ? 0.62 : 1);
-    cx = p.x + BOARD.pw / 2;
-    cy = p.y + BOARD.ph * (shot.wide ? 0.5 : 0.4);
-  }
-  const tx = size.w / 2 - cx * s, ty = size.h / 2 - cy * s;
-  const activeTool = shot.tool;
-
-  return (
-    <div>
-      <div ref={stage} className="hv-stage" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
-        role="img" aria-label={`Inside the free tool reports. ${shot.cap}`}>
-        <div className="hv-board" style={{ width: BOARD.w, height: BOARD.h, transform: `translate(${tx}px, ${ty}px) scale(${s})` }}>
-          {BOARD_PAGES.map(p => (
-            <img key={p.src} src={p.src} alt="" width={BOARD.pw} height={BOARD.ph} draggable="false" loading="lazy"
-              style={{ position: "absolute", left: p.x, top: p.y, width: BOARD.pw, height: BOARD.ph, transform: `rotate(${p.r}deg)` }} />
-          ))}
-        </div>
-        <div className="hv-stagecap" aria-hidden="true">
-          <span className="gem" style={{ background: `radial-gradient(circle at 35% 30%, #fff 0%, ${T.gold.fill} 45%, ${T.gold.ink} 100%)` }} />
-          {shot.cap}
-        </div>
-      </div>
-      <div className="hv-toolchips">
-        {SHOW_TOOLS.map(t => (
-          <a key={t.name} href={t.href} className={`hv-toolchip${activeTool === t.id ? " on" : ""}`}
-            onMouseEnter={() => { setI(t.shot); setHeld(true); }} onMouseLeave={() => setHeld(false)} onFocus={() => setI(t.shot)}>
-            {t.name} <span aria-hidden="true">&rarr;</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /* ═══════════════════ PAGE ═══════════════════ */
 
 export default function HomeV2() {
   const next = nextWorkshop();
   const [openQ, setOpenQ] = useState(null);
+  const painRef = useRef(null);
+  const painBy = (dir) => {
+    const el = painRef.current; if (!el) return;
+    const card = el.querySelector(".hv-pain");
+    el.scrollBy({ left: dir * ((card ? card.offsetWidth : 320) + 20), behavior: "smooth" });
+  };
   const toWorkshop = (e) => { e.preventDefault(); window.location.href = "/workshop-rh"; };
 
   const hasGoogle = GOOGLE.rating && GOOGLE.count;
@@ -506,7 +355,7 @@ export default function HomeV2() {
             </div>
             <div className="ppill" style={{ marginTop: 26, height: 40, padding: "0 16px 0 12px", fontSize: 13.5, color: T.gold.ink, borderColor: `${T.gold.fill}88`, whiteSpace: "normal", textAlign: "left" }}>
               <span className="gem" style={{ background: `radial-gradient(circle at 35% 30%, #fff 0%, ${T.gold.fill} 45%, ${T.gold.ink} 100%)`, boxShadow: `0 0 8px ${T.gold.fill}aa` }} />
-              {next ? <>Next workshop: {next.short} &middot; West Chester, PA &middot; 20 seats</> : <>Next workshop date announced soon &middot; West Chester, PA</>}
+              {next ? <>Next workshop: {next.short} &middot; West Chester, PA &middot; 20 seats</> : <>Next workshop date announced soon &middot; <a href="/free-session" className="hv-pilla">Book a call meanwhile</a></>}
             </div>
           </div>
           <div style={{ flex: "0 0 auto", width: "min(46%, 600px)" }} className="hv-vis"><OnePlan /></div>
@@ -572,21 +421,34 @@ export default function HomeV2() {
         </div>
       </div>
 
-      {/* ── THE PROBLEM ── */}
-      <Sec style={{ paddingTop: 0 }}>
+      {/* ── THE PAIN WALL ── */}
+      <Sec id="problem" style={{ paddingTop: 0 }}>
         <div style={wrap}>
-          <Head kicker="The problem" center
-            sub="Back into the business, or out to you. Most owners load one end for years and never notice the other is empty. Almost nobody makes that trade on purpose.">
-            Every dollar of profit goes one of <span style={EM}>two places</span>
-          </Head>
-          <div className="hv-grid3" style={{ marginTop: 40 }}>
-            {PAINS.map(p => (
-              <div key={p.t} className="lift" style={{ ...CARD, padding: "28px 28px 30px" }}>
-                <Tile src="/icons/roadmap-system/pain.png" size={52} />
-                <div style={{ ...H3, margin: "16px 0 8px" }}>{p.t}</div>
-                <p style={{ ...P, fontSize: 15.5 }}>{p.d}</p>
+          <div className="hv-painhead">
+            <Head kicker="Sound familiar?"
+              sub="Most owners recognize three or four of these. Each one is a sign the business, the wealth and the tax strategy are running separately.">
+              Growth is supposed to <span style={EM}>feel better than this</span>
+            </Head>
+            <div className="hv-painnav" aria-hidden="true">
+              <button type="button" onClick={() => painBy(-1)} tabIndex={-1}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 6 9 12 15 18" /></svg></button>
+              <button type="button" onClick={() => painBy(1)} tabIndex={-1}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 6 15 12 9 18" /></svg></button>
+            </div>
+          </div>
+        </div>
+        <div ref={painRef} className="hv-pains" tabIndex={0} aria-label="Owner pain points, scroll sideways for more">
+          {PAINS.map(([a, b, c], i) => (
+            <div key={b} className="hv-pain">
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <Tile src="/icons/roadmap-system/pain.png" size={46} />
+                <span className="hv-painnum">{String(i + 1).padStart(2, "0")}</span>
               </div>
-            ))}
+              <p className="hv-paint">{a}<span>{b}</span>{c}</p>
+            </div>
+          ))}
+          <div className="hv-pain hv-painend">
+            <p className="hv-paint" style={{ marginTop: 0 }}>If this is you, <span>start here.</span></p>
+            <p style={{ ...P, fontSize: 15 }}>Seven minutes tells you where your next dollar should go, and what to fix first.</p>
+            <div style={{ marginTop: "auto" }}><TextLink href="/reinvest-harvest">Take the free scorecard</TextLink></div>
           </div>
         </div>
       </Sec>
@@ -602,168 +464,57 @@ export default function HomeV2() {
         </div>
       </Sec>
 
-      {/* ── HOW IT STARTS ── */}
+      {/* ── HOW IT STARTS (the workshop is step 02) ── */}
       <Sec id="start" style={{ paddingTop: 0 }}>
         <div style={wrap}>
           <Head kicker="How it starts" center sub="Three steps that take you from guessing to a plan you trust. Most owners start with the scorecard; some come straight to a workshop.">
             From your first answer to <span style={EM}>a plan you run</span>
           </Head>
-          <div className="hv-grid3 hv-path" style={{ marginTop: 42 }}>
-            {PATH.map((s, i) => (
-              <div key={s.n} className="lift hv-step" style={{ ...glow(s.tone, i === 0), padding: "28px 28px 26px", display: "flex", flexDirection: "column", position: "relative" }}>
+          <div className="hv-steps" style={{ marginTop: 42 }}>
+            {PATH.map((s, i) => {
+              const big = i === 1;
+              return (
+              <div key={s.n} id={i === 1 ? "workshop" : i === 2 ? "office" : undefined}
+                className={`lift hv-step${big ? " big" : ""}`} style={{ ...glow(s.tone, big), padding: big ? "30px 32px 28px" : "28px 28px 26px", display: "flex", flexDirection: "column", position: "relative" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <Num n={s.n} t={s.tone} size={40} />
                   <Tile src={s.icon} size={56} />
                 </div>
+                {i === 0 && (
+                  <div className="hv-bb">
+                    <div className="hv-bbmark"><BarbellMark /></div>
+                    <div className="hv-bblab"><span style={{ color: T.gold.fill }}>Reinvest</span><span>The Owner&rsquo;s Wealth Barbell</span><span style={{ color: T.green.fill }}>Harvest</span></div>
+                  </div>
+                )}
+                {big && (
+                  <img src="/img/workshop/books-cream.webp" alt="The Reinvest or Harvest workbook and Sprint Ledger" width="1000" height="800" loading="lazy" className="hv-books" />
+                )}
                 <div style={{ ...LABEL, color: s.tone.ink, margin: "18px 0 6px" }}>{s.tag}</div>
                 <div style={{ ...H3, marginBottom: 8 }}>{s.t}</div>
                 <p style={{ ...P, fontSize: 15.5, marginBottom: 18 }}>{s.d}</p>
-                <div style={{ marginTop: "auto" }}>
+                {big && (
+                  <>
+                    <ul style={{ listStyle: "none", margin: "0 0 16px", padding: 0 }}>{LEAVE_WITH.map(([t]) => <Tick key={t}>{t}</Tick>)}</ul>
+                    <div style={{ ...LABEL, color: T.gold.ink, marginBottom: 4 }}>
+                      {next ? `Next workshop · ${next.long} · West Chester, PA` : "Next workshop · date announced soon"}</div>
+                    <p style={{ ...P, fontSize: 14.5, marginBottom: 20 }}>The first two workshops are free. A $250 deposit holds your seat, and you get it back when you walk in.</p>
+                    <div><HaloButton href="/workshop-rh">Reserve your seat</HaloButton></div>
+                    <div className="hv-alt">
+                      <div style={{ ...LABEL, color: C.ink3, marginBottom: 8 }}>Not local, or no date that works?</div>
+                      <TextLink href="/free-session">Book a free working session by video</TextLink>
+                      <a href={SKOOL} className="tlink" target="_blank" rel="noopener noreferrer" style={{ fontSize: 15, fontWeight: 700, color: C.ink1, textDecoration: "none" }}>
+                        Join the Virtus Collective community <span aria-hidden="true" style={{ color: T.gold.ink }}>&rarr;</span></a>
+                    </div>
+                  </>
+                )}
+                {!big && <div style={{ marginTop: "auto" }}>
+                  {s.after && <p style={{ ...P, fontSize: 14.5, color: C.ink3, marginBottom: 14, paddingTop: 14, borderTop: `1px solid ${C.ruleLight}` }}>{s.after}</p>}
                   {s.href ? <TextLink href={s.href}>{s.cta}</TextLink>
                           : <span style={{ fontSize: 13.5, fontWeight: 600, color: C.ink3 }}>{s.cta}</span>}
-                </div>
-                {i < PATH.length - 1 && <span className="hv-arrow" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={T.gold.ink} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" /></svg></span>}
+                </div>}
               </div>
-            ))}
+            ); })}
           </div>
-        </div>
-      </Sec>
-
-      {/* ── THE WORKSHOP ── */}
-      <Sec id="workshop" style={{ paddingTop: 0 }}>
-        <div style={{ ...wrap, display: "flex", gap: "clamp(28px,5vw,80px)", alignItems: "center" }} className="hv-split rev">
-          <div style={{ flex: "0 0 auto", width: "min(48%, 620px)" }} className="hv-vis">
-            <img src="/img/workshop/books-cream.webp" alt="The Reinvest or Harvest workbook and Sprint Ledger" width="1000" height="800" loading="lazy"
-              style={{ width: "100%", height: "auto", display: "block", filter: "drop-shadow(0 24px 40px rgba(10,14,20,.18))" }} />
-          </div>
-          <div style={{ flex: "1 1 0", minWidth: 0 }}>
-            <Head kicker="Reinvest or Harvest Workshop">Not notes. <span style={EM}>A plan.</span></Head>
-            <p style={{ ...P, marginBottom: 18 }}>
-              One afternoon in West Chester, lunch through happy hour, with a room of owners at your stage. You work on your own business with your own numbers, so you leave knowing exactly what to do in the next 90 days, and what to stop doing.
-            </p>
-            {LEAVE_WITH.map(([t, d], i) => (
-              <div key={t} style={{ display: "flex", gap: 14, padding: "14px 0", borderTop: i ? `1px solid ${C.ruleLight}` : "none" }}>
-                <Num n={i + 1} t={T.gold} size={32} />
-                <div><div style={{ fontSize: 17, fontWeight: 700, color: C.ink1, marginBottom: 3 }}>{t}</div>
-                  <p style={{ ...P, fontSize: 15 }}>{d}</p></div>
-              </div>
-            ))}
-            <div style={{ ...glow(T.gold), padding: "18px 20px", margin: "18px 0 24px" }}>
-              <div style={{ ...LABEL, color: T.gold.ink, marginBottom: 6 }}>
-                {next ? `Next workshop · ${next.long}` : "Next workshop · date announced soon"}</div>
-              <p style={{ ...P, fontSize: 15 }}>
-                The first two workshops are free. A $250 deposit holds your seat, and you get it back when you walk in. After that, seats are $2,000.
-              </p>
-            </div>
-            <HaloButton href="/workshop-rh">Reserve your seat</HaloButton>
-          </div>
-        </div>
-      </Sec>
-
-      {/* ── FREE TOOLS: the camera ── */}
-      <Sec id="tools" style={{ paddingTop: 0 }}>
-        <div style={wrap}>
-          <div className="hv-toolhead">
-            <Head kicker="Not ready for a room yet?" sub="Start on your own tonight. In a few minutes, see what’s working, what’s quietly costing you and what to fix first. No credit card.">
-              Start with a <span style={EM}>free tool</span>
-            </Head>
-            <div className="hv-toolctas">
-              <HaloButton href="/reinvest-harvest">Take the free scorecard</HaloButton>
-              <TextLink href="/tools-v2">See every free tool</TextLink>
-            </div>
-          </div>
-          <div style={{ marginTop: 34 }}><ToolCamera /></div>
-        </div>
-      </Sec>
-
-      {/* ── LEARN: case studies and trainings ── */}
-      <Sec id="learn" style={{ paddingTop: 0 }}>
-        <div style={wrap}>
-          <div className="hv-toolhead">
-            <Head kicker="Case studies and trainings" sub="Real owner decisions, broken down step by step. So you can borrow what worked for someone a year ahead of you, instead of learning it the expensive way.">
-              Learn from owners <span style={EM}>a step ahead</span>
-            </Head>
-          </div>
-          <div className="hv-grid4" style={{ marginTop: 34 }}>
-            {CONTENT.map(c => {
-              const Tag = c.href ? "a" : "div";
-              return (
-                <Tag key={c.title} href={c.href || undefined} className="lift hv-learn" style={{ ...CARD, padding: 0, overflow: "hidden", textDecoration: "none", display: "flex", flexDirection: "column" }}>
-                  <div className="hv-thumb">
-                    <Tile src={c.icon} size={58} />
-                    <Play size={46} />
-                    <span className="hv-thumbtag">{c.type}</span>
-                    {!c.href && <span className="hv-soon">Coming soon</span>}
-                  </div>
-                  <div style={{ padding: "18px 20px 22px", display: "flex", flexDirection: "column", flex: 1 }}>
-                    <div style={{ ...LABEL, color: C.ink3, marginBottom: 8 }}>{c.industry}</div>
-                    <div style={{ ...H3, fontSize: 22, marginBottom: 8 }}>{c.title}</div>
-                    <p style={{ ...P, fontSize: 14.5, lineHeight: 1.6 }}>{c.d}</p>
-                  </div>
-                </Tag>
-              );
-            })}
-          </div>
-        </div>
-      </Sec>
-
-      {/* ── THE OWNER'S OFFICE ── */}
-      <Sec id="office" style={{ paddingTop: 0 }}>
-        <div style={wrap}>
-          <Head kicker="How clients work with me" center
-            sub="One aligned plan, so your reinvestment goes to your highest-return opportunities and you build personal freedom without slowing the business down. And you stop being the go-between for five advisors who never talk to each other.">
-            The Owner&rsquo;s <span style={EM}>Office</span>
-          </Head>
-          <div className="hv-grid3" style={{ marginTop: 38, maxWidth: 1060, marginLeft: "auto", marginRight: "auto" }}>
-            {TEAM.map(([t, w]) => (
-              <div key={t} style={{ textAlign: "center", padding: "18px 16px", borderRadius: 14, background: "linear-gradient(180deg,#FFFEFB 0%,#F5EFE3 100%)",
-                border: "1px solid #E6DFD1", boxShadow: "inset 0 1px 0 rgba(255,255,255,.95), 0 6px 16px rgba(10,14,20,.07)" }}>
-                <div style={{ ...H3, fontSize: 22 }}>{t}</div>
-                <div style={{ fontSize: 13, color: C.ink3, marginTop: 4 }}>{w}</div>
-              </div>
-            ))}
-          </div>
-          <div className="hv-grid3" style={{ marginTop: 22 }}>
-            {WAYS.map((w, i) => (
-              <div key={w.n} className="lift" style={{ ...glow(w.tone, i === 0), padding: "30px 28px 28px", display: "flex", flexDirection: "column" }}>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-                  <span style={{ fontFamily: "'Playfair Display',serif", fontWeight: 700, fontSize: 30, color: w.tone.ink, lineHeight: 1 }}>{w.n}</span>
-                  <span style={{ ...LABEL, fontSize: 10.5, color: C.ink3 }}>{w.tag}</span>
-                </div>
-                <div style={{ ...H3, fontSize: "clamp(24px,2.6vw,30px)", margin: "10px 0 8px" }}>{w.name}</div>
-                <p style={{ ...P, fontSize: 15, marginBottom: 14 }}>{w.d}</p>
-                <ul style={{ listStyle: "none", margin: "0 0 18px", padding: 0 }}>
-                  {w.pts.map(p => (
-                    <li key={p} style={{ display: "flex", gap: 10, padding: "7px 0", borderTop: `1px solid ${C.ruleLight}`, fontSize: 14.5, lineHeight: 1.5, color: C.ink2 }}>
-                      <span style={{ color: w.tone.ink, fontWeight: 700 }}>&#10003;</span><span>{p}</span></li>
-                  ))}
-                </ul>
-                <div style={{ marginTop: "auto", paddingTop: 16, borderTop: `1px solid ${C.rule}` }}>
-                  {w.pre && <div style={{ ...LABEL, fontSize: 10.5, color: C.ink3, marginBottom: 2 }}>{w.pre}</div>}
-                  <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                    <span style={{ fontFamily: "'Playfair Display',serif", fontWeight: 700, fontSize: 34, color: C.ink1, lineHeight: 1.1 }}>{w.price}</span>
-                    {w.per && <span style={{ fontSize: 14, color: C.ink3 }}>{w.per}</span>}
-                  </div>
-                  <p style={{ fontSize: 13, lineHeight: 1.5, color: C.ink3, margin: "6px 0 14px" }}>{w.note}</p>
-                  {w.href ? <TextLink href={w.href}>{w.cta}</TextLink>
-                          : <span style={{ fontSize: 13.5, fontWeight: 600, color: C.ink3 }}>Discussed at your Execution Debrief</span>}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div style={{ ...CARD, display: "flex", gap: 18, alignItems: "center", padding: "22px 26px", marginTop: 22 }} className="hv-f50">
-            <Tile src="/icons/roadmap-system/shield.png" size={60} tone={T.gold} />
-            <div>
-              <div style={{ ...H3, fontSize: 23, marginBottom: 4 }}>The Founding 50</div>
-              <p style={{ ...P, fontSize: 15 }}>
-                For the first 50 owners in the {MARKET}, wealth clients get the workshops, happy hours and Collective benefits included. Collective members can hold a place before they qualify. When the 50 are gone, that offer closes here.
-              </p>
-            </div>
-          </div>
-          <p style={{ fontSize: 11.5, lineHeight: 1.6, color: C.ink4, maxWidth: 980, margin: "18px auto 0", textAlign: "center" }}>
-            Business advisory services are provided by Kriczky Virtus, LLC. Investment advisory services are provided by Kriczky Wealth Management LLC, an Investment Advisor in the state of Pennsylvania and Virginia. Edward Kriczky owns both firms, which is a conflict of interest disclosed in Form ADV. You are never required to engage either firm to work with the other, and you may use any business consultant or investment advisor you choose.
-          </p>
         </div>
       </Sec>
 
@@ -843,23 +594,6 @@ export default function HomeV2() {
         </div>
       </Sec>
 
-      {/* ── FIT ── */}
-      <Sec style={{ paddingTop: 0 }}>
-        <div style={{ ...wrap, maxWidth: 1180 }}>
-          <Head kicker="Is this right for you?" center>Who this is <span style={EM}>for</span></Head>
-          <div className="hv-grid2" style={{ marginTop: 30 }}>
-            <div style={{ ...CARD, padding: "28px 30px" }}>
-              <div style={{ ...KICKER, color: T.green.ink }}>This is for you if</div>
-              <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{FIT.map(t => <Tick key={t}>{t}</Tick>)}</ul>
-            </div>
-            <div style={{ ...CARD, padding: "28px 30px" }}>
-              <div style={{ ...KICKER, color: T.red.ink }}>It isn&rsquo;t if</div>
-              <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{NOT_FIT.map(t => <Tick key={t} no>{t}</Tick>)}</ul>
-            </div>
-          </div>
-        </div>
-      </Sec>
-
       {/* ── FAQ ── */}
       <Sec id="faq" style={{ paddingTop: 0 }}>
         <div style={{ ...wrap, maxWidth: 940 }}>
@@ -894,6 +628,7 @@ export default function HomeV2() {
               <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
               <SoftButton href="/reinvest-harvest">Take the free scorecard</SoftButton>
             </div>
+            <p style={{ ...P, fontSize: 15, marginTop: 22 }}>Not local? <TextLink href="/free-session">Book a free working session by video</TextLink></p>
           </div>
         </div>
       </Sec>
@@ -918,6 +653,40 @@ const CSS = `
   .hv-arrow { position: absolute; right: -30px; top: 50%; transform: translateY(-50%); z-index: 2; width: 26px; display: flex; justify-content: center; }
   .tlink:hover { text-decoration: underline; text-underline-offset: 3px; }
   .hv-faq:hover span { color: ${T.gold.ink}; }
+  .hv-pilla { color: ${T.gold.ink}; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* pain wall: a sideways row, the fourth card cut off so it reads as more */
+  .hv-painhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .hv-painhead > div:first-child { margin-bottom: 0; }
+  .hv-painnav { display: flex; gap: 10px; flex-shrink: 0; padding-bottom: 6px; }
+  .hv-painnav button { width: 46px; height: 46px; border-radius: 999px; border: 1px solid ${C.rule}; background: #fff; color: ${C.ink1}; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(10,14,20,.06); transition: border-color .2s ease, color .2s ease; }
+  .hv-painnav button:hover { border-color: ${T.gold.fill}; color: ${T.gold.ink}; }
+  .hv-pains { --gut: max(clamp(20px,4vw,64px), calc((100vw - 1400px) / 2 + clamp(20px,4vw,64px)));
+    display: flex; align-items: flex-start; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--gut);
+    padding: 34px var(--gut) 28px; scrollbar-width: none; outline: none; }
+  .hv-pains::-webkit-scrollbar { display: none; }
+  .hv-pain { flex: 0 0 clamp(250px, calc((min(100vw, 1400px) - 2 * clamp(20px,4vw,64px) - 60px) / 3.45), 380px); scroll-snap-align: start;
+    background: #fff; border: 1px solid ${C.rule}; border-radius: 18px; padding: 24px 26px 28px; display: flex; flex-direction: column; min-height: 196px;
+    box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 12px 28px rgba(10,14,20,.06); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  @media (hover: hover) and (pointer: fine) { .hv-pain:hover { transform: translateY(-3px); border-color: ${T.red.fill}88; box-shadow: 0 0 26px ${T.red.fill}26, 0 16px 34px rgba(10,14,20,.08); } }
+  .hv-painnum { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 30px; color: transparent; -webkit-text-stroke: 1px ${C.rule}; }
+  .hv-paint { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(23px,2.1vw,27px); line-height: 1.18; color: ${C.ink1}; margin: 20px 0 0; text-wrap: pretty; }
+  .hv-paint span { color: ${T.red.ink}; font-style: italic; }
+  .hv-painend { background: ${T.gold.fill}14; border-color: ${T.gold.fill}88; }
+  .hv-painend .hv-paint span { color: ${T.gold.ink}; }
+  .hv-painend .hv-paint { margin-bottom: 10px; }
+
+  /* how it starts: the workshop is the wide middle step */
+  .hv-steps { display: grid; grid-template-columns: 1fr 1.45fr 1fr; gap: 36px; align-items: stretch; }
+  .hv-steps .hv-step:not(:last-child)::after { content: ""; position: absolute; right: -27px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%) rotate(45deg);
+    border-top: 2.2px solid ${T.gold.ink}; border-right: 2.2px solid ${T.gold.ink}; opacity: .8; }
+  .hv-bb { margin-top: 18px; border-radius: 14px; background: ${DARK}; padding: 18px 18px 12px; box-shadow: 0 0 0 1px rgba(200,162,78,.35); }
+  .hv-bbmark { width: 78%; margin: 0 auto; }
+  .hv-bblab { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8B95A5; }
+  .hv-bblab span:nth-child(2) { font-weight: 600; letter-spacing: .04em; text-transform: none; font-size: 11.5px; text-align: center; }
+  .hv-books { width: 100%; height: 190px; object-fit: contain; display: block; margin-top: 14px; filter: drop-shadow(0 16px 26px rgba(10,14,20,.16)); }
+  .hv-alt { margin-top: 22px; padding-top: 18px; border-top: 1px solid ${C.ruleLight}; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 
   /* hero visual */
   .hv-plan { position: relative; width: 100%; aspect-ratio: 520 / 500; outline: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -971,36 +740,6 @@ const CSS = `
   @keyframes hv-marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .hv-marq { animation: none; } }
 
-  /* tools: heading row + the camera */
-  .hv-toolhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
-  .hv-toolhead > div:first-child { max-width: 760px; }
-  .hv-toolctas { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding-bottom: 6px; }
-  .hv-stage { position: relative; height: clamp(360px, 42vw, 600px); border-radius: 24px; overflow: hidden;
-    background: #E9E2D4 radial-gradient(rgba(122,92,30,.14) 1px, transparent 1.4px) 0 0 / 9px 9px;
-    box-shadow: inset 0 0 0 1px ${C.rule}, inset 0 20px 60px rgba(10,14,20,.08), 0 24px 50px rgba(10,14,20,.12); }
-  .hv-board { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 2.2s cubic-bezier(.65,0,.3,1); will-change: transform; }
-  .hv-board img { border-radius: 6px; box-shadow: 0 2px 4px rgba(10,14,20,.08), 0 26px 50px rgba(10,14,20,.22); background: #F2EEE6; }
-  .hv-stagecap { position: absolute; left: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 9px; max-width: calc(100% - 36px);
-    padding: 9px 16px 9px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; color: ${C.ink1};
-    background: linear-gradient(180deg,#FFFEFB 0%,#F5EFE3 100%); border: 1px solid #E6DFD1; box-shadow: 0 8px 22px rgba(10,14,20,.14);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hv-stagecap .gem { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
-  @media (prefers-reduced-motion: reduce) { .hv-board { transition: none; } }
-  .hv-toolchips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; justify-content: center; }
-  .hv-toolchip { font-size: 14px; font-weight: 600; color: ${C.ink2}; text-decoration: none; padding: 10px 16px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
-    background: linear-gradient(180deg,#FFFEFB 0%,#F5EFE3 100%); border: 1px solid #E6DFD1; box-shadow: 0 4px 12px rgba(10,14,20,.06);
-    transition: color .2s ease, border-color .2s ease, box-shadow .25s ease; }
-  .hv-toolchip.on, .hv-toolchip:hover { color: ${T.gold.ink}; border-color: ${T.gold.fill}; box-shadow: 0 0 18px ${T.gold.fill}44; }
-
-  /* learn */
-  .hv-thumb { position: relative; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; gap: 16px; background: ${DARK}; overflow: hidden; }
-  .hv-thumb::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, rgba(200,162,78,.22) 0%, transparent 65%); }
-  .hv-thumb > * { position: relative; }
-  .hv-thumbtag { position: absolute; left: 12px; top: 12px; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: ${T.gold.fill};
-    padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(200,162,78,.45); background: rgba(10,14,20,.5); }
-  .hv-soon { position: absolute; right: 12px; top: 12px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #0A0E14;
-    padding: 5px 10px; border-radius: 999px; background: ${T.gold.fill}; }
-
   /* proof wall */
   .hv-wall { columns: 3 300px; column-gap: 20px; }
   .hv-brick { break-inside: avoid; margin-bottom: 20px !important; display: block; }
@@ -1019,6 +758,9 @@ const CSS = `
     .hv-grid3 { grid-template-columns: 1fr; }
     .hv-path { gap: 30px; }
     .hv-arrow { right: auto; left: 50%; top: auto; bottom: -27px; transform: translateX(-50%) rotate(90deg); }
+    .hv-steps { grid-template-columns: 1fr; gap: 34px; max-width: 640px; margin-left: auto; margin-right: auto; }
+    .hv-steps .hv-step:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -26px; transform: translateX(-50%) rotate(135deg); }
+    .hv-painhead { align-items: flex-start; }
   }
   @media (max-width: 640px) {
     .hv-grid2, .hv-grid4 { grid-template-columns: 1fr; }
@@ -1029,7 +771,7 @@ const CSS = `
     .hv-ctile { width: 62px; height: 62px; border-radius: 17px; }
     .hv-clabel { padding: 4px 12px 5px; top: calc(100% - 10px); border-radius: 12px; } .hv-clabel b { font-size: 17px; } .hv-clabel span { display: none; }
     .hv-node { gap: 5px; } .hv-nlabel { font-size: 14px; padding: 4px 10px; }
-    .hv-stage { height: 340px; }
-    .hv-stagecap { font-size: 12.5px; }
+    .hv-painnav { display: none; }
+    .hv-pain { min-height: 210px; }
   }
 `;

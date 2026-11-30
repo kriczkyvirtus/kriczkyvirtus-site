@@ -35,6 +35,14 @@ const TEX_DARK = guilloche("#C8A24E", 0.13, 0.7);
    kind "mega": a full-width panel - numbered pillars, a list of links, a promo card.
    kind "list": a small panel under its trigger.   No kind: a plain link. */
 
+export const YOUTUBE = "https://www.youtube.com/@EdwardKriczky";
+export const SKOOL = "https://www.skool.com/virtus-collective";
+const SOCIALS = [
+  ["LinkedIn", "https://www.linkedin.com/in/edwardkriczky/", <path key="l" fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.22 8.02h4.56V23H.22V8.02zM8.34 8.02h4.37v2.05h.06c.61-1.15 2.1-2.37 4.32-2.37 4.62 0 5.47 3.04 5.47 6.99V23h-4.55v-7.27c0-1.73-.03-3.96-2.41-3.96-2.42 0-2.79 1.89-2.79 3.84V23H8.34V8.02z" />],
+  ["Instagram", "https://www.instagram.com/edwardkriczky", <g key="i" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" /></g>],
+  ["YouTube", YOUTUBE, <path key="y" fill="currentColor" fillRule="evenodd" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z" />],
+];
+
 export const MENU = [
   { label: "The Workshop", href: "/workshop-rh" },
   { label: "How We Work", kind: "mega",
@@ -50,7 +58,7 @@ export const MENU = [
     linksTitle: "Start here",
     links: [["The Reinvest or Harvest Workshop", "/workshop-rh"], ["Book a free working session", "/free-session"],
             ["The Owner’s Office", `${HOME}#office`], ["The Owner’s Virtus Roadmap", `${HOME}#roadmap`], ["How it starts", `${HOME}#start`]],
-    more: ["See how it works", `${HOME}#office`],
+    more: ["See how it works", `${HOME}#start`],
     promo: { img: "/img/workshop/books-cream.webp", title: "The Reinvest or Harvest Workshop",
              d: "One afternoon, a room of owners at your stage, and a written 90-day plan you’ll actually run.", cta: "Reserve your seat", href: "/workshop-rh" } },
   { label: "Free Tools", kind: "mega",
@@ -69,11 +77,21 @@ export const MENU = [
     more: ["View all free tools", TOOLS],
     promo: { img: "/img/reinvest-harvest/page-06.jpg", title: "Stop splitting profit on gut feel",
              d: "The Reinvest or Harvest Scorecard shows where your next dollar should go. About 7 minutes.", cta: "Take the scorecard", href: "/reinvest-harvest" } },
-  { label: "Resources", kind: "list",
-    links: [["Case studies and trainings", `${HOME}#learn`, "Real owner decisions, broken down"],
-            ["Owner reviews", `${HOME}#proof`, "What owners say after the room"],
-            ["Common questions", `${HOME}#faq`, "Straight answers before you commit"],
-            ["Disclosures", "/disclosures", "What this is, and what it isn’t"]] },
+  { label: "Education", kind: "mega",
+    pillarsTitle: "Case studies",
+    pillars: [
+      { title: "They thought sales was the problem", icon: "/img/icons/landscaping-light.svg", href: "/workshop-rh#stories",
+        d: "Two landscaping owners about to hire salespeople found the real constraint was leads, so they chose their jobs and raised prices instead." },
+      { title: "They almost borrowed to grow", icon: "/img/icons/remodeling-light.svg", href: "/workshop-rh#stories",
+        d: "A remodeler skipped the debt for trucks and technicians, doubled down on its best service, and the cash flow problem took care of itself." },
+      { title: "The Virtus Collective community", icon: "/icons/reinvest-harvest/c5.png", href: SKOOL, ext: true,
+        d: "Learn alongside owners at your stage between workshops, wherever you are." },
+    ],
+    linksTitle: "Keep learning",
+    links: [["Trainings on YouTube", YOUTUBE], ["The Virtus Collective on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`],
+            ["Common questions", `${HOME}#faq`], ["Disclosures", "/disclosures"]],
+    promo: { art: "youtube", title: "Go deeper on YouTube",
+             d: "Full trainings and case study breakdowns, so you can work on the business between workshops.", cta: "Watch on YouTube", href: YOUTUBE, ext: true } },
   { label: "About", href: `${HOME}#about` },
 ];
 
@@ -99,7 +117,7 @@ function MegaPanel({ m, onPick }) {
         <div>
           <div className="sc-mtitle">{m.pillarsTitle}</div>
           {m.pillars.map((p, i) => (
-            <a key={p.title} href={p.href} className="sc-pillar" onClick={onPick}>
+            <a key={p.title} href={p.href} className="sc-pillar" onClick={onPick} {...(p.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
               <span className="tile" style={{ width: 44, height: 44, borderRadius: 12 }}>
                 <img src={p.icon} alt="" width="30" height="30" draggable="false" style={{ display: "block" }} /></span>
               <span style={{ flex: 1, minWidth: 0 }}>
@@ -113,13 +131,15 @@ function MegaPanel({ m, onPick }) {
         <div>
           <div className="sc-mtitle">{m.linksTitle}</div>
           <ul className="sc-mlinks">
-            {m.links.map(([l, h]) => <li key={l}><a href={h} onClick={onPick}>{l}</a></li>)}
+            {m.links.map(([l, h]) => <li key={l}><a href={h} onClick={onPick} {...(/^https?:/.test(h) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l}</a></li>)}
           </ul>
           {m.more && <a href={m.more[1]} className="sc-more" onClick={onPick}>{m.more[0]} <span aria-hidden="true">&#9656;</span></a>}
         </div>
         <div className="sc-promo-cell">
-          <a href={m.promo.href} className="sc-promo" onClick={onPick}>
-            <span className="sc-promo-img"><img src={m.promo.img} alt="" draggable="false" loading="lazy" /></span>
+          <a href={m.promo.href} className="sc-promo" onClick={onPick} {...(m.promo.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+            {m.promo.art === "youtube"
+              ? <span className="sc-promo-img sc-yt"><span className="sc-ytplay"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span><span className="sc-ythandle">@EdwardKriczky</span></span>
+              : <span className="sc-promo-img"><img src={m.promo.img} alt="" draggable="false" loading="lazy" /></span>}
             <span className="sc-promo-title">{m.promo.title}</span>
             <span className="sc-promo-d">{m.promo.d}</span>
             <span className="sc-promo-cta">{m.promo.cta}</span>
@@ -208,7 +228,7 @@ export function SiteNav({ current }) {
               {acc === m.label && (
                 <div className="sc-accbody">
                   {(m.pillars || []).map(p => (
-                    <a key={p.title} href={p.href} onClick={pick} className="sc-accp">
+                    <a key={p.title} href={p.href} onClick={pick} className="sc-accp" {...(p.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                       <span className="tile" style={{ width: 38, height: 38, borderRadius: 10 }}><img src={p.icon} alt="" width="26" height="26" /></span>
                       <span><b>{p.title}</b><span>{p.d}</span></span>
                     </a>
@@ -237,7 +257,7 @@ const FOOT = [
   ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["Clarity Partner", "/free-session"], ["The Virtus Collective", "/cohort"], ["Wealth clients", `${HOME}#office`]]],
   ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
                   ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["The 12 C’s of Recurring Revenue", "/12cs-recurring-revenue"]]],
-  ["Company", [["About Edward", `${HOME}#about`], ["Case studies and trainings", `${HOME}#learn`], ["Owner reviews", `${HOME}#proof`], ["Common questions", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
+  ["Education", [["About Edward", `${HOME}#about`], ["Case studies", "/workshop-rh#stories"], ["Trainings on YouTube", YOUTUBE], ["The community on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`], ["Common questions", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
 ];
 
 export function SiteFooter() {
@@ -257,15 +277,16 @@ export function SiteFooter() {
               <a href="mailto:ekriczky@kriczkyvirtus.com">ekriczky@kriczkyvirtus.com</a>
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
-              <a href="https://x.com/edwardkriczky" className="sc-social" aria-label="Edward Kriczky on X" target="_blank" rel="noopener noreferrer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.9L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>
-              </a>
+              {SOCIALS.map(([n, h, icon]) => (
+                <a key={n} href={h} className="sc-social" aria-label={`Edward Kriczky on ${n}`} target="_blank" rel="noopener noreferrer">
+                  <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">{icon}</svg></a>
+              ))}
             </div>
           </div>
           {FOOT.map(([title, links]) => (
             <div key={title}>
               <div className="sc-fhead">{title}</div>
-              <ul className="sc-flinks">{links.map(([l, h]) => <li key={l}><a href={h}>{l}</a></li>)}</ul>
+              <ul className="sc-flinks">{links.map(([l, h]) => <li key={l}><a href={h} {...(/^https?:/.test(h) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l}</a></li>)}</ul>
             </div>
           ))}
         </div>
@@ -386,6 +407,11 @@ const SITE_CSS = `
     background: #FFFFFF; border: 1px solid ${C.rule}; box-shadow: 0 14px 34px rgba(10,14,20,.1); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; }
   .sc-promo:hover { transform: translateY(-2px); box-shadow: 0 0 26px ${T.gold.fill}33, 0 18px 40px rgba(10,14,20,.12); }
   .sc-promo-img { display: block; width: 100%; height: 150px; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg,#EFE9DE,#F7F3EC); }
+  .sc-yt { position: relative; display: flex !important; align-items: center; justify-content: center; background: ${DARK} !important;
+    box-shadow: inset 0 0 0 1px rgba(200,162,78,.4); }
+  .sc-ytplay { width: 64px; height: 64px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding-left: 4px;
+    color: #0A0E14; background: radial-gradient(circle at 35% 30%, #F8ECC4 0%, ${T.gold.fill} 55%, ${T.gold.ink} 100%); box-shadow: 0 0 30px ${T.gold.fill}66; }
+  .sc-ythandle { position: absolute; left: 14px; bottom: 11px; font-size: 12.5px; font-weight: 600; color: #B7BFCB; letter-spacing: .02em; }
   .sc-promo-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
   .sc-promo-title { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: 23px; line-height: 1.15; color: ${C.ink1}; margin-top: 16px; }
   .sc-promo-d { font-size: 14px; line-height: 1.55; color: ${C.ink3}; margin-top: 6px; }
