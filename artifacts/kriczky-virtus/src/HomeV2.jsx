@@ -241,11 +241,10 @@ const FAQ = [
    grows to fill the ring: three strategies, one plan. Everything moves in one rAF
    loop through refs, paused off screen; reduced motion gets no orbit and no easing. */
 
-const PLATINUM = { ink: "#3A4756", fill: "#8C9CAF" };
 const NODES = [
   { a: -150, name: "Business Strategy", tone: T.gold,  icon: "/icons/strategy/business.png" },
-  { a: -30,  name: "Wealth Strategy",   tone: T.green, icon: "/icons/strategy/wealth.png" },
-  { a: 90,   name: "Tax Strategy",      tone: PLATINUM, icon: "/icons/strategy/tax.png" },
+  { a: -30,  name: "Wealth Strategy",   tone: T.green, icon: "/icons/reinvest-harvest/dims/p1.png" },
+  { a: 90,   name: "Tax Strategy",      tone: T.green, icon: "/icons/reinvest-harvest/dims/p4.png" },
 ];
 const VB = { w: 520, h: 500, cx: 260, cy: 250, ring: 176 };
 const ORBIT_DEG_PER_S = 6;   /* one turn a minute */
@@ -304,7 +303,7 @@ function OnePlan() {
       const ct = center.current;
       if (ct) {
         const tl = ct.firstChild, pl = ct.lastChild;
-        const target = (R * 2 * .78) * s, S = 1 + (target / tl.offsetHeight - 1) * e;
+        const target = (R * 2 * .39) * s, S = 1 + Math.max(0, target / tl.offsetHeight - 1) * e;
         const drop = (pl.offsetHeight - 16) / 2;     /* keep tile + pill centred as it grows */
         ct.style.transform = `translate(-50%, -50%) translateY(${(-drop * (S - 1)).toFixed(1)}px) scale(${S.toFixed(3)})`;
       }
@@ -351,7 +350,7 @@ function OnePlan() {
         <div key={n.name} ref={el => (nodes.current[i] = el)} className="hv-node">
           <span className="tile hv-ntile" style={{ borderColor: `${n.tone.fill}77`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.9), 0 10px 22px rgba(10,14,20,.14), 0 0 22px ${n.tone.fill}40` }}>
             <img src={n.icon} alt="" draggable="false" /></span>
-          <span className="hv-nlabel" style={{ color: n.tone.ink }}>{n.name}</span>
+          <span className="hv-nlabel">{n.name}</span>
         </div>
       ))}
       <div ref={center} className="hv-center" style={{ left: "50%", top: `${(VB.cy / VB.h) * 100}%` }}>
@@ -499,7 +498,7 @@ export default function HomeV2() {
             <div style={KICKER}>For owners doing $1M–$10M a year</div>
             <h1 style={H1}>Your business, wealth and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,1.8vw,20.5px)", lineHeight: 1.55, marginTop: 24, maxWidth: 640 }}>
-              We build all three into one plan, then Kriczky Virtus, Kriczky Wealth Management and your own CPA work it as one team. So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
+              We build all three into an aligned plan.<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
             </p>
             <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 32 }}>
               <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
@@ -515,7 +514,7 @@ export default function HomeV2() {
       </Sec>
 
       {/* ── REVIEW STRIP ── */}
-      <div className="hv-strip">
+      {(hasGoogle || PLACEHOLDERS) && <div className="hv-strip">
         <div style={{ ...wrap, display: "flex", alignItems: "center", justifyContent: "center", gap: "14px 40px", flexWrap: "wrap" }}>
           {hasGoogle ? (
             <a href={GOOGLE.url || "#proof"} className="hv-rating" target={GOOGLE.url ? "_blank" : undefined} rel="noopener noreferrer">
@@ -525,11 +524,8 @@ export default function HomeV2() {
           ) : PLACEHOLDERS ? (
             <span className="hv-rating hv-rating-slot"><Stars n={0} size={18} /><span>Google rating and review count appear here once reviews are in</span></span>
           ) : null}
-          <span className="hv-fact"><b>One afternoon</b>, a written 90-day plan</span>
-          <span className="hv-fact"><b>In person</b> in West Chester, PA</span>
-          <span className="hv-fact">Led by Edward Kriczky, <b>CEPA&reg;</b></span>
         </div>
-      </div>
+      </div>}
 
       {/* ── WATCH (the VSL) ── */}
       {(VSL.src || PLACEHOLDERS) && (
@@ -716,7 +712,7 @@ export default function HomeV2() {
       <Sec id="office" style={{ paddingTop: 0 }}>
         <div style={wrap}>
           <Head kicker="How clients work with me" center
-            sub="One plan, with Kriczky Virtus, Kriczky Wealth Management and your own CPA working it as one team, so your reinvestment goes to your highest-return opportunities and you build personal freedom without slowing the business down. And you stop being the go-between for five advisors who never talk to each other.">
+            sub="One aligned plan, so your reinvestment goes to your highest-return opportunities and you build personal freedom without slowing the business down. And you stop being the go-between for five advisors who never talk to each other.">
             The Owner&rsquo;s <span style={EM}>Office</span>
           </Head>
           <div className="hv-grid3" style={{ marginTop: 38, maxWidth: 1060, marginLeft: "auto", marginRight: "auto" }}>
@@ -902,6 +898,13 @@ export default function HomeV2() {
         </div>
       </Sec>
 
+      {/* ── NOTES (the hero's footnote) ── */}
+      <section id="notes" className="hv-notes">
+        <div style={wrap}>
+          <p><sup>1</sup> Kriczky Virtus, LLC develops and helps implement your business strategy. Kriczky Wealth Management LLC develops and helps manage your personal wealth strategy. Your CPA or accountant prepares your returns and implements your tax strategy. Kriczky Virtus helps coordinate the three so they work from one plan. Kriczky Virtus, LLC and Kriczky Wealth Management LLC are affiliated businesses, both owned by Edward Kriczky. You are never required to engage either firm to work with the other, and you may keep your own CPA, consultant or investment advisor. See <a href="/disclosures">Disclosures</a>.</p>
+        </div>
+      </section>
+
       <SiteFooter />
     </SitePage>
   );
@@ -921,7 +924,7 @@ const CSS = `
   .hv-node { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; transform-origin: 50% var(--th, 42px); will-change: left, top, transform, opacity; pointer-events: none; }
   .hv-ntile { width: clamp(62px, 6.4vw, 84px); height: clamp(62px, 6.4vw, 84px); border-radius: 22px; }
   .hv-ntile img { width: 70%; height: 70%; display: block; }
-  .hv-nlabel { font-size: 12.5px; font-weight: 700; white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: linear-gradient(180deg,#FFFEFB 0%,#F5EFE3 100%);
+  .hv-nlabel { font-family: 'Cormorant Garamond',serif; font-size: 17px; font-weight: 700; line-height: 1.1; color: ${C.ink1}; white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: linear-gradient(180deg,#FFFEFB 0%,#F5EFE3 100%);
     border: 1px solid #E6DFD1; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 4px 12px rgba(10,14,20,.08); }
   .hv-center { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); will-change: transform; }
   .hv-ctile { width: clamp(96px, 10vw, 132px); height: clamp(96px, 10vw, 132px); border-radius: 30px; border-color: ${T.gold.fill}99 !important;
@@ -932,6 +935,12 @@ const CSS = `
     box-shadow: 0 0 0 1px rgba(200,162,78,.5), 0 8px 20px rgba(10,14,20,.24); }
   .hv-clabel b { font-family: 'Cormorant Garamond',serif; font-size: 25px; font-weight: 700; color: ${T.gold.fill}; line-height: 1.05; }
   .hv-clabel span { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; color: #C3CAD4; margin-top: 1px; }
+  .hv-fn { font-size: .62em; font-weight: 700; vertical-align: super; line-height: 0; margin-left: 2px; color: ${T.gold.ink}; text-decoration: none; padding: 0 2px; }
+  .hv-fn:hover { text-decoration: underline; }
+  .hv-notes { padding: 26px 0 30px; border-top: 1px solid ${C.ruleLight}; }
+  .hv-notes p { margin: 0; max-width: 980px; font-size: 13px; line-height: 1.6; color: ${C.ink3}; }
+  .hv-notes sup { font-weight: 700; color: ${T.gold.ink}; margin-right: 3px; } .hv-notes a { color: ${T.gold.ink}; }
+  .hv-notes:target p { color: ${C.ink2}; }
   .hv-glow { transition: opacity .5s ease; } .hv-plan.folded .hv-glow { opacity: 1.6; }
   .hv-plan.folded .hv-spin { opacity: 0; } .hv-spin { transition: opacity .4s ease; }
   @keyframes hv-spin { to { transform: rotate(360deg); } }
@@ -1019,7 +1028,7 @@ const CSS = `
     .hv-ntile { width: 46px; height: 46px; border-radius: 13px; }
     .hv-ctile { width: 62px; height: 62px; border-radius: 17px; }
     .hv-clabel { padding: 4px 12px 5px; top: calc(100% - 10px); border-radius: 12px; } .hv-clabel b { font-size: 17px; } .hv-clabel span { display: none; }
-    .hv-node { gap: 5px; } .hv-nlabel { font-size: 10.5px; padding: 4px 9px; }
+    .hv-node { gap: 5px; } .hv-nlabel { font-size: 14px; padding: 4px 10px; }
     .hv-stage { height: 340px; }
     .hv-stagecap { font-size: 12.5px; }
   }

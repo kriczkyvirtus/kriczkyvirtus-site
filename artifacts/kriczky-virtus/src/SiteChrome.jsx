@@ -45,7 +45,7 @@ export const MENU = [
       { title: "The Virtus Collective", icon: "/icons/reinvest-harvest/c5.png", href: "/cohort",
         d: "Ten owners at your stage, so you keep making progress between workshops." },
       { title: "Wealth clients", icon: "/icons/reinvest-harvest/c6.png", href: `${HOME}#office`,
-        d: "Kriczky Virtus, Kriczky Wealth Management and your CPA on one plan. Wealth management through a separate firm." },
+        d: "Your business, wealth and tax strategy on one aligned plan. Wealth management through a separate firm." },
     ],
     linksTitle: "Start here",
     links: [["The Reinvest or Harvest Workshop", "/workshop-rh"], ["Book a free working session", "/free-session"],
