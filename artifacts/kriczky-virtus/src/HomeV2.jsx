@@ -130,12 +130,19 @@ const PAINS = [
 
 const TOOL_ORDER = [
   ["rh", "Free · about 7 minutes", "Get your free scorecard"],
-  ["vd", "Free · scored report", "Score your value drivers"],
-  ["team", "Free deep dive", "Start the team deep dive"],
-  ["customers", "Free deep dive", "Start the customer deep dive"],
-  ["systems", "Free deep dive", "Start the systems deep dive"],
+  ["vd", "Free · scored report", "Score your drivers"],
+  ["team", "Free deep dive", "Start the deep dive"],
+  ["customers", "Free deep dive", "Start the deep dive"],
+  ["systems", "Free deep dive", "Start the deep dive"],
   ["rr", "Free · 12 C’s scored", "Score your 12 C’s"],
 ];
+
+/* The top third of each tool card: the diagram from that tool's one-pager.
+   Value Drivers has no one-pager yet, so it keeps a page from its report. */
+const VISUAL = {
+  systems: "/img/onepagers/visual-systems.webp", customers: "/img/onepagers/visual-customers.webp",
+  team: "/img/onepagers/visual-team.webp", rr: "/img/onepagers/visual-rr.webp",
+};
 
 const LEAVE_WITH = [
   ["Clarity on where the money goes", "Reinvest or harvest, your real numbers and the one constraint capping growth, worked out on your business instead of in theory. So you stop spreading money across problems you don’t have yet."],
@@ -203,24 +210,24 @@ export default function HomeV2() {
       <SiteNav />
 
       {/* ── HERO ── */}
-      <Sec style={{ paddingTop: "clamp(30px,4.6vw,66px)", paddingBottom: "clamp(30px,4vw,54px)" }}>
-        <div style={{ ...wrap, display: "flex", gap: "clamp(28px,5vw,80px)", alignItems: "flex-start" }} className="hv-split">
-          <div style={{ flex: "1 1 0", minWidth: 0, paddingTop: "clamp(0px,4vw,70px)" }} className="hv-herocopy">
+      <Sec style={{ paddingTop: "clamp(22px,2.6vw,40px)", paddingBottom: "clamp(22px,2.4vw,34px)" }}>
+        <div style={{ ...wrap, display: "flex", gap: "clamp(28px,4.4vw,72px)", alignItems: "center" }} className="hv-split">
+          <div style={{ flex: "1 1 0", minWidth: 0 }} className="hv-herocopy">
             <div style={KICKER}>For owners doing $1M–$10M a year</div>
-            <h1 style={H1}>Your business, wealth and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
-            <p style={{ ...P, fontSize: "clamp(17px,1.8vw,20.5px)", lineHeight: 1.55, marginTop: 24, maxWidth: 640 }}>
+            <h1 style={{ ...H1, fontSize: "clamp(40px,4.3vw,70px)" }}>Your business, wealth and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
+            <p style={{ ...P, fontSize: "clamp(17px,1.32vw,19.5px)", lineHeight: 1.55, marginTop: 22, maxWidth: 820, textWrap: "pretty" }}>
               We build all three into an aligned plan.<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
             </p>
-            <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 32 }}>
-              <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
-              <SoftButton href="/reinvest-harvest">Get Your Free Reinvest or Harvest Scorecard</SoftButton>
+            <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 28 }}>
+              <HaloButton href="/workshop-rh" size={15.5} style={{ padding: "17px 28px" }}>Reserve a workshop seat</HaloButton>
+              <SoftButton href="/reinvest-harvest" small>Get Your Free Reinvest or Harvest Scorecard</SoftButton>
             </div>
-            <div className="ppill" style={{ marginTop: 26, height: 40, padding: "0 16px 0 12px", fontSize: 13.5, color: T.gold.ink, borderColor: `${T.gold.fill}88`, whiteSpace: "normal", textAlign: "left" }}>
+            <div className="hv-nextpill">
               <span className="gem" style={{ background: `radial-gradient(circle at 35% 30%, #fff 0%, ${T.gold.fill} 45%, ${T.gold.ink} 100%)`, boxShadow: `0 0 8px ${T.gold.fill}aa` }} />
-              {next ? <>Next workshop: {next.short} &middot; West Chester, PA &middot; 20 seats</> : <>Next workshop date announced soon</>}
+              <span><b>Next workshop:</b> {next ? <>{next.short} &middot; West Chester, PA &middot; 20 seats</> : <>date announced soon</>}</span>
             </div>
           </div>
-          <div style={{ flex: "0 0 auto", width: "min(46%, 600px)" }} className="hv-vis"><RoadmapSystem stacked /></div>
+          <div style={{ flex: "0 0 auto", width: "min(40%, 560px)" }} className="hv-vis"><RoadmapSystem stacked /></div>
         </div>
       </Sec>
 
@@ -332,7 +339,9 @@ export default function HomeV2() {
                       {id === "rh"
                         ? <div className="hv-toolshot hv-toolbb"><div className="hv-bbmark"><BarbellMark /></div>
                             <div className="hv-bblab"><span style={{ color: T.gold.fill }}>Reinvest</span><span style={{ color: T.green.fill }}>Harvest</span></div></div>
-                        : <div className="hv-toolshot"><img src={t.pages[0].src} alt="" loading="lazy" draggable="false" /></div>}
+                        : VISUAL[id]
+                          ? <div className="hv-toolshot hv-toolop"><img src={VISUAL[id]} alt="" loading="lazy" draggable="false" /></div>
+                          : <div className="hv-toolshot"><img src={t.pages[0].src} alt="" loading="lazy" draggable="false" /></div>}
                       <div className="hv-toolbody">
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <Tile src={t.icon} size={38} />
@@ -341,7 +350,7 @@ export default function HomeV2() {
                         <div className="hv-toolname">{t.name}</div>
                         <div className="hv-toolq">{t.q}</div>
                         <p className="hv-toolso">{t.so}</p>
-                        <div style={{ marginTop: "auto" }}><SoftButton href={t.href} small block>{cta}</SoftButton></div>
+                        <div style={{ marginTop: "auto" }}><SoftButton href={t.page} small block>{cta}</SoftButton></div>
                       </div>
                     </div>
                   );
@@ -355,12 +364,15 @@ export default function HomeV2() {
                   <div style={{ ...LABEL, color: T.gold.ink }}>Live &middot; in person</div>
                   <span style={{ fontSize: 12.5, fontWeight: 700, color: T.gold.ink }}>{next ? next.short : "Date soon"}</span>
                 </div>
-                <img src="/img/workshop/books-cream.webp" alt="The Reinvest or Harvest workbook and Sprint Ledger" width="1000" height="800" loading="lazy" className="hv-books" />
+                <div className="hv-wsfan" aria-hidden="true">
+                  {["/img/workshop/framework.jpg", "/img/workshop/page-roadmap.jpg", "/img/workshop/page-sprint.jpg"].map((src, i) => (
+                    <img key={src} src={src} alt="" className={`hv-wsp p${i}`} loading="lazy" draggable="false" />
+                  ))}
+                </div>
                 <div style={{ ...LABEL, color: C.ink3, margin: "12px 0 4px", fontSize: 10.5 }}>Reinvest or Harvest Workshop</div>
                 <div style={{ ...H3, marginBottom: 8 }}>Stop splitting profit on gut feel. <span style={EM}>Leave with a plan.</span></div>
                 <p style={{ ...P, fontSize: 15, marginBottom: 14 }}>One afternoon on your own numbers, alongside owners at your stage. So next quarter goes to the moves that matter, not the loudest fire.</p>
-                <ul style={{ listStyle: "none", margin: "0 0 14px", padding: 0 }}>{LEAVE_WITH.map(([t]) => <Tick key={t}>{t}</Tick>)}</ul>
-                <p style={{ ...P, fontSize: 13.5, color: C.ink3, marginBottom: 18 }}>The first two workshops are free. A $250 deposit holds your seat, and you get it back when you walk in.</p>
+                <ul style={{ listStyle: "none", margin: "0 0 20px", padding: 0 }}>{LEAVE_WITH.map(([t]) => <Tick key={t}>{t}</Tick>)}</ul>
                 <HaloButton href="/workshop-rh" block size={16}>Reserve your seat</HaloButton>
               </div>
               <GoldButton href="/free-session" block>Book a Free Working Session Call</GoldButton>
@@ -510,11 +522,11 @@ const CSS = `
   .hv-painnav button { width: 46px; height: 46px; border-radius: 999px; border: 1px solid ${C.rule}; background: #fff; color: ${C.ink1}; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(10,14,20,.06); transition: border-color .2s ease, color .2s ease; }
   .hv-painnav button:hover { border-color: ${T.gold.fill}; color: ${T.gold.ink}; }
-  .hv-pains { --gut: max(clamp(20px,4vw,64px), calc((100vw - 1400px) / 2 + clamp(20px,4vw,64px)));
+  .hv-pains { --gut: max(clamp(20px,4vw,64px), calc((100vw - 1560px) / 2 + clamp(20px,4vw,64px)));
     display: flex; align-items: flex-start; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--gut);
     padding: 34px var(--gut) 28px; scrollbar-width: none; outline: none; }
   .hv-pains::-webkit-scrollbar { display: none; }
-  .hv-pain { flex: 0 0 clamp(250px, calc((min(100vw, 1400px) - 2 * clamp(20px,4vw,64px) - 60px) / 3.45), 380px); scroll-snap-align: start;
+  .hv-pain { flex: 0 0 clamp(250px, calc((min(100vw, 1560px) - 2 * clamp(20px,4vw,64px) - 60px) / 3.45), 420px); scroll-snap-align: start;
     background: #fff; border: 1px solid ${C.rule}; border-radius: 18px; padding: 24px 26px 28px; display: flex; flex-direction: column; min-height: 196px;
     box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 12px 28px rgba(10,14,20,.06); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
   @media (hover: hover) and (pointer: fine) { .hv-pain:hover { transform: translateY(-3px); border-color: ${T.red.fill}88; box-shadow: 0 0 26px ${T.red.fill}26, 0 16px 34px rgba(10,14,20,.08); } }
@@ -532,8 +544,13 @@ const CSS = `
   .hv-notes sup { font-weight: 700; color: ${T.gold.ink}; margin-right: 3px; } .hv-notes a { color: ${T.gold.ink}; }
   .hv-notes:target p { color: ${C.ink2}; }
 
+  .hv-nextpill { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 10px 18px 10px 14px; border-radius: 999px; background: #FFFFFF;
+    border: 1px solid ${T.gold.fill}99; box-shadow: 0 0 18px ${T.gold.fill}26, 0 6px 16px rgba(10,14,20,.07); font-size: 14.5px; font-weight: 500; color: ${C.ink1}; line-height: 1.35; }
+  .hv-nextpill b { color: ${T.gold.ink}; font-weight: 700; }
+  .hv-nextpill .gem { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+
   /* get help: tools roll by on the left, the workshop card holds on the right */
-  .hv-help { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 30%, 400px); gap: 28px; align-items: start; margin-top: 34px; }
+  .hv-help { display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 29%, 420px); gap: 28px; align-items: start; margin-top: 34px; }
   .hv-roll { container-type: inline-size; overflow: hidden; padding: 14px 0 26px; margin: -14px 0 -26px;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
   .hv-rolltrack { display: flex; width: max-content; animation: hv-roll 60s linear infinite; }
@@ -542,7 +559,7 @@ const CSS = `
   .hv-tool { flex: 0 0 auto; width: calc((100cqw - 40px) / 3); margin-right: 20px; display: flex; flex-direction: column; background: #fff; border: 1px solid ${C.rule};
     border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 12px 28px rgba(10,14,20,.07); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
   @media (hover: hover) and (pointer: fine) { .hv-tool:hover { transform: translateY(-3px); border-color: ${T.gold.fill}99; box-shadow: 0 0 26px ${T.gold.fill}33, 0 16px 34px rgba(10,14,20,.09); } }
-  .hv-toolshot { height: 168px; background: #E9E2D4 radial-gradient(rgba(122,92,30,.14) 1px, transparent 1.4px) 0 0 / 9px 9px; overflow: hidden; position: relative;
+  .hv-toolshot { height: 196px; background: #E9E2D4 radial-gradient(rgba(122,92,30,.14) 1px, transparent 1.4px) 0 0 / 9px 9px; overflow: hidden; position: relative;
     display: flex; justify-content: center; padding-top: 16px; box-shadow: inset 0 -1px 0 ${C.rule}; }
   .hv-toolshot img { width: 74%; height: auto; align-self: flex-start; border-radius: 4px; box-shadow: 0 2px 4px rgba(10,14,20,.08), 0 18px 34px rgba(10,14,20,.2); }
   .hv-toolbb { background: ${DARK}; flex-direction: column; justify-content: center; padding: 18px 26px 14px; }
@@ -555,6 +572,18 @@ const CSS = `
   .hv-wsside { display: flex; flex-direction: column; gap: 14px; }
   .hv-wscard { ${''}background: linear-gradient(180deg,#FFFEFB 0%,#F7F1E4 100%); border: 1px solid ${T.gold.fill}88; border-radius: 20px; padding: 22px 24px 24px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 30px ${T.gold.fill}26, 0 16px 34px rgba(10,14,20,.1); scroll-margin-top: 90px; }
+  .hv-toolop { background: #F2EEE6; padding: 12px 14px; align-items: center; }
+  .hv-toolop img { width: 100%; height: 100%; object-fit: contain; box-shadow: none; border-radius: 0; align-self: center; mix-blend-mode: multiply; }
+  .hv-wsfan { position: relative; height: 250px; margin: 14px 0 6px; }
+  .hv-wsp { position: absolute; top: 50%; left: 50%; width: 44%; height: auto; border-radius: 5px;
+    box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 18px 38px rgba(10,14,20,.22); transition: transform .5s cubic-bezier(.4,0,.2,1); }
+  .hv-wsp.p0 { transform: translate(-98%, -50%) rotate(-9deg) scale(.88); }
+  .hv-wsp.p2 { transform: translate(-2%, -50%) rotate(9deg) scale(.88); }
+  .hv-wsp.p1 { transform: translate(-50%, -52%); z-index: 2; box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 22px 46px rgba(10,14,20,.26), 0 0 30px rgba(200,162,78,.3); }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hv-wscard:hover .hv-wsp.p0 { transform: translate(-110%, -50%) rotate(-13deg) scale(.88); }
+    .hv-wscard:hover .hv-wsp.p2 { transform: translate(10%, -50%) rotate(13deg) scale(.88); }
+  }
   .hv-books { width: 100%; height: 150px; object-fit: contain; display: block; margin-top: 10px; filter: drop-shadow(0 14px 22px rgba(10,14,20,.16)); }
   @media (prefers-reduced-motion: reduce) { .hv-rolltrack { animation: none; } .hv-roll { overflow-x: auto; } }
 

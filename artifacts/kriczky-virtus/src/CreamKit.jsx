@@ -127,7 +127,7 @@ export const Num = ({ n, t = T.gold, size = 34, children }) => (
     boxShadow: `inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px rgba(10,14,20,.08), 0 5px 12px rgba(10,14,20,.08), 0 0 14px ${t.fill}30` }}>{children || n}</span>
 );
 
-const Arrow = ({ size = 18 }) => (
+export const Arrow = ({ size = 18 }) => (
   <svg className="ctaArrow" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={T.gold.fill} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
     style={{ marginLeft: 10, flex: "0 0 auto" }}><line x1="4" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" /></svg>
 );

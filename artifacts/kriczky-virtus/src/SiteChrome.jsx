@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PageTexture from "./PageTexture.jsx";
-import { C, T, DARK, CREAM_CSS, FONTS } from "./CreamKit.jsx";
+import { C, T, DARK, CREAM_CSS, FONTS, Arrow } from "./CreamKit.jsx";
 
 /* ═══════════════════════════════════════════════════════════════════
    SITE CHROME - what every v2 site page shares (homepage, /tools, ...):
@@ -19,8 +19,8 @@ import { C, T, DARK, CREAM_CSS, FONTS } from "./CreamKit.jsx";
 const HOME = "/home-v2";
 const TOOLS = "/tools-v2";
 
-/* Full-width sites breathe: up to 1400px, with margins that grow with the screen. */
-export const wrap = { maxWidth: 1400, margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)" };
+/* Full-width sites breathe: up to 1560px, with margins that grow with the screen. */
+export const wrap = { maxWidth: 1560, margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)" };
 
 /* The gold lattice the cursor lamp polishes up - same cut as /workshop-rh. */
 const guilloche = (stroke, op, w) => {
@@ -66,14 +66,19 @@ export const MENU = [
     pillars: [
       { title: "Reinvest or Harvest?", icon: "/icons/reinvest-harvest/c1.png", href: "/reinvest-harvest",
         d: "Decide where profit goes on purpose, so growth and your freedom stop competing." },
-      { title: "Know Your Numbers", icon: "/icons/reinvest-harvest/c2.png", href: "/tools/wmbw",
+      { title: "Know Your Numbers", icon: "/icons/reinvest-harvest/c2.png", href: "/tools/value-drivers",
         d: "See what really drives growth before you spend money to fix it." },
       { title: "Find The Constraint", icon: "/icons/reinvest-harvest/c3.png", href: `${TOOLS}#all`,
         d: "Find the one thing capping growth, so you stop paying for problems you don’t have yet." },
     ],
     linksTitle: "Tools",
-    links: [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
-            ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["The 12 C’s of Recurring Revenue", "/12cs-recurring-revenue"]],
+    /* each tool's own landing page, with the metallic icon from its one-pager */
+    links: [["Reinvest or Harvest Scorecard", "/reinvest-harvest", "/icons/reinvest-harvest/c1.png"],
+            ["Value Drivers for Sustainable Growth", "/tools/value-drivers", "/icons/reinvest-harvest/c2.png"],
+            ["Team Deep Dive", "/tools/team", "/img/onepagers/icon-team.png", true],
+            ["Customer Deep Dive", "/tools/customers", "/img/onepagers/icon-customers.png", true],
+            ["Systems Deep Dive", "/tools/systems", "/img/onepagers/icon-systems.png", true],
+            ["The 12 C’s of Recurring Revenue", "/tools/12cs", "/img/onepagers/icon-rr.png", true]],
     more: ["View all free tools", TOOLS],
     promo: { img: "/img/reinvest-harvest/page-06.jpg", title: "Stop splitting profit on gut feel",
              d: "The Reinvest or Harvest Scorecard shows where your next dollar should go. About 7 minutes.", cta: "Take the scorecard", href: "/reinvest-harvest" } },
@@ -89,11 +94,12 @@ export const MENU = [
     ],
     linksTitle: "Keep learning",
     links: [["Trainings on YouTube", YOUTUBE], ["The Virtus Collective on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`],
-            ["Common questions", `${HOME}#faq`], ["Disclosures", "/disclosures"]],
+            ["FAQs", `${HOME}#faq`], ["Disclosures", "/disclosures"]],
     promo: { art: "youtube", title: "Go deeper on YouTube",
              d: "Full trainings and case study breakdowns, so you can work on the business between workshops.", cta: "Watch on YouTube", href: YOUTUBE, ext: true } },
   { label: "Media", kind: "list",
     links: [["Socials", "/media", "Follow along on LinkedIn, Instagram and YouTube"],
+            ["Invite Edward to a Podcast", "/podcast-request", "Conversations your listeners can act on"],
             ["Book Speaking Engagements", "/speaking-request", "Bring Edward to your event or association"]] },
   { label: "About", href: `${HOME}#about` },
 ];
@@ -101,18 +107,18 @@ export const MENU = [
 /* ═══════════════════ BUTTONS ═══════════════════
    Every CTA on these pages is a button with the shine: dark (CreamKit's
    HaloButton), gold (GoldButton) or light (SoftButton). No bare text links as CTAs. */
-export const SoftButton = ({ href, children, small, block, ...rest }) => (
-  <a href={href} className="pbtn kvshine" {...rest} style={{ display: block ? "flex" : "inline-flex", width: block ? "100%" : undefined, alignItems: "center", justifyContent: "center",
-    padding: small ? "13px 22px" : "18px 30px", borderRadius: 999, fontSize: small ? 14.5 : 16, fontWeight: 700, textDecoration: "none", color: C.ink1, textAlign: "center", lineHeight: 1.25 }}>{children}</a>
-);
-export const GoldButton = ({ href, children, block, ...rest }) => {
+export const GoldButton = ({ href, children, block, small, arrow = true, style2, ...rest }) => {
   const Tag = href ? "a" : "button";
   return (
     <Tag href={href} className="cta kvgold" {...rest} style={{ display: block ? "flex" : "inline-flex", width: block ? "100%" : undefined, alignItems: "center", justifyContent: "center",
-      padding: "18px 30px", borderRadius: 999, fontSize: 16, fontWeight: 700, letterSpacing: ".02em", textDecoration: "none", color: C.ink1, textAlign: "center", lineHeight: 1.25,
-      cursor: "pointer", fontFamily: "'DM Sans',sans-serif" }}>{children}</Tag>
+      padding: small ? "16px 26px" : "18px 32px", borderRadius: 999, fontSize: small ? 15.5 : 16, fontWeight: 700, letterSpacing: ".02em", textDecoration: "none", color: C.ink1,
+      textAlign: "center", lineHeight: 1.25, cursor: "pointer", fontFamily: "'DM Sans',sans-serif", ...(style2 ? { marginTop: 18, padding: "12px 22px", fontSize: 14.5 } : {}) }}>
+      <span>{children}</span>{arrow && <Arrow size={small ? 16 : 17} />}
+    </Tag>
   );
 };
+/* Every secondary CTA is gold now (1 Dec 2026); SoftButton is kept as its old name. */
+export const SoftButton = GoldButton;
 
 /* ═══════════════════ HEADER ═══════════════════ */
 
@@ -150,9 +156,10 @@ function MegaPanel({ m, onPick }) {
         <div>
           <div className="sc-mtitle">{m.linksTitle}</div>
           <ul className="sc-mlinks">
-            {m.links.map(([l, h]) => <li key={l}><a href={h} onClick={onPick} {...(/^https?:/.test(h) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l}</a></li>)}
+            {m.links.map(([l, h, icon, full]) => <li key={l}><a href={h} onClick={onPick} className={icon ? "sc-ilink" : undefined} {...(/^https?:/.test(h) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+              {icon && <span className="tile sc-itile"><img src={icon} alt="" className={full ? "full" : undefined} draggable="false" /></span>}{l}</a></li>)}
           </ul>
-          {m.more && <a href={m.more[1]} className="sc-more" onClick={onPick}>{m.more[0]} <span aria-hidden="true">&#9656;</span></a>}
+          {m.more && <GoldButton href={m.more[1]} onClick={onPick} small style2>{m.more[0]}</GoldButton>}
         </div>
         <div className="sc-promo-cell">
           <a href={m.promo.href} className="sc-promo" onClick={onPick} {...(m.promo.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
@@ -161,7 +168,7 @@ function MegaPanel({ m, onPick }) {
               : <span className="sc-promo-img"><img src={m.promo.img} alt="" draggable="false" loading="lazy" /></span>}
             <span className="sc-promo-title">{m.promo.title}</span>
             <span className="sc-promo-d">{m.promo.d}</span>
-            <span className="sc-promo-cta">{m.promo.cta}</span>
+            <span className="cta kvgold sc-promo-cta"><span>{m.promo.cta}</span><Arrow size={15} /></span>
           </a>
         </div>
       </div>
@@ -252,7 +259,8 @@ export function SiteNav({ current }) {
                       <span><b>{p.title}</b><span>{p.d}</span></span>
                     </a>
                   ))}
-                  {m.links.map(([l, h]) => <a key={l} href={h} onClick={pick} className="sc-accl">{l}</a>)}
+                  {m.links.map(([l, h, icon, full]) => <a key={l} href={h} onClick={pick} className={`sc-accl${icon ? " sc-ilink" : ""}`}>
+                    {icon && <span className="tile sc-itile"><img src={icon} alt="" className={full ? "full" : undefined} draggable="false" /></span>}{l}</a>)}
                 </div>
               )}
             </div>
@@ -274,9 +282,9 @@ export const DISCLOSURE = "Business advisory services are provided by Kriczky Vi
 const FOOT = [
   ["The Workshop", [["Reserve a seat", "/workshop-rh"], ["What you leave with", `${HOME}#workshop`], ["Book a free working session", "/free-session"]]],
   ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["Clarity Partner", "/free-session"], ["The Virtus Collective", SKOOL], ["Wealth clients", `${HOME}#office`]]],
-  ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
-                  ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["The 12 C’s of Recurring Revenue", "/12cs-recurring-revenue"]]],
-  ["Education", [["About Edward", `${HOME}#about`], ["Case studies", "/workshop-rh#stories"], ["Trainings on YouTube", YOUTUBE], ["The community on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`], ["Common questions", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
+  ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/value-drivers"], ["Team Deep Dive", "/tools/team"],
+                  ["Customer Deep Dive", "/tools/customers"], ["Systems Deep Dive", "/tools/systems"], ["The 12 C’s of Recurring Revenue", "/tools/12cs"]]],
+  ["Education", [["About Edward", `${HOME}#about`], ["Case studies", "/workshop-rh#stories"], ["Trainings on YouTube", YOUTUBE], ["The community on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`], ["FAQs", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
 ];
 
 export function SiteFooter() {
@@ -374,6 +382,10 @@ const SITE_CSS = `
   .kvshine { position: relative; overflow: hidden; isolation: isolate; }
   .kvshine::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: -75%; width: 55%; pointer-events: none; opacity: 0;
     background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0) 22%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 78%, transparent 100%); transform: skewX(-18deg); }
+  .kvgold .ctaArrow { stroke: #0A0E14; }
+  .sc-ilink { display: flex !important; align-items: center; gap: 12px; }
+  .sc-itile { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; overflow: hidden; }
+  .sc-itile img { width: 70%; height: 70%; display: block; } .sc-itile img.full { width: 100%; height: 100%; object-fit: cover; }
   .kvgold { background: linear-gradient(180deg, #E6CB86 0%, ${T.gold.fill} 52%, #AE8838 100%); border: 1.5px solid #9C7A30; }
   .kvgold::after { background: linear-gradient(100deg, transparent 0%, rgba(255,250,232,0) 22%, rgba(255,250,232,.8) 50%, rgba(255,250,232,0) 78%, transparent 100%) !important; }
   @media (hover: hover) { .kvshine:hover::after { animation: kvshine .8s cubic-bezier(.4,0,.2,1); } }
@@ -429,7 +441,7 @@ const SITE_CSS = `
     font-size: 15px; font-weight: 700; color: ${C.ink1}; text-decoration: none; transition: background .2s ease, color .2s ease; }
   .sc-more:hover { background: ${C.ink1}; color: #F2EEE6; }
   .sc-promo-cell { position: relative; display: flex; align-items: center; justify-content: center; padding: 32px 0 32px 40px; }
-  .sc-promo-cell::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: calc(-1 * max(0px, (100vw - 1400px) / 2) - clamp(20px, 4vw, 64px));
+  .sc-promo-cell::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: calc(-1 * max(0px, (100vw - 1560px) / 2) - clamp(20px, 4vw, 64px));
     background: #EEE7DA radial-gradient(rgba(122,92,30,.16) 1px, transparent 1.4px) 0 0 / 7px 7px; z-index: -1; }
   .sc-promo { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; max-width: 380px; padding: 22px 24px 26px; border-radius: 16px;
     background: #FFFFFF; border: 1px solid ${C.rule}; box-shadow: 0 14px 34px rgba(10,14,20,.1); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; }
@@ -443,7 +455,8 @@ const SITE_CSS = `
   .sc-promo-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
   .sc-promo-title { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: 23px; line-height: 1.15; color: ${C.ink1}; margin-top: 16px; }
   .sc-promo-d { font-size: 14px; line-height: 1.55; color: ${C.ink3}; margin-top: 6px; }
-  .sc-promo-cta { margin-top: 14px; font-size: 15px; font-weight: 700; color: ${C.ink1}; padding-bottom: 3px; border-bottom: 2px solid ${T.gold.fill}; }
+  .sc-promo-cta { margin-top: 16px; display: inline-flex; align-items: center; padding: 12px 22px; border-radius: 999px; font-size: 14.5px; font-weight: 700; color: ${C.ink1}; }
+  .sc-promo:hover .sc-promo-cta::after { animation: kvshine .8s cubic-bezier(.4,0,.2,1); } .sc-promo:hover .sc-promo-cta .ctaArrow { transform: translateX(5px); }
 
   /* small dropdown */
   .sc-drop { position: absolute; top: calc(100% + 14px); left: -10px; width: 330px; padding: 10px; border-radius: 16px; background: #FFFFFF;

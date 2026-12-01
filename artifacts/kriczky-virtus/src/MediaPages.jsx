@@ -6,8 +6,8 @@ import { C, T, KICKER, HaloButton } from "./CreamKit.jsx";
    MEDIA - the two pages under "Media" in the nav.
      /media              Socials: where to follow Edward, and what each place is for
      /speaking-request   Book Edward to speak: topics, formats, and a request form
-                         that emails Edward through /api/inquiry (Resend).
-   A podcast request page can join when the podcast exists.
+     /podcast-request    Invite Edward onto a podcast: topics, fit, and a request form
+   Both forms email Edward through /api/inquiry (Resend), Reply-To set to the sender.
    Copy rules: benefit first, no em dashes, growth-first, every CTA a shine button.
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -103,11 +103,14 @@ export function MediaPage() {
         <div style={{ ...wrap, maxWidth: 1080 }}>
           <div className="md-band">
             <div style={{ flex: "1 1 0", minWidth: 0 }}>
-              <div style={{ ...KICKER, color: T.gold.fill }}>Speaking</div>
+              <div style={{ ...KICKER, color: T.gold.fill }}>Speaking and podcasts</div>
               <h2 style={{ ...H2, color: "#F5F1E8" }}>Want Edward <span style={{ ...EM, color: T.gold.fill }}>in front of your owners?</span></h2>
-              <p style={{ ...P, color: "#B7BFCB" }}>Keynotes, workshops and panels for owner groups, associations and firms that serve business owners. So your members leave with something they can use on Monday.</p>
+              <p style={{ ...P, color: "#B7BFCB" }}>Keynotes, workshops and panels for owner groups and associations, and podcast conversations for shows with an owner audience. So your members and listeners leave with something they can use on Monday.</p>
             </div>
-            <div style={{ flex: "0 0 auto" }}><GoldButton href="/speaking-request">Book Edward to Speak</GoldButton></div>
+            <div style={{ flex: "0 0 auto", display: "flex", flexDirection: "column", gap: 12 }}>
+              <GoldButton href="/speaking-request" block>Book Edward to Speak</GoldButton>
+              <GoldButton href="/podcast-request" block>Invite Edward to a Podcast</GoldButton>
+            </div>
           </div>
         </div>
       </Sec>
@@ -137,20 +140,27 @@ const inputStyle = { width: "100%", padding: "14px 16px", borderRadius: 10, back
   fontFamily: "'DM Sans', sans-serif", outline: "none", boxSizing: "border-box", colorScheme: "light" };
 const CHEVRON = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B6459' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E";
 
-function SpeakingForm() {
-  const [f, setF] = useState({ kind: "speaking", name: "", email: "", phone: "", organization: "", role: "", eventName: "", eventDate: "", location: "",
-    format: "", audience: "", audienceSize: "", topic: "", budget: "", details: "", heard: "", website: "" });
+/* One request form for speaking and podcast invitations. Each field: [key, label, kind, options/placeholder, required].
+   Answers go to /api/inquiry, which emails Edward (Resend) with Reply-To set to the sender. */
+function RequestForm({ kind, heading, fields, button }) {
+  const blank = Object.fromEntries([["kind", kind], ["website", ""], ["details", ""], ...fields.map(([k]) => [k, ""])]);
+  const [f, setF] = useState(blank);
   const [state, setState] = useState("idle");      /* idle | sending | sent | error */
   const [err, setErr] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const text = (k, props = {}) => <input value={f[k]} onChange={set(k)} className="md-in" style={inputStyle} {...props} />;
-  const pick = (k, options) => (
-    <select value={f[k]} onChange={set(k)} className="md-in"
-      style={{ ...inputStyle, appearance: "none", WebkitAppearance: "none", paddingRight: 46, cursor: "pointer", color: f[k] ? C.ink1 : C.ink3,
-        backgroundImage: `url("${CHEVRON}")`, backgroundRepeat: "no-repeat", backgroundPosition: "right 18px center", backgroundSize: "14px 14px" }}>
-      <option value="">Select one</option>
-      {options.map(o => <option key={o} value={o}>{o}</option>)}
-    </select>
+  const field = ([k, label, type, extra, req]) => (
+    <div key={k}><Label req={req}>{label}</Label>
+      {type === "select"
+        ? <select value={f[k]} onChange={set(k)} className="md-in"
+            style={{ ...inputStyle, appearance: "none", WebkitAppearance: "none", paddingRight: 46, cursor: "pointer", color: f[k] ? C.ink1 : C.ink3,
+              backgroundImage: `url("${CHEVRON}")`, backgroundRepeat: "no-repeat", backgroundPosition: "right 18px center", backgroundSize: "14px 14px" }}>
+            <option value="">Select one</option>
+            {extra.map(o => <option key={o} value={o}>{o}</option>)}
+          </select>
+        : <input value={f[k]} onChange={set(k)} className="md-in" style={inputStyle} type={type || "text"} required={req}
+            placeholder={typeof extra === "string" ? extra : undefined}
+            autoComplete={{ name: "name", email: "email", phone: "tel", organization: "organization" }[k]} />}
+    </div>
   );
 
   const submit = async (e) => {
@@ -159,10 +169,10 @@ function SpeakingForm() {
     try {
       const r = await fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || "Something went wrong.");
+      if (!r.ok) throw new Error(j.error || "Something went wrong. Please email ekriczky@kriczkyvirtus.com.");
       setState("sent");
     } catch (x) {
-      setErr(x.message === "Missing organization" || /^Missing/.test(x.message) ? "Please fill in the fields marked with a star." : x.message);
+      setErr(/^Missing|^Invalid email/.test(x.message) ? "Please fill in the fields marked with a star, with a valid email." : x.message);
       setState("error");
     }
   };
@@ -175,40 +185,44 @@ function SpeakingForm() {
   );
 
   return (
-    <form className="md-form" onSubmit={submit} noValidate={false}>
-      <div style={{ ...LABEL, color: T.gold.ink, marginBottom: 18 }}>Tell us about your event</div>
-      <div className="md-two">
-        <div><Label req>Your name</Label>{text("name", { required: true, autoComplete: "name" })}</div>
-        <div><Label req>Email</Label>{text("email", { required: true, type: "email", autoComplete: "email" })}</div>
-        <div><Label>Phone</Label>{text("phone", { type: "tel", autoComplete: "tel" })}</div>
-        <div><Label req>Organization</Label>{text("organization", { required: true, autoComplete: "organization" })}</div>
-        <div><Label>Your role</Label>{text("role", { placeholder: "e.g. Program director" })}</div>
-        <div><Label req>Event name</Label>{text("eventName", { required: true })}</div>
-        <div><Label>Event date</Label>{text("eventDate", { placeholder: "A date or a month is fine" })}</div>
-        <div><Label>Location</Label>{text("location", { placeholder: "City, venue, or virtual" })}</div>
-        <div><Label>Format</Label>{pick("format", FORMATS)}</div>
-        <div><Label>Who’s in the audience</Label>{pick("audience", AUDIENCES)}</div>
-        <div><Label>Audience size</Label>{pick("audienceSize", SIZES)}</div>
-        <div><Label>Topic</Label>{pick("topic", [...TOPICS.map(t => t.t), "Something tailored to our group"])}</div>
-        <div><Label>Speaker budget</Label>{pick("budget", BUDGETS)}</div>
-        <div><Label>How did you hear about Edward?</Label>{text("heard")}</div>
-      </div>
+    <form className="md-form" onSubmit={submit}>
+      <div style={{ ...LABEL, color: T.gold.ink, marginBottom: 18 }}>{heading}</div>
+      <div className="md-two">{fields.map(field)}</div>
       <div style={{ marginTop: 18 }}>
         <Label>Anything else we should know?</Label>
         <textarea value={f.details} onChange={set("details")} rows={4} className="md-in" style={{ ...inputStyle, resize: "vertical", lineHeight: 1.55 }}
-          placeholder="What your audience is wrestling with, the time slot, and anything else that helps us tailor the talk." />
+          placeholder="What your audience is wrestling with, timing, and anything else that helps us tailor it." />
       </div>
       {/* people never see this; bots fill it in */}
       <input value={f.website} onChange={set("website")} tabIndex={-1} autoComplete="off" aria-hidden="true" name="website"
         style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }} />
       {state === "error" && <p role="alert" style={{ color: T.red.ink, fontSize: 14.5, fontWeight: 600, margin: "18px 0 0" }}>{err}</p>}
       <div style={{ marginTop: 24 }}>
-        <HaloButton block size={16} type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending..." : "Send Speaking Request"}</HaloButton>
+        <HaloButton block size={16} type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending..." : button}</HaloButton>
       </div>
       <p style={{ fontSize: 12.5, lineHeight: 1.6, color: C.ink3, margin: "12px 0 0", textAlign: "center" }}>Your details go straight to Edward and are used only to reply to this request.</p>
     </form>
   );
 }
+
+const SPEAKING_FIELDS = [
+  ["name", "Your name", "text", null, true], ["email", "Email", "email", null, true],
+  ["phone", "Phone", "tel"], ["organization", "Organization", "text", null, true],
+  ["role", "Your role", "text", "e.g. Program director"], ["eventName", "Event name", "text", null, true],
+  ["eventDate", "Event date", "text", "A date or a month is fine"], ["location", "Location", "text", "City, venue, or virtual"],
+  ["format", "Format", "select", FORMATS], ["audience", "Who’s in the audience", "select", AUDIENCES],
+  ["audienceSize", "Audience size", "select", SIZES], ["topic", "Topic", "select", [...TOPICS.map(t => t.t), "Something tailored to our group"]],
+  ["budget", "Speaker budget", "select", BUDGETS], ["heard", "How did you hear about Edward?"],
+];
+const PODCAST_FIELDS = [
+  ["name", "Your name", "text", null, true], ["email", "Email", "email", null, true],
+  ["podcastName", "Podcast name", "text", null, true], ["podcastUrl", "Link to the show", "text", "Apple, Spotify, YouTube or your site"],
+  ["role", "Your role", "text", "Host, producer..."], ["phone", "Phone", "tel"],
+  ["audience", "Who listens", "select", ["Business owners", "Entrepreneurs and founders", "Executives and leaders", "Advisors (CPAs, attorneys, bankers)", "A specific industry", "Other"]],
+  ["audienceSize", "Downloads per episode", "select", ["Under 500", "500–2,500", "2,500–10,000", "10,000+", "Just launching"]],
+  ["format", "Format", "select", ["Remote, video", "Remote, audio only", "In person", "Flexible"]], ["recordingDate", "Ideal recording date", "text", "A date or a month is fine"],
+  ["topic", "Topic", "select", [...TOPICS.map(t => t.t), "Something tailored to our listeners"]], ["heard", "How did you hear about Edward?"],
+];
 
 export function SpeakingRequestPage() {
   return (
@@ -260,7 +274,67 @@ export function SpeakingRequestPage() {
             </ul>
             <p style={{ ...P, fontSize: 14.5, color: C.ink3, marginTop: 22 }}>Prefer email? <a href="mailto:ekriczky@kriczkyvirtus.com?subject=Speaking%20request" style={{ color: T.gold.ink, fontWeight: 600 }}>ekriczky@kriczkyvirtus.com</a></p>
           </div>
-          <div id="request" style={{ scrollMarginTop: 90 }}><SpeakingForm /></div>
+          <div id="request" style={{ scrollMarginTop: 90 }}><RequestForm kind="speaking" heading="Tell us about your event" fields={SPEAKING_FIELDS} button="Send Speaking Request" /></div>
+        </div>
+      </Sec>
+
+      <SiteFooter />
+    </SitePage>
+  );
+}
+
+/* ═══════════════════ /podcast-request ═══════════════════ */
+
+export function PodcastRequestPage() {
+  return (
+    <SitePage css={CSS}>
+      <SiteNav current="Media" />
+
+      <Sec style={{ paddingTop: "clamp(34px,5vw,70px)" }}>
+        <div style={{ ...wrap, maxWidth: 1180, display: "flex", gap: "clamp(28px,5vw,72px)", alignItems: "center" }} className="md-split">
+          <div style={{ flex: "1 1 0", minWidth: 0 }}>
+            <div style={KICKER}>Podcast requests</div>
+            <h1 style={H1}>A conversation your listeners <span style={EM}>can act on Monday</span></h1>
+            <p style={{ ...P, fontSize: "clamp(17px,2.2vw,20px)", marginTop: 22, maxWidth: 620 }}>
+              Edward talks with owners about where their next dollar of profit should go, and how to get the business, their wealth and their taxes working as one plan. So your listeners come away with a decision to make, not just a good episode.
+            </p>
+            <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 30 }} className="md-ctas">
+              <HaloButton href="#request">Invite Edward to Your Show</HaloButton>
+            </div>
+          </div>
+          <div style={{ flex: "0 0 auto" }} className="md-photo"><Portrait size={320} /></div>
+        </div>
+      </Sec>
+
+      <Sec style={{ paddingTop: 0 }}>
+        <div style={{ ...wrap, maxWidth: 1180 }}>
+          <div style={KICKER}>Conversations Edward can lead</div>
+          <h2 style={H2}>Topics owners <span style={EM}>lean in for</span></h2>
+          <div className="md-topics">
+            {TOPICS.map((t, i) => (
+              <div key={t.t} className="md-card">
+                <span className="md-num">{String(i + 1).padStart(2, "0")}</span>
+                <div style={{ ...H3, margin: "6px 0 10px" }}>{t.t}</div>
+                <p style={{ ...P, fontSize: 15.5 }}>{t.d.replace(/Your audience leaves/g, "Your listeners leave").replace(/Your audience stops/g, "Your listeners stop").replace(/Your audience/g, "Your listeners")}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Sec>
+
+      <Sec style={{ paddingTop: 0 }}>
+        <div style={{ ...wrap, maxWidth: 1180 }} className="md-req">
+          <div className="md-about">
+            <div style={KICKER}>About Edward</div>
+            <div style={{ ...H3, fontSize: 30, marginBottom: 12 }}>Edward Kriczky, <span style={{ color: T.gold.ink }}>CEPA&reg;</span></div>
+            <p style={{ ...P, fontSize: 15.5 }}>Founder of Kriczky Virtus. Edward started as an aerospace engineer, co-leading a team of 25, before building his own business. He now helps owners doing $1M–$10M+ a year align their business strategy, wealth strategy and tax strategy, one 90-day sprint at a time, and runs the Reinvest or Harvest Workshops.</p>
+            <div style={{ ...LABEL, color: C.ink3, margin: "26px 0 10px" }}>A good fit for shows about</div>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {["Running and growing a business", "Entrepreneurship and leadership", "Personal finance for business owners", "Industry shows with an owner audience"].map(x => <li key={x} className="md-li">{x}</li>)}
+            </ul>
+            <p style={{ ...P, fontSize: 14.5, color: C.ink3, marginTop: 22 }}>Prefer email? <a href="mailto:ekriczky@kriczkyvirtus.com?subject=Podcast%20request" style={{ color: T.gold.ink, fontWeight: 600 }}>ekriczky@kriczkyvirtus.com</a></p>
+          </div>
+          <div id="request" style={{ scrollMarginTop: 90 }}><RequestForm kind="podcast" heading="Tell us about your show" fields={PODCAST_FIELDS} button="Send Podcast Request" /></div>
         </div>
       </Sec>
 

@@ -87,7 +87,7 @@ const Meta = ({ items }) => (
 const ToolCard = ({ id, hit }) => {
   const t = TOOLS[id];
   return (
-    <a id={`tool-${id}`} href={t.href} className={`lift tv-tool${hit ? " hit" : ""}`}
+    <a id={`tool-${id}`} href={t.page} className={`lift tv-tool${hit ? " hit" : ""}`}
       style={{ ...CARD, padding: 0, textDecoration: "none", display: "flex", flexDirection: "column", overflow: "hidden", scrollMarginTop: 110 }}>
       <div style={{ padding: "12px 12px 0" }}><ReportPreview pages={t.pages} aspect="16 / 11" label={t.name} /></div>
       <div style={{ padding: "18px 22px 22px", display: "flex", flexDirection: "column", flex: 1 }}>

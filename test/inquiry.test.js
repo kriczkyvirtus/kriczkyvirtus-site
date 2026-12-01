@@ -23,3 +23,11 @@ test("the email names the person, escapes what they typed and keeps line breaks"
   assert.match(html, /&lt;b&gt;hi&lt;\/b&gt;<br>there/);
   assert.match(html, /mailto:dana@example.org/);
 });
+
+test("a podcast request needs the show's name and names it in the subject", () => {
+  const p = { kind: "podcast", name: "Sam Ortiz", email: "sam@example.com", podcastName: "Main Street Owners", recordingDate: "January 2027" };
+  assert.equal(validateInquiry({ ...p, podcastName: "" }).ok, false);
+  const v = validateInquiry(p);
+  assert.equal(v.ok, true);
+  assert.match(buildInquiryEmail(v.form, v.data).subject, /^Podcast request: Sam Ortiz \(Main Street Owners\) - January 2027/);
+});

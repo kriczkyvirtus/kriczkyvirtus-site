@@ -74,9 +74,17 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
   useEffect(() => { if (report) setS(size); }, [report, size]);
   useEffect(() => {
     const el = boxRef.current; if (!el || report) return;
-    const ro = new ResizeObserver(([e]) => setS(Math.max(300, Math.min(600, Math.round(e.contentRect.width)))));
+    /* stacked (the homepage hero): also cap by the window's height, so the orbit, its three
+       cards and the review strip under the hero all fit on the first screen of a desktop. */
+    const fit = () => {
+      const w = Math.round(el.getBoundingClientRect().width);
+      const h = stacked && window.innerWidth > 980 ? window.innerHeight - 580 : 9999;
+      setS(Math.max(stacked ? 260 : 300, Math.min(600, w, h)));
+    };
+    const ro = new ResizeObserver(fit);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener("resize", fit);
+    return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
   }, []);
 
   /* "Tap" or "Hover over", by the device rather than the screen width. */
@@ -171,7 +179,7 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
   const tone = TONE[st.tone];
 
   return (
-    <div className={`vrs${report ? " vrs-report" : ""}`} style={report
+    <div className={`vrs${report ? " vrs-report" : ""}${stacked ? " vrs-stacked" : ""}`} style={report
       ? { display: "flex", gap: 22, alignItems: "center" }
       : stacked ? { display: "flex", flexDirection: "column", gap: 14, alignItems: "center" }
       : { display: "flex", gap: "clamp(20px,3.6vw,52px)", alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
@@ -350,7 +358,7 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
             );
           })}
         </div>
-        <div style={{ textAlign: "center", marginTop: 12, lineHeight: 1.6 }}>
+        <div className="vrs-hint" style={{ textAlign: "center", marginTop: 12, lineHeight: 1.6 }}>
           <div style={{ fontSize: 13, color: "#8C8476" }}>{touch ? "Tap" : "Hover over"} a station to explore.</div>
           {onCta && <a href="#register" onClick={onCta} style={{ display: "inline-block", fontSize: 13.5, color: "#7A5C1E", fontWeight: 600, textDecoration: "none" }}>
             Walk 01 to 03 with your numbers &#8594;</a>}
@@ -380,6 +388,12 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
         .vrs-here{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:999px;
           background:#7A5C1E;color:#FFFEFB;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 0 2px #FFFEFB,0 3px 8px rgba(10,14,20,.2)}
         .vrs-report .vrs-card{gap:12px;padding:11px 13px;margin-bottom:8px}
+        .vrs-stacked h3{font-size:clamp(23px,1.9vw,27px)!important;margin-bottom:8px!important}
+        .vrs-stacked .vrs-card{gap:12px;padding:9px 13px;margin-bottom:6px}
+        .vrs-stacked .vrs-card .vrs-tile{width:40px!important;height:40px!important;border-radius:11px!important}
+        .vrs-stacked .vrs-card .vrs-tile img{width:30px;height:30px}
+        .vrs-stacked .vrs-card .tx{font-size:13.5px!important;line-height:1.42!important}
+        .vrs-stacked .vrs-hint{display:none}
         .vrs-report .vrs-card .vrs-tile{width:44px!important;height:44px!important;border-radius:12px!important}
         .vrs-report .vrs-card .vrs-tile img{width:33px;height:33px}
         .vrs-report .vrs-card .tx{font-size:13.5px!important;line-height:1.45!important}

@@ -4,7 +4,8 @@ import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-route
 import App from './App.jsx'
 import HomeV2 from './HomeV2.jsx'
 import ToolsV2 from './ToolsV2.jsx'
-import { MediaPage, SpeakingRequestPage } from './MediaPages.jsx'
+import { MediaPage, SpeakingRequestPage, PodcastRequestPage } from './MediaPages.jsx'
+import { ValueDriversLanding, TeamLanding, CustomersLanding, SystemsLanding, TwelveCsLanding } from './ToolLanding.jsx'
 import ResourcesHub from './ResourcesHub.jsx'
 import {
   ValueDriversSiteFlow, ValueDriversWorkshopFlow, ValueDriversSiteNext,
@@ -53,6 +54,12 @@ const TITLES = {
   '/tools-v2':                'Free Tools v2 (review) - Kriczky Virtus',
   '/media':                   'Media - Kriczky Virtus',
   '/speaking-request':        'Book Edward Kriczky to Speak - Kriczky Virtus',
+  '/podcast-request':         'Invite Edward Kriczky to Your Podcast - Kriczky Virtus',
+  '/tools/value-drivers':     'Value Drivers for Sustainable Growth - Free Tool - Kriczky Virtus',
+  '/tools/team':              'Team Deep Dive - Free Tool - Kriczky Virtus',
+  '/tools/customers':         'Customer Deep Dive - Free Tool - Kriczky Virtus',
+  '/tools/systems':           'Systems Deep Dive - Free Tool - Kriczky Virtus',
+  '/tools/12cs':              'The 12 C’s of Recurring Revenue - Free Tool - Kriczky Virtus',
   '/execution-debrief':       'Execution Debrief — Kriczky Virtus',
   '/tools/structural-capital/v2': 'Systems to Run Your Business Without You',
   '/12cs-recurring-revenue':  'The 12 Cs of Recurring Revenue',
@@ -94,6 +101,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/tools-v2" element={<ToolsV2 />} />  {/* review build: replaces /tools once approved */}
         <Route path="/media" element={<MediaPage />} />
         <Route path="/speaking-request" element={<SpeakingRequestPage />} />
+        <Route path="/podcast-request" element={<PodcastRequestPage />} />
+        <Route path="/tools/value-drivers" element={<ValueDriversLanding />} />
+        <Route path="/tools/team" element={<TeamLanding />} />
+        <Route path="/tools/customers" element={<CustomersLanding />} />
+        <Route path="/tools/systems" element={<SystemsLanding />} />
+        <Route path="/tools/12cs" element={<TwelveCsLanding />} />
         <Route path="/tools/wmbw" element={<ValueDriversSiteFlow />} />
         <Route path="/tools/wmbw/next" element={<ValueDriversSiteNext />} />
         <Route path="/tools/wmbw/r/:token" element={<ValueDriversReportRoute />} />

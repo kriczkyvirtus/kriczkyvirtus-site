@@ -1,6 +1,6 @@
 // api/inquiry.js
 // POST /api/inquiry  { kind: "speaking", name, email, ... } → emails Edward the answers.
-// Used by /speaking-request. A filled "website" field (hidden from people) marks a bot:
+// Used by /speaking-request and /podcast-request. A filled "website" field (hidden from people) marks a bot:
 // it gets a quiet success and nothing is sent.
 
 const { validateInquiry, sendInquiry } = require("../lib/inquiry-alert");
