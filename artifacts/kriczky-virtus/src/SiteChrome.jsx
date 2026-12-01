@@ -50,7 +50,7 @@ export const MENU = [
     pillars: [
       { title: "Clarity Partner", icon: "/icons/reinvest-harvest/c3.png", href: "/free-session",
         d: "Someone working inside the business with you, so your constraint gets removed, not just discussed." },
-      { title: "The Virtus Collective", icon: "/icons/reinvest-harvest/c5.png", href: "/cohort",
+      { title: "The Virtus Collective", icon: "/icons/reinvest-harvest/c5.png", href: SKOOL, ext: true,
         d: "Ten owners at your stage, so you keep making progress between workshops." },
       { title: "Wealth clients", icon: "/icons/reinvest-harvest/c6.png", href: `${HOME}#office`,
         d: "Your business, wealth and tax strategy on one aligned plan. Wealth management through a separate firm." },
@@ -92,8 +92,27 @@ export const MENU = [
             ["Common questions", `${HOME}#faq`], ["Disclosures", "/disclosures"]],
     promo: { art: "youtube", title: "Go deeper on YouTube",
              d: "Full trainings and case study breakdowns, so you can work on the business between workshops.", cta: "Watch on YouTube", href: YOUTUBE, ext: true } },
+  { label: "Media", kind: "list",
+    links: [["Socials", "/media", "Follow along on LinkedIn, Instagram and YouTube"],
+            ["Book Speaking Engagements", "/speaking-request", "Bring Edward to your event or association"]] },
   { label: "About", href: `${HOME}#about` },
 ];
+
+/* ═══════════════════ BUTTONS ═══════════════════
+   Every CTA on these pages is a button with the shine: dark (CreamKit's
+   HaloButton), gold (GoldButton) or light (SoftButton). No bare text links as CTAs. */
+export const SoftButton = ({ href, children, small, block, ...rest }) => (
+  <a href={href} className="pbtn kvshine" {...rest} style={{ display: block ? "flex" : "inline-flex", width: block ? "100%" : undefined, alignItems: "center", justifyContent: "center",
+    padding: small ? "13px 22px" : "18px 30px", borderRadius: 999, fontSize: small ? 14.5 : 16, fontWeight: 700, textDecoration: "none", color: C.ink1, textAlign: "center", lineHeight: 1.25 }}>{children}</a>
+);
+export const GoldButton = ({ href, children, block, ...rest }) => {
+  const Tag = href ? "a" : "button";
+  return (
+    <Tag href={href} className="cta kvgold" {...rest} style={{ display: block ? "flex" : "inline-flex", width: block ? "100%" : undefined, alignItems: "center", justifyContent: "center",
+      padding: "18px 30px", borderRadius: 999, fontSize: 16, fontWeight: 700, letterSpacing: ".02em", textDecoration: "none", color: C.ink1, textAlign: "center", lineHeight: 1.25,
+      cursor: "pointer", fontFamily: "'DM Sans',sans-serif" }}>{children}</Tag>
+  );
+};
 
 /* ═══════════════════ HEADER ═══════════════════ */
 
@@ -254,7 +273,7 @@ export const DISCLOSURE = "Business advisory services are provided by Kriczky Vi
 
 const FOOT = [
   ["The Workshop", [["Reserve a seat", "/workshop-rh"], ["What you leave with", `${HOME}#workshop`], ["Book a free working session", "/free-session"]]],
-  ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["Clarity Partner", "/free-session"], ["The Virtus Collective", "/cohort"], ["Wealth clients", `${HOME}#office`]]],
+  ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["Clarity Partner", "/free-session"], ["The Virtus Collective", SKOOL], ["Wealth clients", `${HOME}#office`]]],
   ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/wmbw"], ["Team Deep Dive", "/tools/human-capital"],
                   ["Customer Deep Dive", "/tools/customer-capital"], ["Systems Deep Dive", "/tools/structural-capital"], ["The 12 C’s of Recurring Revenue", "/12cs-recurring-revenue"]]],
   ["Education", [["About Edward", `${HOME}#about`], ["Case studies", "/workshop-rh#stories"], ["Trainings on YouTube", YOUTUBE], ["The community on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`], ["Common questions", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
@@ -351,6 +370,15 @@ export function SitePage({ children, css = "", glowTone = T.gold }) {
 }
 
 const SITE_CSS = `
+  /* buttons: the light and gold ones shine like the dark one */
+  .kvshine { position: relative; overflow: hidden; isolation: isolate; }
+  .kvshine::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: -75%; width: 55%; pointer-events: none; opacity: 0;
+    background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0) 22%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 78%, transparent 100%); transform: skewX(-18deg); }
+  .kvgold { background: linear-gradient(180deg, #E6CB86 0%, ${T.gold.fill} 52%, #AE8838 100%); border: 1.5px solid #9C7A30; }
+  .kvgold::after { background: linear-gradient(100deg, transparent 0%, rgba(255,250,232,0) 22%, rgba(255,250,232,.8) 50%, rgba(255,250,232,0) 78%, transparent 100%) !important; }
+  @media (hover: hover) { .kvshine:hover::after { animation: kvshine .8s cubic-bezier(.4,0,.2,1); } }
+  @media (prefers-reduced-motion: reduce) { .kvshine:hover::after { animation: none; } }
+
   .sc-sheen { --lx: 50vw; --ly: 30vh;
     -webkit-mask-image: radial-gradient(circle 250px at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.55) 40%, transparent 100%);
             mask-image: radial-gradient(circle 250px at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.55) 40%, transparent 100%); }
@@ -444,7 +472,8 @@ const SITE_CSS = `
   .sc-accl { display: block; padding: 10px 0; font-size: 16px; color: ${C.ink2}; text-decoration: none; }
 
   /* footer */
-  .sc-fgrid { display: grid; grid-template-columns: minmax(0,1.6fr) repeat(4, minmax(0,1fr)); gap: 40px 32px; }
+  .sc-fgrid { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr) max-content minmax(0,.95fr); gap: 40px 34px; }
+  @media (min-width: 1001px) { .sc-fgrid > div:nth-child(4) .sc-flinks a { white-space: nowrap; } }
   .sc-fhead { font-size: 11.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: ${T.gold.fill}; margin-bottom: 16px; }
   .sc-flinks { list-style: none; margin: 0; padding: 0; }
   .sc-flinks a, .sc-fbottom a, .sc-fcontact a { color: #B7BFCB; text-decoration: none; transition: color .2s ease; }

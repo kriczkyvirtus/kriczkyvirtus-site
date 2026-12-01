@@ -1,0 +1,56 @@
+/* The free tools: names, links, sample report pages and benefit-first copy.
+   Shared by the Free Tools page (ToolsV2) and the homepage's tools carousel. */
+
+const deep = (dir, dim) => [
+  { src: `/img/${dir}/page-03.jpg`, t: "Each area, scored" },
+  { src: `/img/${dir}/page-09.jpg`, t: dim },
+  { src: `/img/${dir}/page-13.jpg`, t: "Your score and what it means" },
+];
+
+/* ═══════════════════ THE TOOLS ═══════════════════ */
+
+export const TOOLS = {
+  rh: { name: "Reinvest or Harvest Scorecard", href: "/reinvest-harvest", icon: "/icons/reinvest-harvest/c1.png",
+        pages: [{ src: "/img/reinvest-harvest/page-04.jpg", t: "Your business side, scored" },
+                { src: "/img/reinvest-harvest/page-05.jpg", t: "Your personal side, scored" },
+                { src: "/img/reinvest-harvest/page-03.jpg", t: "What your result means" },
+                { src: "/img/reinvest-harvest/page-06.jpg", t: "Your first three moves" }],
+        q: "Stop splitting profit on gut feel.",
+        d: "See whether your next dollar should go back into the business or out to you, and the three moves to make first.",
+        so: "So the business keeps growing while more of what you earn becomes yours.",
+        meta: ["20 questions", "About 7 minutes", "16-page report"] },
+  vd: { name: "Value Drivers for Sustainable Growth", href: "/tools/wmbw", icon: "/icons/reinvest-harvest/c2.png",
+        pages: [{ src: "/img/vd-sample/page-02.jpg", t: "Where you land today" },
+                { src: "/img/vd-sample/page-03.jpg", t: "Each driver, scored" },
+                { src: "/img/vd-sample/page-07.jpg", t: "Your first three moves" }],
+        q: "Find what’s quietly holding growth back.",
+        d: "Score the ten drivers that make a business stronger and easier to grow, and see which ones are working against you.",
+        so: "So you put money into the fix that moves the business, not the one that only feels urgent.",
+        meta: ["10 drivers", "Scored report"] },
+  team: { name: "Team Deep Dive", product: "Human Capital Deep-Dive", href: "/tools/human-capital", icon: "/img/icons/stage-fulfill-light.svg",
+        pages: deep("human", "One area up close"),
+        q: "Stop being one resignation away from trouble.",
+        d: "See where hiring, keeping your best people and leadership depth are strong, and where a key person could take the business with them.",
+        so: "So the business can grow without every decision landing back on your desk.",
+        meta: ["10 areas", "Scored 1 to 6"] },
+  customers: { name: "Customer Deep Dive", product: "Customer Capital Deep-Dive", href: "/tools/customer-capital", icon: "/img/icons/stage-leads-light.svg",
+        pages: deep("customer", "One area up close"),
+        q: "Make sure one phone call can’t sink a good year.",
+        d: "See how exposed you are to losing a big customer, and what keeps the rest coming back.",
+        so: "So your revenue holds steady and you can plan around it.",
+        meta: ["10 areas", "Scored 1 to 6"] },
+  systems: { name: "Systems Deep Dive", product: "Structural Capital Deep-Dive", href: "/tools/structural-capital", icon: "/img/icons/stage-sell-light.svg",
+        pages: deep("structural", "One area up close"),
+        q: "Find what breaks first when you get busy.",
+        d: "Spot the processes, tools and data that will crack under more volume, before your customers find them for you.",
+        so: "So you can say yes to more work without your team or your quality paying for it.",
+        meta: ["10 areas", "Scored 1 to 6"] },
+  rr: { name: "The 12 C’s of Recurring Revenue", href: "/12cs-recurring-revenue", icon: "/icons/roadmap-system/why.png",
+        pages: [{ src: "/img/12cs-sample/page-03.jpg", t: "Each C, scored" },
+                { src: "/img/12cs-sample/page-15.jpg", t: "Your results at a glance" },
+                { src: "/img/12cs-sample/page-16.jpg", t: "Your first moves" }],
+        q: "Stop starting every month from zero.",
+        d: "See which revenue you have to win again every month, and which of the 12 C’s would make more of it repeat on its own.",
+        so: "So you can hire and invest from a forecast you trust instead of hoping next month shows up.",
+        meta: ["12 C’s", "Scored 1 to 6"] },
+};

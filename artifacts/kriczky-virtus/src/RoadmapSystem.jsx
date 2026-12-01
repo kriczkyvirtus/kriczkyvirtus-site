@@ -56,7 +56,8 @@ const RESUME_MS = 9000;    /* quiet time after an interaction before it walks ag
 /* Stations sit clockwise from upper-left, so 01 to 03 share the top arc. */
 const ANGLES = [-150, -90, -30, 30, 90, 150].map(a => (a * Math.PI) / 180);
 
-export default function RoadmapSystem({ onCta, report = false, here = [], size = 340, workshop = true }) {
+export default function RoadmapSystem({ onCta, report = false, here = [], size = 340, workshop = true, stacked = false }) {
+  /* stacked: the panel sits under the orbit instead of beside it (the homepage hero column). */
   /* workshop={false}: a page outside the workshop funnel (the scorecard landing) - no workshop arc or ticks. */
   const boxRef = useRef(null);
   const stageRef = useRef(null);
@@ -172,9 +173,10 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
   return (
     <div className={`vrs${report ? " vrs-report" : ""}`} style={report
       ? { display: "flex", gap: 22, alignItems: "center" }
+      : stacked ? { display: "flex", flexDirection: "column", gap: 14, alignItems: "center" }
       : { display: "flex", gap: "clamp(20px,3.6vw,52px)", alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
       {/* ── the orbit ── */}
-      <div ref={boxRef} style={report ? { flex: `0 0 ${size}px`, width: size } : { flex: "1 1 460px", maxWidth: 600, minWidth: 0 }}>
+      <div ref={boxRef} style={report ? { flex: `0 0 ${size}px`, width: size } : stacked ? { width: "100%", maxWidth: 600 } : { flex: "1 1 460px", maxWidth: 600, minWidth: 0 }}>
         <div ref={stageRef} className="vrs-stage" style={{ position: "relative", width: S, height: H, margin: "0 auto", "--px": 0, "--py": 0 }}>
           {/* soft wash behind everything */}
           <div className="vrs-wash" aria-hidden="true" style={{ position: "absolute", left: cx - S * 0.5, top: cy - S * 0.5, width: S, height: S, borderRadius: "50%",
@@ -289,7 +291,7 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
       </div>
 
       {/* ── what the highlighted station fixes ── */}
-      <div className="vrs-panel" style={report ? { flex: "1 1 0", minWidth: 0 } : { flex: "1 1 340px", maxWidth: 440, minWidth: 0, width: "100%" }}>
+      <div className="vrs-panel" style={report ? { flex: "1 1 0", minWidth: 0 } : stacked ? { width: "100%", maxWidth: 560 } : { flex: "1 1 340px", maxWidth: 440, minWidth: 0, width: "100%" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 11.5, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "#6B6459", marginBottom: 12 }}>
           <span className="vrs-live" style={{ "--fill": tone.fill, "--fill70": `${tone.fill}b3` }} aria-hidden="true" />
           <span style={{ whiteSpace: "nowrap" }}>Station {st.n} of 06</span>

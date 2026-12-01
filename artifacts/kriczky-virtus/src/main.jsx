@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-route
 import App from './App.jsx'
 import HomeV2 from './HomeV2.jsx'
 import ToolsV2 from './ToolsV2.jsx'
+import { MediaPage, SpeakingRequestPage } from './MediaPages.jsx'
 import ResourcesHub from './ResourcesHub.jsx'
 import {
   ValueDriversSiteFlow, ValueDriversWorkshopFlow, ValueDriversSiteNext,
@@ -50,6 +51,8 @@ const TITLES = {
   '/workshop-rh':             'Reinvest or Harvest Workshop — Kriczky Virtus',
   '/home-v2':                 'Kriczky Virtus - Homepage v2 (review)',
   '/tools-v2':                'Free Tools v2 (review) - Kriczky Virtus',
+  '/media':                   'Media - Kriczky Virtus',
+  '/speaking-request':        'Book Edward Kriczky to Speak - Kriczky Virtus',
   '/execution-debrief':       'Execution Debrief — Kriczky Virtus',
   '/tools/structural-capital/v2': 'Systems to Run Your Business Without You',
   '/12cs-recurring-revenue':  'The 12 Cs of Recurring Revenue',
@@ -89,6 +92,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/home-v2" element={<HomeV2 />} />  {/* review build: replaces / once approved */}
         <Route path="/tools" element={<ResourcesHub />} />
         <Route path="/tools-v2" element={<ToolsV2 />} />  {/* review build: replaces /tools once approved */}
+        <Route path="/media" element={<MediaPage />} />
+        <Route path="/speaking-request" element={<SpeakingRequestPage />} />
         <Route path="/tools/wmbw" element={<ValueDriversSiteFlow />} />
         <Route path="/tools/wmbw/next" element={<ValueDriversSiteNext />} />
         <Route path="/tools/wmbw/r/:token" element={<ValueDriversReportRoute />} />
