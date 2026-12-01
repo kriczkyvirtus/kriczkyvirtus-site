@@ -20,7 +20,9 @@ const HOME = "/home-v2";
 const TOOLS = "/tools-v2";
 
 /* Full-width sites breathe: up to 1560px, with margins that grow with the screen. */
-export const wrap = { maxWidth: 1560, margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)" };
+/* Content fills about 89% of a desktop screen (5.5% gutters), up to 1880px. */
+export const GUT = "max(clamp(20px, 4vw, 64px), 5.5vw)";
+export const wrap = { maxWidth: 1880, margin: "0 auto", padding: `0 ${GUT}` };
 
 /* The gold lattice the cursor lamp polishes up - same cut as /workshop-rh. */
 const guilloche = (stroke, op, w) => {
@@ -107,10 +109,10 @@ export const MENU = [
 /* ═══════════════════ BUTTONS ═══════════════════
    Every CTA on these pages is a button with the shine: dark (CreamKit's
    HaloButton), gold (GoldButton) or light (SoftButton). No bare text links as CTAs. */
-export const GoldButton = ({ href, children, block, small, arrow = true, style2, ...rest }) => {
+export const GoldButton = ({ href, children, block, small, arrow = true, style2, className = "", ...rest }) => {
   const Tag = href ? "a" : "button";
   return (
-    <Tag href={href} className="cta kvgold" {...rest} style={{ display: block ? "flex" : "inline-flex", width: block ? "100%" : undefined, alignItems: "center", justifyContent: "center",
+    <Tag href={href} {...rest} className={`cta kvgold${className ? ` ${className}` : ""}`} style={{ display: block ? "flex" : "inline-flex", width: block ? "100%" : undefined, alignItems: "center", justifyContent: "center",
       padding: small ? "16px 26px" : "18px 32px", borderRadius: 999, fontSize: small ? 15.5 : 16, fontWeight: 700, letterSpacing: ".02em", textDecoration: "none", color: C.ink1,
       textAlign: "center", lineHeight: 1.25, cursor: "pointer", fontFamily: "'DM Sans',sans-serif", ...(style2 ? { marginTop: 18, padding: "12px 22px", fontSize: 14.5 } : {}) }}>
       <span>{children}</span>{arrow && <Arrow size={small ? 16 : 17} />}
@@ -230,7 +232,7 @@ export function SiteNav({ current }) {
 
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <a href="/workshop-rh" className="cta sc-navcta" onMouseEnter={() => setOpen(null)} style={{ display: "inline-flex", alignItems: "center", padding: "12px 22px", borderRadius: 999, background: DARK,
-            color: T.gold.fill, fontWeight: 700, fontSize: 14, textDecoration: "none", whiteSpace: "nowrap" }}>Reserve a seat</a>
+            color: T.gold.fill, fontWeight: 700, fontSize: 14, textDecoration: "none", whiteSpace: "nowrap" }}>Reserve A Seat</a>
           <button type="button" className="sc-burger" aria-label={drawer ? "Close menu" : "Open menu"} aria-expanded={drawer} onClick={() => setDrawer(!drawer)}>
             <span /><span />
           </button>
@@ -284,7 +286,7 @@ const FOOT = [
   ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["Clarity Partner", "/free-session"], ["The Virtus Collective", SKOOL], ["Wealth clients", `${HOME}#office`]]],
   ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/value-drivers"], ["Team Deep Dive", "/tools/team"],
                   ["Customer Deep Dive", "/tools/customers"], ["Systems Deep Dive", "/tools/systems"], ["The 12 C’s of Recurring Revenue", "/tools/12cs"]]],
-  ["Education", [["About Edward", `${HOME}#about`], ["Case studies", "/workshop-rh#stories"], ["Trainings on YouTube", YOUTUBE], ["The community on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`], ["FAQs", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
+  ["Education", [["About The Founder", `${HOME}#about`], ["Case studies", "/workshop-rh#stories"], ["Trainings on YouTube", YOUTUBE], ["The community on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`], ["FAQs", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
 ];
 
 export function SiteFooter() {
@@ -383,6 +385,7 @@ const SITE_CSS = `
   .kvshine::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: -75%; width: 55%; pointer-events: none; opacity: 0;
     background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0) 22%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 78%, transparent 100%); transform: skewX(-18deg); }
   .kvgold .ctaArrow { stroke: #0A0E14; }
+  .sc-flinks a { text-transform: capitalize; }
   .sc-ilink { display: flex !important; align-items: center; gap: 12px; }
   .sc-itile { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; overflow: hidden; }
   .sc-itile img { width: 70%; height: 70%; display: block; } .sc-itile img.full { width: 100%; height: 100%; object-fit: cover; }

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { SitePage, SiteNav, SiteFooter, wrap, GoldButton } from "./SiteChrome.jsx";
-import ReportPreview, { REPORT_PREVIEW_CSS } from "./ReportPreview.jsx";
-import { C, T, KICKER, HaloButton } from "./CreamKit.jsx";
+import { C, T, KICKER, HaloButton, PageCarousel } from "./CreamKit.jsx";
 import { TOOLS } from "./toolsData.js";
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -20,12 +19,12 @@ import { TOOLS } from "./toolsData.js";
    No em dashes, growth-first, every CTA a shine button (dark first, gold second).
    ═══════════════════════════════════════════════════════════════════ */
 
-const H1 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.03, letterSpacing: "-.02em", margin: 0, fontSize: "clamp(40px,4.6vw,68px)", textWrap: "balance" };
-const H2 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.06, letterSpacing: "-.015em", margin: "0 0 14px", fontSize: "clamp(32px,4vw,50px)", textWrap: "balance" };
-const H3 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.15, margin: 0, fontSize: "clamp(22px,2vw,26px)" };
+const H1 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.02, letterSpacing: "-.02em", margin: 0, fontSize: "clamp(44px,5vw,96px)", textWrap: "balance" };
+const H2 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.05, letterSpacing: "-.015em", margin: "0 0 16px", fontSize: "clamp(34px,3.9vw,68px)", textWrap: "balance" };
+const H3 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.15, margin: 0, fontSize: "clamp(23px,1.7vw,31px)" };
 const EM = { fontStyle: "italic", fontWeight: 500, color: T.gold.ink };
-const P = { fontSize: "clamp(15.5px,1.4vw,17.5px)", lineHeight: 1.7, color: C.ink2, margin: 0 };
-const SO = { fontSize: 15, lineHeight: 1.55, color: T.gold.ink, fontStyle: "italic", margin: "10px 0 0" };
+const P = { fontSize: "clamp(16px,1.08vw,19.5px)", lineHeight: 1.68, color: C.ink2, margin: 0 };
+const SO = { fontSize: "clamp(15px,.98vw,18px)", lineHeight: 1.55, color: T.gold.ink, fontStyle: "italic", margin: "10px 0 0" };
 const LABEL = { fontSize: 11, fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase" };
 
 const Sec = ({ id, children, style }) => (
@@ -42,6 +41,11 @@ const ICON = {
 /* ─────────────── per tool ─────────────── */
 const PAGES = {
   "value-drivers": {
+    samples: [
+      { n: "01", t: "Your Value Drivers report", src: "/img/vd-sample/page-01.jpg" }, { n: "02", t: "Your zone", src: "/img/vd-sample/page-02.jpg" },
+      { n: "03", t: "Business attractiveness, scored", src: "/img/vd-sample/page-03.jpg" }, { n: "05", t: "What closing the gap is worth", src: "/img/vd-sample/page-05.jpg" },
+      { n: "07", t: "Your first three moves", src: "/img/vd-sample/page-07.jpg" },
+    ],
     id: "vd", station: ["02", "Know Your Numbers"], visual: null, icon: "/icons/reinvest-harvest/c2.png", iconFill: false,
     kicker: "Free tool · Value Drivers for Sustainable Growth",
     h1: ["Find what’s quietly ", "holding growth back"],
@@ -64,6 +68,11 @@ const PAGES = {
     ],
   },
   team: {
+    samples: [
+      { n: "01", t: "Your deep-dive", src: "/img/human/page-01.jpg" }, { n: "03", t: "Each dimension, scored", src: "/img/human/page-03.jpg" },
+      { n: "09", t: "One dimension in depth", src: "/img/human/page-09.jpg" }, { n: "13", t: "Your score and diagnosis", src: "/img/human/page-13.jpg" },
+      { n: "14", t: "Your first three moves", src: "/img/human/page-14.jpg" },
+    ],
     id: "team", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-team.webp", icon: "/img/onepagers/icon-team.png", iconFill: true,
     kicker: "Free deep dive · Your team",
     h1: ["Stop being one resignation ", "away from trouble"],
@@ -86,6 +95,11 @@ const PAGES = {
     ],
   },
   customers: {
+    samples: [
+      { n: "01", t: "Your deep-dive", src: "/img/customer/page-01.jpg" }, { n: "03", t: "Each dimension, scored", src: "/img/customer/page-03.jpg" },
+      { n: "09", t: "One dimension in depth", src: "/img/customer/page-09.jpg" }, { n: "13", t: "Your score and diagnosis", src: "/img/customer/page-13.jpg" },
+      { n: "14", t: "Your first three moves", src: "/img/customer/page-14.jpg" },
+    ],
     id: "customers", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-customers.webp", icon: "/img/onepagers/icon-customers.png", iconFill: true,
     kicker: "Free deep dive · Your customers",
     h1: ["Make sure one phone call ", "can’t sink a good year"],
@@ -108,6 +122,11 @@ const PAGES = {
     ],
   },
   systems: {
+    samples: [
+      { n: "01", t: "Your deep-dive", src: "/img/structural/page-01.jpg" }, { n: "03", t: "Each dimension, scored", src: "/img/structural/page-03.jpg" },
+      { n: "09", t: "One dimension in depth", src: "/img/structural/page-09.jpg" }, { n: "13", t: "Your score and diagnosis", src: "/img/structural/page-13.jpg" },
+      { n: "14", t: "Your first three moves", src: "/img/structural/page-14.jpg" },
+    ],
     id: "systems", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-systems.webp", icon: "/img/onepagers/icon-systems.png", iconFill: true,
     kicker: "Free deep dive · Your systems",
     h1: ["Find what breaks first ", "when you get busy"],
@@ -130,6 +149,10 @@ const PAGES = {
     ],
   },
   "12cs": {
+    samples: [
+      { n: "01", t: "Your roadmap", src: "/img/12cs-sample/page-01.jpg" }, { n: "03", t: "Each C, scored", src: "/img/12cs-sample/page-03.jpg" },
+      { n: "15", t: "Your score", src: "/img/12cs-sample/page-15.jpg" }, { n: "16", t: "Your first moves", src: "/img/12cs-sample/page-16.jpg" },
+    ],
     id: "rr", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-rr.webp", icon: "/img/onepagers/icon-rr.png", iconFill: true,
     kicker: "Free tool · The 12 C’s of Recurring Revenue",
     h1: ["Stop starting every ", "month from zero"],
@@ -166,25 +189,25 @@ function ToolLanding({ slug }) {
   const Start = (props) => <HaloButton href={t.href} {...props}>{pg.cta}</HaloButton>;
 
   return (
-    <SitePage css={CSS + REPORT_PREVIEW_CSS}>
+    <SitePage css={CSS}>
       <SiteNav current="Free Tools" />
 
       {/* HERO */}
-      <Sec style={{ paddingTop: "clamp(28px,4vw,60px)" }}>
-        <div style={{ ...wrap, display: "flex", gap: "clamp(28px,4.4vw,72px)", alignItems: "center" }} className="tl-split">
+      <section className="tl-hero">
+        <div style={{ ...wrap, width: "100%", display: "flex", gap: "clamp(28px,4vw,80px)", alignItems: "center" }} className="tl-split">
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
-              <Tile src={pg.icon} size={58} fill={pg.iconFill} />
-              <div style={{ ...KICKER, margin: 0 }}>{pg.kicker}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 22 }}>
+              <Tile src={pg.icon} size={68} fill={pg.iconFill} />
+              <div style={{ ...KICKER, margin: 0, fontSize: "clamp(11px,.75vw,14px)" }}>{pg.kicker}</div>
             </div>
             <h1 style={H1}>{pg.h1[0]}<span style={EM}>{pg.h1[1]}</span></h1>
-            <p style={{ ...P, fontSize: "clamp(17px,1.4vw,19.5px)", lineHeight: 1.6, marginTop: 22, maxWidth: 680 }}>{pg.sub}</p>
+            <p style={{ ...P, fontSize: "clamp(17.5px,1.3vw,25px)", lineHeight: 1.55, marginTop: 26, maxWidth: "34em" }}>{pg.sub}</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 22 }}>
               {pg.chips.map(c => <span key={c} className="tl-chip">{c}</span>)}
             </div>
-            <div className="tl-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 28 }}>
-              <Start size={16} style={{ padding: "18px 30px" }} />
-              <GoldButton href="#inside" small>See What’s Inside</GoldButton>
+            <div className="tl-ctas" style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 34 }}>
+              <Start className="tl-big" />
+              <GoldButton href="#inside" className="tl-big">See What’s Inside</GoldButton>
             </div>
           </div>
           <div className="tl-vis">
@@ -195,7 +218,7 @@ function ToolLanding({ slug }) {
                 </div>}
           </div>
         </div>
-      </Sec>
+      </section>
 
       {/* PAIN */}
       <Sec style={{ paddingTop: 0 }}>
@@ -231,19 +254,17 @@ function ToolLanding({ slug }) {
         </div>
       </Sec>
 
-      {/* A LOOK INSIDE */}
+      {/* A LOOK INSIDE: the same auto-carousel as the workshop pre-work pages */}
       <Sec id="inside" style={{ paddingTop: 0 }}>
-        <div style={{ ...wrap, display: "flex", gap: "clamp(28px,4.4vw,72px)", alignItems: "center" }} className="tl-split">
-          <div style={{ flex: "1 1 0", minWidth: 0 }}>
-            <div style={KICKER}>A look inside</div>
-            <h2 style={H2}>A real report, <span style={EM}>built from your answers</span></h2>
-            <p style={P}>These are pages from a sample report. Yours shows your own scores, your two weakest areas and the first moves for each, so you know exactly where to start.</p>
-            <p style={{ fontSize: 13, color: C.ink3, margin: "14px 0 26px" }}>Sample business. Scores and figures are illustrative.</p>
-            <Start size={16} style={{ padding: "18px 30px" }} />
-          </div>
-          <div style={{ flex: "0 0 auto", width: "min(48%, 640px)" }} className="tl-vis2">
-            <ReportPreview pages={t.pages} aspect="4 / 3" label="Inside the report" />
-          </div>
+        <div style={{ ...wrap, textAlign: "center" }}>
+          <div style={KICKER}>A look inside</div>
+          <h2 style={H2}>A real report, <span style={EM}>built from your answers</span></h2>
+          <p style={{ ...P, maxWidth: "40em", margin: "0 auto" }}>Sample pages from a finished report. Yours shows your own scores, your two weakest areas and the first moves for each, ready to download as a PDF.</p>
+        </div>
+        <div className="tl-carousel"><PageCarousel pages={pg.samples} alt="Sample report page" /></div>
+        <div style={{ ...wrap, textAlign: "center" }}>
+          <p style={{ fontSize: 12.5, color: C.ink3, fontStyle: "italic", margin: "4px 0 26px" }}>Sample business. Scores and figures are illustrative.</p>
+          <Start className="tl-big" />
         </div>
       </Sec>
 
@@ -323,11 +344,14 @@ export const TwelveCsLanding = () => <ToolLanding slug="12cs" />;
 export default ToolLanding;
 
 const CSS = `
-  .tl-vis { flex: 0 0 auto; width: min(46%, 660px); }
+  .tl-hero { min-height: calc(100svh - 76px); display: flex; align-items: center; padding: clamp(28px,3vw,56px) 0; box-sizing: border-box; }
+  .tl-big { font-size: clamp(16px,1.05vw,19px) !important; padding: clamp(18px,1.25vw,24px) clamp(28px,2vw,40px) !important; }
+  .tl-carousel { margin: 14px 0 0; }
+  .tl-vis { flex: 0 0 auto; width: min(50%, 980px); }
   .tl-frame { border-radius: 22px; padding: clamp(16px,2vw,26px); background: #F2EEE6; border: 1px solid ${T.gold.fill}77;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 34px ${T.gold.fill}26, 0 22px 46px rgba(10,14,20,.14); }
   .tl-frame img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-  .tl-fan { position: relative; height: clamp(340px, 34vw, 470px); }
+  .tl-fan { position: relative; height: clamp(360px, 38vw, 720px); }
   .tl-fp { position: absolute; top: 50%; left: 50%; width: 52%; height: auto; border-radius: 6px; box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 22px 46px rgba(10,14,20,.22);
     transition: transform .5s cubic-bezier(.4,0,.2,1); }
   .tl-fp.p0 { transform: translate(-96%, -50%) rotate(-9deg) scale(.88); }
@@ -345,7 +369,7 @@ const CSS = `
     .tl-card:hover { transform: translateY(-3px); border-color: ${T.gold.fill}99; box-shadow: 0 0 26px ${T.gold.fill}33, 0 16px 34px rgba(10,14,20,.09); }
     .tl-pain:hover { border-color: ${T.red.fill}88; box-shadow: 0 0 26px ${T.red.fill}26, 0 16px 34px rgba(10,14,20,.08); }
   }
-  .tl-paint { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(22px,1.9vw,25px); line-height: 1.2; color: ${C.ink1}; margin: 16px 0 0; text-wrap: pretty; }
+  .tl-paint { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(23px,1.65vw,31px); line-height: 1.2; color: ${C.ink1}; margin: 16px 0 0; text-wrap: pretty; }
   .tl-num { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 30px; color: transparent; -webkit-text-stroke: 1px ${T.gold.fill}; }
   .tl-station { display: flex; gap: 18px; align-items: center; margin-top: 22px; padding: 18px 22px; border-radius: 16px;
     background: linear-gradient(${T.gold.fill}14, ${T.gold.fill}14), #F2EEE6; border: 1px solid ${T.gold.fill}66; }
@@ -370,7 +394,8 @@ const CSS = `
   @media (hover: hover) and (pointer: fine) { .tl-faqi:hover { transform: translateY(-2px); border-color: ${T.gold.fill}88; } .tl-faqi:hover .tl-faqq { color: ${T.gold.ink}; } }
   @media (max-width: 980px) {
     .tl-split { flex-direction: column !important; align-items: stretch !important; }
-    .tl-vis, .tl-vis2 { width: 100% !important; max-width: 620px; margin: 0 auto; }
+    .tl-vis { width: 100% !important; max-width: 620px; margin: 0 auto; }
+    .tl-hero { min-height: 0; }
     .tl-grid3 { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {

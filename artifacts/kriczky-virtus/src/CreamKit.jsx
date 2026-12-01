@@ -54,6 +54,8 @@ export const CREAM_CSS = `
     background: linear-gradient(180deg,#FFFEFB 0%,#F3ECDF 100%); border: 1px solid #E6DFD1; }
 
   /* the dark button: gold halo, lift and a quick shine */
+  /* every CTA button reads in Title Case (1 Dec 2026) */
+  .cta, .pbtn { text-transform: capitalize; }
   .cta { position: relative; overflow: hidden; isolation: isolate; transition: box-shadow .3s ease, transform .3s ease;
     box-shadow: 0 0 0 1px rgba(200,162,78,.55), 0 0 20px rgba(200,162,78,.55), 0 0 52px rgba(200,162,78,.34), 0 10px 24px rgba(10,14,20,.18); }
   .cta::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: -75%; width: 55%; pointer-events: none; opacity: 0;
@@ -134,10 +136,10 @@ export const Arrow = ({ size = 18 }) => (
 
 /* The house primary button: dark pill, gold label, gold halo, shine on hover.
    Renders an <a> with href, or a <button> without one. */
-export const HaloButton = ({ href, children, size = 17, block = false, arrow = true, style, ...rest }) => {
+export const HaloButton = ({ href, children, size = 17, block = false, arrow = true, style, className = "", ...rest }) => {
   const Tag = href ? "a" : "button";
   return (
-    <Tag href={href} className={`cta${rest.disabled ? " off" : ""}`} {...rest}
+    <Tag href={href} {...rest} className={`cta${rest.disabled ? " off" : ""}${className ? ` ${className}` : ""}`}
       style={{ display: block ? "flex" : "inline-flex", width: block ? "100%" : undefined, alignItems: "center", justifyContent: "center",
         padding: "19px 40px", borderRadius: 999, textDecoration: "none", background: DARK, border: "1.5px solid #0A0E14", cursor: "pointer",
         fontFamily: "'DM Sans',sans-serif", fontWeight: 700, fontSize: size, letterSpacing: ".02em", color: T.gold.fill, lineHeight: 1.2, textAlign: "center", ...style }}>

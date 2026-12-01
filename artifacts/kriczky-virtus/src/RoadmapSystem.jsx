@@ -78,8 +78,8 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
        cards and the review strip under the hero all fit on the first screen of a desktop. */
     const fit = () => {
       const w = Math.round(el.getBoundingClientRect().width);
-      const h = stacked && window.innerWidth > 980 ? window.innerHeight - 580 : 9999;
-      setS(Math.max(stacked ? 260 : 300, Math.min(600, w, h)));
+      const h = stacked && window.innerWidth > 980 ? window.innerHeight - 548 : 9999;
+      setS(Math.max(stacked ? 280 : 300, Math.min(stacked ? 680 : 600, w, h)));
     };
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -299,7 +299,7 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
       </div>
 
       {/* ── what the highlighted station fixes ── */}
-      <div className="vrs-panel" style={report ? { flex: "1 1 0", minWidth: 0 } : stacked ? { width: "100%", maxWidth: 560 } : { flex: "1 1 340px", maxWidth: 440, minWidth: 0, width: "100%" }}>
+      <div className="vrs-panel" style={report ? { flex: "1 1 0", minWidth: 0 } : stacked ? { width: "100%" } : { flex: "1 1 340px", maxWidth: 440, minWidth: 0, width: "100%" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 11.5, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "#6B6459", marginBottom: 12 }}>
           <span className="vrs-live" style={{ "--fill": tone.fill, "--fill70": `${tone.fill}b3` }} aria-hidden="true" />
           <span style={{ whiteSpace: "nowrap" }}>Station {st.n} of 06</span>
@@ -317,7 +317,7 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
           <h3 className="vrs-in" style={{ fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, fontSize: "clamp(28px,3.6vw,36px)", lineHeight: 1.08, color: "#0A0E14", margin: "0 0 16px" }}>
             {st.t}
           </h3>
-          {[
+          <div className="vrs-cards">{[
             ["pain", "The Problem This Removes", st.pain, "#B4403F", "pain"],
             ["shift", "What You Get", st.shift, tone.ink, `get-${st.tone}`],
             ["why", "Why It Matters", st.why, "#1B7A57", "why"],
@@ -330,15 +330,15 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
                 <div className="tx" style={{ fontSize: 15.5, lineHeight: 1.5, color: "#3E4652" }}>{text}</div>
               </div>
             </div>
-          ))}
+          ))}</div>
         </div>
         ) : (
         <div key={sx.n} aria-hidden="true" style={{ gridArea: "1 / 1", visibility: "hidden" }}>
           <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, fontSize: "clamp(28px,3.6vw,36px)", lineHeight: 1.08, margin: "0 0 16px" }}>{sx.t}</h3>
-          {[sx.pain, sx.shift, sx.why].map((text, j) => (
+          <div className="vrs-cards">{[sx.pain, sx.shift, sx.why].map((text, j) => (
             <div key={j} className="vrs-card"><span className="vrs-tile" style={{ width: 56, height: 56, flexShrink: 0, visibility: "hidden" }} />
               <div><div style={{ fontSize: 11, marginBottom: 4, letterSpacing: ".14em" }}>&nbsp;</div><div className="tx" style={{ fontSize: 15.5, lineHeight: 1.5 }}>{text}</div></div></div>
-          ))}
+          ))}</div>
         </div>
         ))}
         </div>
@@ -388,11 +388,13 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
         .vrs-here{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:999px;
           background:#7A5C1E;color:#FFFEFB;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 0 2px #FFFEFB,0 3px 8px rgba(10,14,20,.2)}
         .vrs-report .vrs-card{gap:12px;padding:11px 13px;margin-bottom:8px}
-        .vrs-stacked h3{font-size:clamp(23px,1.9vw,27px)!important;margin-bottom:8px!important}
-        .vrs-stacked .vrs-card{gap:12px;padding:9px 13px;margin-bottom:6px}
+        .vrs-stacked h3{font-size:clamp(24px,1.7vw,34px)!important;margin-bottom:10px!important}
+        .vrs-stacked .vrs-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+        .vrs-stacked .vrs-card{flex-direction:column;gap:9px;padding:12px 14px 14px;margin:0}
         .vrs-stacked .vrs-card .vrs-tile{width:40px!important;height:40px!important;border-radius:11px!important}
         .vrs-stacked .vrs-card .vrs-tile img{width:30px;height:30px}
-        .vrs-stacked .vrs-card .tx{font-size:13.5px!important;line-height:1.42!important}
+        .vrs-stacked .vrs-card .tx{font-size:clamp(13.5px,.82vw,15.5px)!important;line-height:1.45!important}
+        @media (max-width:640px){.vrs-stacked .vrs-cards{grid-template-columns:1fr}.vrs-stacked .vrs-card{flex-direction:row}}
         .vrs-stacked .vrs-hint{display:none}
         .vrs-report .vrs-card .vrs-tile{width:44px!important;height:44px!important;border-radius:12px!important}
         .vrs-report .vrs-card .vrs-tile img{width:33px;height:33px}
