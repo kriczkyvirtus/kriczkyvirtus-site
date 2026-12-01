@@ -71,11 +71,11 @@ const LABEL = { fontSize: 11, fontWeight: 700, letterSpacing: ".16em", textTrans
 const Sec = ({ id, children, style }) => (
   <section id={id} style={{ padding: "clamp(50px,7vw,104px) 0", scrollMarginTop: 80, ...style }}>{children}</section>
 );
-const Head = ({ kicker, children, sub, center, maxW = 860 }) => (
+const Head = ({ kicker, children, sub, center, maxW = 860, subW = "46em" }) => (
   <div style={{ textAlign: center ? "center" : "left", maxWidth: center ? maxW : "none", margin: center ? "0 auto" : 0 }}>
     {kicker && <div style={{ ...KICKER, fontSize: "clamp(11px,.72vw,13px)" }}>{kicker}</div>}
     <h2 style={H2}>{children}</h2>
-    {sub && <p style={{ ...P, fontSize: "clamp(16.5px,1.2vw,22px)", maxWidth: "min(100%, 46em)", margin: center ? "0 auto" : 0 }}>{sub}</p>}
+    {sub && <p style={{ ...P, fontSize: "clamp(16.5px,1.2vw,22px)", maxWidth: `min(100%, ${subW})`, margin: center ? "0 auto" : 0 }}>{sub}</p>}
   </div>
 );
 const Tile = ({ src, size = 56, tone }) => (
@@ -144,6 +144,43 @@ const VISUAL = {
   team: "/img/onepagers/visual-team.webp", rr: "/img/onepagers/visual-rr.webp",
 };
 
+/* One free-tool card: the visual, the tag, the pain-first headline, the "So..." line, a button.
+   Used by the rolling tools row and at the end of the pain wall. */
+function ToolCard({ id, tag, cta, hidden, className = "" }) {
+  const t = TOOLS[id];
+  return (
+    <div className={`hv-tool ${className}`} aria-hidden={hidden ? "true" : undefined}>
+      {id === "rh"
+        ? <div className="hv-toolshot hv-toolbb">
+            <span className="hv-bbword" style={{ color: T.gold.fill }}>Reinvest</span>
+            <div className="hv-bbmark"><BarbellMark /></div>
+            <span className="hv-bbword" style={{ color: T.green.fill }}>Harvest</span>
+          </div>
+        : VISUAL[id]
+          ? <div className="hv-toolshot hv-toolop"><img src={VISUAL[id]} alt="" loading="lazy" draggable="false" /></div>
+          : <div className="hv-toolshot"><img src={t.pages[0].src} alt="" loading="lazy" draggable="false" /></div>}
+      <div className="hv-toolbody">
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <Tile src={t.icon} size={76} />
+          <div className="hv-tooltag">{tag}</div>
+        </div>
+        <div className="hv-toolname">{t.name}</div>
+        <div className="hv-toolq">{t.q}</div>
+        <p className="hv-toolso">{t.so}</p>
+        <div style={{ marginTop: "auto" }}><SoftButton href={t.page} small block>{cta}</SoftButton></div>
+      </div>
+    </div>
+  );
+}
+
+const LATTICE_GOLD = (() => {   /* the engraved lattice, in gold on dark (design system, dark page strength) */
+  const t = 40, h = t / 2, radii = [h, h * 0.68, h * 0.36];
+  const ring = (cx, cy) => radii.map(r => `<circle cx='${cx}' cy='${cy}' r='${r.toFixed(2)}'/>`).join("");
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${t}' height='${t}' viewBox='0 0 ${t} ${t}'><g fill='none' stroke='#C8A24E' stroke-opacity='.16' stroke-width='.7'>`
+    + ring(0, 0) + ring(t, 0) + ring(0, t) + ring(t, t) + ring(h, h) + `</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
+
 const LEAVE_WITH = [
   ["Clarity on where the money goes", "Reinvest or harvest, your real numbers and the one constraint capping growth, worked out on your business instead of in theory. So you stop spreading money across problems you don’t have yet."],
   ["A 90-day plan you’ll actually run", "Three moves, plus the weekly signal that tells you each one is working. So you know by week two, not day 90, and fix course while it’s cheap."],
@@ -188,6 +225,8 @@ export default function HomeV2() {
       const wide = window.innerWidth > 980;
       roll.style.setProperty("--wsw", `${Math.round(ws.getBoundingClientRect().width)}px`);
       roll.style.setProperty("--wsh", wide ? `${Math.round(ws.getBoundingClientRect().height)}px` : "auto");
+      const fan = ws.querySelector(".hv-wsfan");
+      if (fan) document.documentElement.style.setProperty("--wsv", `${Math.round(fan.getBoundingClientRect().bottom - ws.getBoundingClientRect().top)}px`);
     };
     sync();
     const ro = new ResizeObserver(sync); ro.observe(ws);
@@ -327,10 +366,8 @@ export default function HomeV2() {
               <p className="hv-paint">{a}<span>{b}</span>{c}</p>
             </div>
           ))}
-          <div className="hv-pain hv-painend" style={{ gridRow: "1 / span 2", gridColumn: 7, justifyContent: "center" }}>
-            <p className="hv-paint" style={{ marginTop: 0 }}>If this is you, <span>start here.</span></p>
-            <p style={{ ...P, fontSize: 15 }}>Seven minutes tells you where your next dollar should go, and what to fix first.</p>
-            <div style={{ marginTop: "auto" }}><SoftButton href="/reinvest-harvest" small>Get Your Free Scorecard</SoftButton></div>
+          <div style={{ gridRow: "1 / span 2", gridColumn: 7, display: "flex" }}>
+            <ToolCard id="rh" tag="Free · about 7 minutes" cta="Get your free scorecard" className="hv-painend" />
           </div>
         </div>
       </Sec>
@@ -346,26 +383,8 @@ export default function HomeV2() {
               onFocus={() => setRollHeld(true)} onBlur={() => setRollHeld(false)}>
               <div className={`hv-rolltrack${rollHeld ? " held" : ""}`}>
                 {[0, 1].map(copy => TOOL_ORDER.map(([id, tag, cta]) => {
-                  const t = TOOLS[id];
                   return (
-                    <div key={`${copy}-${id}`} className="hv-tool" aria-hidden={copy === 1 ? "true" : undefined}>
-                      {id === "rh"
-                        ? <div className="hv-toolshot hv-toolbb"><div className="hv-bbmark"><BarbellMark /></div>
-                            <div className="hv-bblab"><span style={{ color: T.gold.fill }}>Reinvest</span><span style={{ color: T.green.fill }}>Harvest</span></div></div>
-                        : VISUAL[id]
-                          ? <div className="hv-toolshot hv-toolop"><img src={VISUAL[id]} alt="" loading="lazy" draggable="false" /></div>
-                          : <div className="hv-toolshot"><img src={t.pages[0].src} alt="" loading="lazy" draggable="false" /></div>}
-                      <div className="hv-toolbody">
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <Tile src={t.icon} size={38} />
-                          <div style={{ ...LABEL, color: T.gold.ink, fontSize: 10.5 }}>{tag}</div>
-                        </div>
-                        <div className="hv-toolname">{t.name}</div>
-                        <div className="hv-toolq">{t.q}</div>
-                        <p className="hv-toolso">{t.so}</p>
-                        <div style={{ marginTop: "auto" }}><SoftButton href={t.page} small block>{cta}</SoftButton></div>
-                      </div>
-                    </div>
+                    <ToolCard key={`${copy}-${id}`} id={id} tag={tag} cta={cta} hidden={copy === 1} />
                   );
                 }))}
               </div>
@@ -374,17 +393,17 @@ export default function HomeV2() {
             <div className="hv-wsside" id="workshop">
               <div id="office" className="hv-wscard" ref={wsRef}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                  <div style={{ ...LABEL, color: T.gold.ink }}>Live &middot; in person</div>
-                  <span style={{ fontSize: 12.5, fontWeight: 700, color: T.gold.ink }}>{next ? next.short : "Date soon"}</span>
+                  <div className="hv-tooltag">Live &middot; in person</div>
+                  <span className="hv-tooltag" style={{ letterSpacing: 0, textTransform: "none" }}>{next ? next.short : "Date soon"}</span>
                 </div>
                 <div className="hv-wsfan" aria-hidden="true">
                   {["/img/workshop/framework.jpg", "/img/workshop/page-roadmap.jpg", "/img/workshop/page-sprint.jpg"].map((src, i) => (
                     <img key={src} src={src} alt="" className={`hv-wsp p${i}`} loading="lazy" draggable="false" />
                   ))}
                 </div>
-                <div style={{ ...LABEL, color: C.ink3, margin: "12px 0 4px", fontSize: 10.5 }}>Reinvest or Harvest Workshop</div>
+                <div className="hv-toolname" style={{ margin: "14px 0 6px" }}>Reinvest or Harvest Workshop</div>
                 <div style={{ ...H3, fontSize: "clamp(30px,1.9vw,36px)", lineHeight: 1.1, marginBottom: 10 }}>Stop splitting profit on gut feel. <span style={EM}>Leave with a plan.</span></div>
-                <p style={{ ...P, fontSize: 15, marginBottom: 14 }}>One afternoon on your own numbers, alongside owners at your stage. So next quarter goes to the moves that matter, not the loudest fire.</p>
+                <p className="hv-toolso" style={{ fontStyle: "normal", color: C.ink2 }}>One afternoon on your own numbers, alongside owners at your stage. So next quarter goes to the moves that matter, not the loudest fire.</p>
                 <ul style={{ listStyle: "none", margin: "0 0 20px", padding: 0 }}>{LEAVE_WITH.map(([t]) => <Tick key={t}>{t}</Tick>)}</ul>
                 <HaloButton href="/workshop-rh" block size={16}>Reserve your seat</HaloButton>
               </div>
@@ -397,7 +416,7 @@ export default function HomeV2() {
       {/* ── PROOF WALL ── */}
       <Sec id="proof" style={{ paddingTop: 0 }}>
         <div style={wrap}>
-          <Head kicker="Don’t take our word for it" center
+          <Head kicker="Don’t take our word for it" center maxW={1600} subW="66em"
             sub="Every review, video and photo here comes from owners who’ve been to a workshop, joined us at an in-person event, or worked hands-on, one-on-one with our team. Shared exactly as they came in.">
             Owners and Businesses <span style={EM}>Who We&rsquo;ve Helped</span>
           </Head>
@@ -548,12 +567,18 @@ const CSS = `
     box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 12px 28px rgba(10,14,20,.06); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
   .hv-pains .hv-pain { min-height: 0; }
   @media (hover: hover) and (pointer: fine) { .hv-pain:hover { transform: translateY(-3px); border-color: ${T.red.fill}88; box-shadow: 0 0 26px ${T.red.fill}26, 0 16px 34px rgba(10,14,20,.08); } }
-  .hv-painnum { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 30px; color: transparent; -webkit-text-stroke: 1px ${C.rule}; }
+  .hv-painnum { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 30px; color: transparent; -webkit-text-stroke: 1px ${C.rule}; transition: color .3s ease, -webkit-text-stroke-color .3s ease, text-shadow .3s ease; }
+  @media (hover: hover) and (pointer: fine) { .hv-pain:hover .hv-painnum { color: ${T.cyan.fill}; -webkit-text-stroke-color: ${T.cyan.ink}; text-shadow: 0 0 14px ${T.cyan.fill}aa; } }
+  .hv-tool.hv-painend { width: auto; height: auto; flex: 1 1 auto; margin: 0; }
+  /* the pain wall's last card: the scorecard card, compact so the two rows keep their height */
+  .hv-painend .hv-toolshot { height: 170px; }
+  .hv-painend .hv-bbmark { width: 46%; } .hv-painend .hv-bbword { font-size: 19px; }
+  .hv-painend .hv-toolbody { padding: 16px 20px 20px; }
+  .hv-painend .tile { width: 44px !important; height: 44px !important; border-radius: 12px !important; }
+  .hv-painend .hv-tooltag { font-size: 12px; } .hv-painend .hv-toolname { font-size: 14px; margin: 10px 0 2px; }
+  .hv-painend .hv-toolq { font-size: clamp(22px,1.4vw,27px); } .hv-painend .hv-toolso { font-size: 15.5px; margin: 6px 0 14px; }
   .hv-paint { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(23px,2.1vw,27px); line-height: 1.18; color: ${C.ink1}; margin: 20px 0 0; text-wrap: pretty; }
   .hv-paint span { color: ${T.red.ink}; font-style: italic; }
-  .hv-painend { background: ${T.gold.fill}14; border-color: ${T.gold.fill}88; }
-  .hv-painend .hv-paint span { color: ${T.gold.ink}; }
-  .hv-painend .hv-paint { margin-bottom: 10px; }
 
   .hv-fn { font-size: .62em; font-weight: 700; vertical-align: super; line-height: 0; margin-left: 2px; color: ${T.gold.ink}; text-decoration: none; padding: 0 2px; }
   .hv-fn:hover { text-decoration: underline; }
@@ -582,16 +607,20 @@ const CSS = `
   .hv-tool { flex: 0 0 auto; width: var(--wsw, 400px); height: var(--wsh, auto); margin-right: 20px; display: flex; flex-direction: column; background: #fff; border: 1px solid ${C.rule};
     border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 12px 28px rgba(10,14,20,.07); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
   @media (hover: hover) and (pointer: fine) { .hv-tool:hover { transform: translateY(-3px); border-color: ${T.gold.fill}99; box-shadow: 0 0 26px ${T.gold.fill}33, 0 16px 34px rgba(10,14,20,.09); } }
-  .hv-toolshot { height: 250px; flex: 0 0 auto; background: #E9E2D4 radial-gradient(rgba(122,92,30,.14) 1px, transparent 1.4px) 0 0 / 9px 9px; overflow: hidden; position: relative;
+  .hv-toolshot { height: var(--wsv, 300px); flex: 0 0 auto; background: #E9E2D4 radial-gradient(rgba(122,92,30,.14) 1px, transparent 1.4px) 0 0 / 9px 9px; overflow: hidden; position: relative;
     display: flex; justify-content: center; padding-top: 16px; box-shadow: inset 0 -1px 0 ${C.rule}; }
   .hv-toolshot img { width: 74%; height: auto; align-self: flex-start; border-radius: 4px; box-shadow: 0 2px 4px rgba(10,14,20,.08), 0 18px 34px rgba(10,14,20,.2); }
-  .hv-toolbb { background: ${DARK}; flex-direction: column; justify-content: center; padding: 18px 26px 14px; }
-  .hv-bbmark { width: 74%; margin: 0 auto; }
+  .hv-toolbb { flex-direction: row !important; align-items: center; justify-content: center; gap: 10px; padding: 0 16px !important;
+    background: ${LATTICE_GOLD} 0 0 / 40px 40px, radial-gradient(ellipse 70% 80% at 50% 50%, rgba(200,162,78,.16), transparent 70%), ${DARK}; }
+  .hv-bbword { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-style: italic; font-size: clamp(20px,1.5vw,28px); white-space: nowrap; text-shadow: 0 0 14px currentColor; }
+  .hv-bbmark { width: 52%; flex: 0 0 auto; }
+  .hv-pains .hv-bbmark { width: 48%; }
   .hv-bblab { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
   .hv-toolbody { padding: 20px 24px 24px; display: flex; flex-direction: column; flex: 1 1 auto; }
-  .hv-toolname { font-size: 13px; font-weight: 700; color: ${C.ink3}; margin: 14px 0 4px; }
+  .hv-tooltag { font-size: clamp(15px,1.1vw,21px); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: ${T.gold.ink}; line-height: 1.2; }
+  .hv-toolname { font-size: clamp(18px,1.35vw,26px); font-weight: 700; color: ${C.ink3}; margin: 16px 0 6px; line-height: 1.25; }
   .hv-toolq { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(30px,1.9vw,36px); line-height: 1.15; color: ${C.ink1}; text-wrap: balance; }
-  .hv-toolso { font-size: 16px; line-height: 1.55; color: ${T.gold.ink}; font-style: italic; margin: 8px 0 16px; }
+  .hv-toolso { font-size: clamp(20px,1.6vw,32px); line-height: 1.4; color: ${T.gold.ink}; font-style: italic; margin: 10px 0 20px; }
   .hv-wsside { display: flex; flex-direction: column; gap: 14px; }
   .hv-wscard { ${''}background: linear-gradient(180deg,#FFFEFB 0%,#F7F1E4 100%); border: 1px solid ${T.gold.fill}88; border-radius: 20px; padding: 22px 24px 24px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 30px ${T.gold.fill}26, 0 16px 34px rgba(10,14,20,.1); scroll-margin-top: 90px; }

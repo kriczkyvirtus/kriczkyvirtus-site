@@ -386,7 +386,8 @@ const CSS = `
     .md-card:hover { transform: translateY(-3px); border-color: ${T.gold.fill}99; box-shadow: 0 0 26px ${T.gold.fill}33, 0 16px 34px rgba(10,14,20,.09); }
     .md-card:hover .md-mark { box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 22px ${T.gold.fill}66, 0 10px 22px rgba(10,14,20,.12); }
   }
-  .md-num { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 30px; color: transparent; -webkit-text-stroke: 1px ${T.gold.fill}; }
+  .md-num { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 30px; color: transparent; -webkit-text-stroke: 1px ${T.gold.fill}; transition: color .3s ease, -webkit-text-stroke-color .3s ease, text-shadow .3s ease; }
+  @media (hover: hover) and (pointer: fine) { .md-card:hover .md-num { color: ${T.cyan.fill}; -webkit-text-stroke-color: ${T.cyan.ink}; text-shadow: 0 0 14px ${T.cyan.fill}aa; } }
   .md-band { display: flex; gap: 28px 44px; align-items: center; flex-wrap: wrap; padding: clamp(30px,4.6vw,52px) clamp(24px,4.6vw,56px); border-radius: 24px;
     background: ${"linear-gradient(160deg,#141B26 0%,#0A0E14 72%)"}; box-shadow: 0 0 0 1px rgba(200,162,78,.35), 0 24px 50px rgba(10,14,20,.22); }
   .md-req { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: clamp(28px,4vw,56px); align-items: start; }

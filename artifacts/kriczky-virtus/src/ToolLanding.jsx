@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SitePage, SiteNav, SiteFooter, wrap, GoldButton } from "./SiteChrome.jsx";
 import { C, T, KICKER, HaloButton, PageCarousel } from "./CreamKit.jsx";
 import { TOOLS } from "./toolsData.js";
+import { ReportBuild, REPORTS, SystemsAnim, FlywheelAnim, BenchAnim, RadarAnim, LV_CSS } from "./LandingVisuals.jsx";
 
 /* ═══════════════════════════════════════════════════════════════════
    FREE TOOL LANDING PAGES - one template, one page per tool.
@@ -189,7 +190,7 @@ function ToolLanding({ slug }) {
   const Start = (props) => <HaloButton href={t.href} {...props}>{pg.cta}</HaloButton>;
 
   return (
-    <SitePage css={CSS}>
+    <SitePage css={CSS + LV_CSS}>
       <SiteNav current="Free Tools" />
 
       {/* HERO */}
@@ -212,7 +213,7 @@ function ToolLanding({ slug }) {
           </div>
           <div className="tl-vis">
             {pg.visual
-              ? <div className="tl-frame"><img src={pg.visual} alt="" draggable="false" /></div>
+              ? <div className="tl-frame">{{ team: <BenchAnim />, customers: <CustomersFly />, systems: <SystemsAnim />, rr: <RadarAnim /> }[pg.id] || <img src={pg.visual} alt="" draggable="false" />}</div>
               : <div className="tl-fan" aria-hidden="true">
                   {t.pages.slice(0, 3).map((p, i) => <img key={p.src} src={p.src} alt="" className={`tl-fp p${i}`} draggable="false" />)}
                 </div>}
@@ -250,6 +251,30 @@ function ToolLanding({ slug }) {
                 <p style={SO}>{so}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </Sec>
+
+      {/* WATCH IT BUILD: a sample report assembling itself */}
+      <Sec style={{ paddingTop: 0 }}>
+        <div style={{ ...wrap, display: "flex", gap: "clamp(28px,4.4vw,88px)", alignItems: "center" }} className="tl-split">
+          <div style={{ flex: "1 1 0", minWidth: 0 }}>
+            <div style={KICKER}>Watch it build</div>
+            <h2 style={H2}>Your report, <span style={EM}>in about ten seconds</span></h2>
+            <p style={P}>This is what happens the moment you finish. So you know exactly what you’re getting before you answer a single question.</p>
+            <div className="tl-steps">
+              {[["Your score", "One number for where you stand today, and where it sits on the scale."],
+                ["Every area, scored", "Each one filled in from your answers, so the pattern is obvious at a glance."],
+                ["Your two lowest", "Highlighted for you, because that’s where the next dollar does the most."],
+                ["Your first three moves", "Specific, doable this quarter, so you leave with a plan instead of a list of worries."]].map(([h, d], i) => (
+                <div key={h} className="tl-step"><span>{String(i + 1).padStart(2, "0")}</span><div><b>{h}</b><p>{d}</p></div></div>
+              ))}
+            </div>
+            <div style={{ marginTop: 26 }}><Start className="tl-big" /></div>
+          </div>
+          <div style={{ flex: "0 0 auto", width: "min(44%, 640px)" }} className="tl-vis">
+            <ReportBuild data={REPORTS[pg.id]} />
+            <p style={{ fontSize: 12.5, color: C.ink3, fontStyle: "italic", margin: "12px 0 0", textAlign: "center" }}>Sample report. Scores and moves are illustrative.</p>
           </div>
         </div>
       </Sec>
@@ -336,6 +361,8 @@ function ToolLanding({ slug }) {
   );
 }
 
+const CustomersFly = () => <FlywheelAnim />;
+
 export const ValueDriversLanding = () => <ToolLanding slug="value-drivers" />;
 export const TeamLanding = () => <ToolLanding slug="team" />;
 export const CustomersLanding = () => <ToolLanding slug="customers" />;
@@ -351,6 +378,12 @@ const CSS = `
   .tl-frame { border-radius: 22px; padding: clamp(16px,2vw,26px); background: #F2EEE6; border: 1px solid ${T.gold.fill}77;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 34px ${T.gold.fill}26, 0 22px 46px rgba(10,14,20,.14); }
   .tl-frame img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+  .tl-steps { margin-top: 24px; display: grid; gap: 14px; }
+  .tl-step { display: flex; gap: 16px; align-items: flex-start; }
+  .tl-step > span { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: 'Playfair Display',serif;
+    font-weight: 700; font-size: 16px; color: ${T.gold.ink}; background: linear-gradient(180deg,#FFFEFB 0%,#F7F2E8 100%); border: 1px solid #E6DFD1; box-shadow: 0 6px 14px rgba(10,14,20,.08); }
+  .tl-step b { display: block; font-size: clamp(16px,1.05vw,19px); color: ${C.ink1}; margin: 2px 0 3px; }
+  .tl-step p { margin: 0; font-size: clamp(15px,.98vw,17.5px); line-height: 1.55; color: ${C.ink2}; }
   .tl-fan { position: relative; height: clamp(360px, 38vw, 720px); }
   .tl-fp { position: absolute; top: 50%; left: 50%; width: 52%; height: auto; border-radius: 6px; box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 22px 46px rgba(10,14,20,.22);
     transition: transform .5s cubic-bezier(.4,0,.2,1); }
@@ -370,7 +403,8 @@ const CSS = `
     .tl-pain:hover { border-color: ${T.red.fill}88; box-shadow: 0 0 26px ${T.red.fill}26, 0 16px 34px rgba(10,14,20,.08); }
   }
   .tl-paint { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(23px,1.65vw,31px); line-height: 1.2; color: ${C.ink1}; margin: 16px 0 0; text-wrap: pretty; }
-  .tl-num { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 30px; color: transparent; -webkit-text-stroke: 1px ${T.gold.fill}; }
+  .tl-num { font-family: 'Playfair Display',serif; font-weight: 700; font-size: 30px; color: transparent; -webkit-text-stroke: 1px ${T.gold.fill}; transition: color .3s ease, -webkit-text-stroke-color .3s ease, text-shadow .3s ease; }
+  @media (hover: hover) and (pointer: fine) { .tl-card:hover .tl-num { color: ${T.cyan.fill}; -webkit-text-stroke-color: ${T.cyan.ink}; text-shadow: 0 0 14px ${T.cyan.fill}aa; } }
   .tl-station { display: flex; gap: 18px; align-items: center; margin-top: 22px; padding: 18px 22px; border-radius: 16px;
     background: linear-gradient(${T.gold.fill}14, ${T.gold.fill}14), #F2EEE6; border: 1px solid ${T.gold.fill}66; }
   .tl-stnum { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
