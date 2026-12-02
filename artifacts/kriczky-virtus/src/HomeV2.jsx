@@ -115,6 +115,26 @@ const Stars = ({ n = 5, size = 16, color = "#C8A24E" }) => (
     ))}
   </span>
 );
+/* The Google rating pill: reviewer faces, the score, stars and the review count.
+   Used under the hero and under the Proof heading. */
+const initials = (n) => String(n).replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+function RatingPill({ G, people, has }) {
+  const faces = people.slice(0, 4);
+  const Tag = has ? "a" : "span";
+  return (
+    <Tag className={`hv-pill${has ? "" : " hv-pill-slot"}`} {...(has ? { href: G.url || "#proof", target: G.url ? "_blank" : undefined, rel: "noopener noreferrer" } : {})}>
+      {faces.length > 0 && <span className="hv-faces" aria-hidden="true">
+        {faces.map((p, i) => p.photo
+          ? <img key={i} className="hv-face" src={p.photo} alt="" referrerPolicy="no-referrer" />
+          : <span key={i} className={`hv-face ${i % 2 ? "g" : "o"}`}>{initials(p.name)}</span>)}
+      </span>}
+      {has ? <>
+        <b className="hv-pillscore">{G.rating.toFixed(1)}</b>
+        <span className="hv-pilltxt"><Stars n={Math.round(G.rating)} size={21} /><span>on Google &middot; <strong>{reviewsLabel(G.count)}</strong></span></span>
+      </> : <span className="hv-pilltxt"><Stars n={0} size={19} /><span>Google rating and review count appear here</span></span>}
+    </Tag>
+  );
+}
 /* A labelled empty slot, only while PLACEHOLDERS is on. */
 const Slot = ({ label, note, icon, style }) => (
   <div className="hv-slot" style={style}>
@@ -295,6 +315,7 @@ export default function HomeV2({ demoGoogle = null }) {
   const liveReviews = (G.reviews || []).filter(r => r.stars >= 4 && !WEALTH_WORDS.test(r.text) && !REVIEW_HIDE_NAMES.includes(r.name)
     && !REVIEWS.some(x => x.name.split(" ")[0].toLowerCase() === String(r.name).split(" ")[0].toLowerCase()));
   const allReviews = [...REVIEWS, ...liveReviews];
+  const people = [{ name: "Phil C." }, ...allReviews];
   const vslEmbed = VSL.src && /youtube|vimeo/.test(VSL.src);
 
   /* the proof wall: real items first, then (review build only) the empty slots */
@@ -342,14 +363,7 @@ export default function HomeV2({ demoGoogle = null }) {
       {/* ── REVIEW STRIP ── */}
       {(hasGoogle || PLACEHOLDERS) && <div className="hv-strip">
         <div style={{ ...wrap, display: "flex", alignItems: "center", justifyContent: "center", gap: "14px 40px", flexWrap: "wrap" }}>
-          {hasGoogle ? (
-            <a href={G.url || "#proof"} className="hv-rating" target={G.url ? "_blank" : undefined} rel="noopener noreferrer">
-              <Stars n={Math.round(G.rating)} size={18} />
-              <b>{G.rating.toFixed(1)}</b><span>on Google &middot; {reviewsLabel(G.count)}</span>
-            </a>
-          ) : PLACEHOLDERS ? (
-            <span className="hv-rating hv-rating-slot"><Stars n={0} size={18} /><span>Google rating and review count appear here once reviews are in</span></span>
-          ) : null}
+          <RatingPill G={G} people={people} has={hasGoogle} />
         </div>
       </div>}
 
@@ -478,9 +492,7 @@ export default function HomeV2({ demoGoogle = null }) {
           </Head>
           {(hasGoogle || PLACEHOLDERS) && (
             <div style={{ display: "flex", justifyContent: "center", marginTop: 22 }}>
-              {hasGoogle
-                ? <a href={G.url || "#proof"} target={G.url ? "_blank" : undefined} rel="noopener noreferrer" className="hv-rating"><Stars n={Math.round(G.rating)} size={18} /><b>{G.rating.toFixed(1)}</b><span>on Google &middot; {reviewsLabel(G.count)}</span></a>
-                : <span className="hv-rating hv-rating-slot"><Stars n={0} size={18} /><span>Google rating appears here</span></span>}
+              <RatingPill G={G} people={people} has={hasGoogle} />
             </div>
           )}
           <div className="hv-wall" style={{ marginTop: 34 }}>
@@ -491,17 +503,17 @@ export default function HomeV2({ demoGoogle = null }) {
                   <blockquote style={{ margin: "12px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1 }}>
                     &ldquo;Within 9 months of working with Edward we have implemented two core improvements in our business and both our revenue and profit are on track now to be up ~50% compared to last year. He also helped us see that we still have a Profit Gap of $300K per year we are leaving on the table that we are actively working to close so we can attract and retain better talent.&rdquo;
                   </blockquote>
-                  <figcaption style={{ marginTop: 14, fontSize: 13.5, fontWeight: 700, color: C.ink1 }}>Phil C.
-                    <span style={{ display: "block", fontWeight: 500, color: C.ink3, marginTop: 2 }}>$3.0M revenue &middot; Home Services &middot; Kriczky Virtus client</span></figcaption>
+                  <figcaption className="hv-cap">Phil C.
+                    <span>$3.0M revenue &middot; Home Services</span></figcaption>
                 </figure>
               );
               if (item.kind === "review") { const r = item.r; return (
                 <figure key={`r${k}`} className="hv-brick" style={{ ...CARD, margin: 0, padding: "22px 24px" }}>
                   <Stars n={r.stars || 5} size={15} />
                   <blockquote style={{ margin: "10px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1, whiteSpace: "pre-line" }}>&ldquo;{r.text}&rdquo;</blockquote>
-                  <figcaption style={{ marginTop: 12, fontSize: 13.5, fontWeight: 700, color: C.ink1 }}>
+                  <figcaption className="hv-cap">
                     {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{r.name}</a> : r.name}
-                    <span style={{ display: "block", fontWeight: 500, color: C.ink3, marginTop: 2 }}>
+                    <span>
                       {r.source === "google"
                         ? <a href={r.url || G.url || "#"} target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Posted on Google{r.when ? ` · ${r.when}` : ""}</a>
                         : <>Verified Google review{r.industry ? ` · ${r.industry}` : ""}</>}
@@ -739,7 +751,27 @@ const CSS = `
   }
 
   /* review strip */
-  .hv-strip { padding: 18px 0; border-top: 1px solid ${C.ruleLight}; border-bottom: 1px solid ${C.ruleLight}; background: rgba(255,255,255,.45); }
+  .hv-strip { padding: 6px 0 30px; }
+  .hv-cap { margin-top: 18px; text-align: center; font-size: clamp(21px,1.45vw,27px); font-weight: 700; line-height: 1.25; color: ${C.ink1}; }
+  .hv-cap > span { display: block; margin-top: 4px; font-size: clamp(17px,1.2vw,23px); font-weight: 500; color: ${C.ink3}; }
+  /* the rating pill */
+  .hv-pill { position: relative; display: inline-flex; align-items: center; gap: 16px; padding: 11px 34px 11px 13px; border-radius: 999px; text-decoration: none; color: ${C.ink2};
+    background: linear-gradient(180deg,#FFFFFF 0%,#FBF8F2 100%); border: 1px solid #E6DFD1;
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(10,14,20,.05), 0 14px 34px -10px rgba(10,14,20,.20), 0 0 0 6px rgba(255,255,255,.45);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  @media (hover: hover) and (pointer: fine) { a.hv-pill:hover { transform: translateY(-2px); border-color: ${T.gold.fill}88;
+    box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgba(10,14,20,.06), 0 20px 44px -12px rgba(10,14,20,.24), 0 0 0 6px rgba(255,255,255,.5), 0 0 30px ${T.gold.fill}40; } }
+  .hv-faces { display: inline-flex; padding-left: 10px; }
+  .hv-face { width: 52px; height: 52px; margin-left: -10px; border-radius: 50%; border: 3px solid #fff; display: inline-flex; align-items: center; justify-content: center; object-fit: cover;
+    font: 700 16px/1 'DM Sans',sans-serif; letter-spacing: .02em; box-shadow: 0 2px 6px rgba(10,14,20,.14); }
+  .hv-face.o { background: linear-gradient(160deg,#F6EBD0,#E7D3A2); color: ${T.gold.ink}; }
+  .hv-face.g { background: linear-gradient(160deg,#DDF3E8,#B9E6D0); color: ${T.green.ink}; }
+  .hv-pillscore { font-family: 'Playfair Display',serif; font-size: 46px; font-weight: 700; line-height: 1; color: ${C.ink1}; padding-left: 16px; border-left: 1px solid ${C.ruleLight}; }
+  .hv-pilltxt { display: inline-flex; flex-direction: column; gap: 5px; font-size: 16.5px; line-height: 1.2; }
+  .hv-pilltxt strong { color: ${C.ink1}; font-weight: 700; }
+  .hv-pill-slot { border-style: dashed; border-color: ${T.gold.fill}; }
+  .hv-pill-slot .hv-pilltxt { color: ${T.gold.ink}; padding-left: 16px; border-left: 1px solid ${C.ruleLight}; }
+  @media (max-width: 520px) { .hv-pill { gap: 12px; padding: 8px 20px 8px 10px; } .hv-face { width: 38px; height: 38px; font-size: 13px; } .hv-pillscore { font-size: 32px; padding-left: 12px; } .hv-pilltxt { font-size: 14px; } }
   .hv-rating { display: inline-flex; align-items: center; gap: 10px; font-size: 14.5px; color: ${C.ink2}; text-decoration: none; }
   .hv-rating b { font-family: 'Playfair Display',serif; font-size: 22px; color: ${C.ink1}; }
   .hv-rating-slot { padding: 8px 16px; border: 1.5px dashed ${T.gold.fill}; border-radius: 999px; font-size: 13px; color: ${T.gold.ink}; background: rgba(255,255,255,.6); }
