@@ -19,6 +19,7 @@ import RoadmapSession from './RoadmapSession.jsx'
 import BookIntensive from './BookIntensive.jsx'
 import PartnerQualify from './PartnerQualify.jsx'
 import FreeWorkingSession from './FreeWorkingSession.jsx'
+import FreeSessionV2 from './FreeSessionV2.jsx'
 import Unsubscribe from './Unsubscribe.jsx'
 import ValuationEstimate from './ValuationEstimate.jsx'
 import Cohort from './Cohort.jsx'
@@ -54,6 +55,7 @@ const TITLES = {
   '/tools-v2':                'Free Tools v2 (review) - Kriczky Virtus',
   '/media':                   'Media - Kriczky Virtus',
   '/speaking-request':        'Book Edward Kriczky to Speak - Kriczky Virtus',
+  '/free-session-v2':         'Book a Free Working Session - Kriczky Virtus',
   '/podcast-request':         'Invite Edward Kriczky to Your Podcast - Kriczky Virtus',
   '/tools/value-drivers':     'Value Drivers for Sustainable Growth - Free Tool - Kriczky Virtus',
   '/tools/team':              'Team Deep Dive - Free Tool - Kriczky Virtus',
@@ -102,6 +104,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/media" element={<MediaPage />} />
         <Route path="/speaking-request" element={<SpeakingRequestPage />} />
         <Route path="/podcast-request" element={<PodcastRequestPage />} />
+        <Route path="/free-session-v2" element={<FreeSessionV2 />} />
         <Route path="/tools/value-drivers" element={<ValueDriversLanding />} />
         <Route path="/tools/team" element={<TeamLanding />} />
         <Route path="/tools/customers" element={<CustomersLanding />} />

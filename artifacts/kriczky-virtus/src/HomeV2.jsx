@@ -224,9 +224,11 @@ function ToolCard({ id, cta, hidden, className = "" }) {
           </div>
         : <div className={`hv-toolshot${VISUAL[id] ? " hv-toolop" : ""}`}>
             <img src={VISUAL[id] || t.pages[0].src} alt="" loading="lazy" draggable="false" />
-            {hasAnim && <div className={`hv-anim${play ? " on" : ""}`} aria-hidden="true">
-              {play && (Anim ? <Anim /> : <MiniReport />)}
-            </div>}
+            {id === "customers"
+              ? <div className="hv-anim on" aria-hidden="true"><FlywheelAnim still={!play} /></div>
+              : hasAnim && <div className={`hv-anim${play ? " on" : ""}`} aria-hidden="true">
+                  {play && (Anim ? <Anim /> : <MiniReport />)}
+                </div>}
           </div>}
       <div className="hv-toolbody">
         <div className="hv-toolhead">
@@ -236,7 +238,7 @@ function ToolCard({ id, cta, hidden, className = "" }) {
         <div className="hv-toolq">{t.q}</div>
         <p className="hv-toolso">{t.so}</p>
         <div style={{ marginTop: "auto" }}>
-          <div className="hv-free">Free</div>
+          <div className="hv-free"><span>Free</span></div>
           <SoftButton href={t.page} small block>{cta}</SoftButton>
         </div>
       </div>
@@ -274,9 +276,9 @@ const FAQ = [
   ["Is the workshop really free?",
    "The first two workshops are free. A $250 deposit holds your seat, and you get it back in full when you walk in. After those, seats are $2,000 per workshop.", { href: "/workshop-rh", label: "Reserve a workshop seat", dark: true }],
   ["I’m not near West Chester. Can I still work with you?",
-   "Yes. The workshops are in person for now. Owners anywhere can book a free working session by video, or join the Virtus Collective community online.", { href: "/free-session", label: "Book a Free Working Session Call" }],
+   "Yes. The workshops are in person for now. Owners anywhere can book a free working session by video, or join our online owner cohorts for hands-on help executing from wherever you live.", { href: "/free-session", label: "Book a Free Working Session Call" }],
   ["Do I have to become a wealth client?",
-   "No. Wealth management runs through a separate firm and is entirely optional. Nothing about the workshop, the Collective or Clarity Partner depends on it.", { href: "/free-session", label: "Book a Free Working Session Call" }],
+   "No. Wealth management runs through a separate firm and is entirely optional. Nothing about the workshops, our small group owner cohorts, or our deep dive 1-on-1 services inside owners’ businesses depend on, or require, it.", { href: "/free-session", label: "Book a Free Working Session Call" }],
 ];
 
 
@@ -315,7 +317,11 @@ export default function HomeV2({ demoGoogle = null }) {
   const liveReviews = (G.reviews || []).filter(r => r.stars >= 4 && !WEALTH_WORDS.test(r.text) && !REVIEW_HIDE_NAMES.includes(r.name)
     && !REVIEWS.some(x => x.name.split(" ")[0].toLowerCase() === String(r.name).split(" ")[0].toLowerCase()));
   const allReviews = [...REVIEWS, ...liveReviews];
-  const people = [{ name: "Phil C." }, ...allReviews];
+  /* Reviewer faces use the photo from each person's Google profile (sent by the live feed);
+     anyone without one yet shows initials. */
+  const first = (n) => String(n).split(" ")[0].toLowerCase();
+  const photoOf = (n) => { const m = (G.reviews || []).find(r => r.photo && first(r.name) === first(n)); return m ? m.photo : null; };
+  const people = [{ name: "Phil C." }, ...allReviews].map(p => ({ ...p, photo: p.photo || photoOf(p.name) }));
   const vslEmbed = VSL.src && /youtube|vimeo/.test(VSL.src);
 
   /* the proof wall: real items first, then (review build only) the empty slots */
@@ -343,7 +349,7 @@ export default function HomeV2({ demoGoogle = null }) {
         <div style={{ ...wrap, display: "flex", gap: "clamp(28px,4.4vw,72px)", alignItems: "center" }} className="hv-split">
           <div style={{ flex: "1 1 0", minWidth: 0 }} className="hv-herocopy">
             <div style={KICKER}>For owners doing $1M–$10M a year</div>
-            <h1 style={{ ...H1, fontSize: "clamp(40px,3.95vw,84px)" }}>Your business, wealth and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
+            <h1 style={{ ...H1, fontSize: "clamp(40px,3.95vw,84px)" }}>Your business, wealth, and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,1.08vw,22px)", lineHeight: 1.55, marginTop: 24, maxWidth: "none", textWrap: "pretty" }}>
               We build all three into an aligned plan.<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
             </p>
@@ -395,15 +401,15 @@ export default function HomeV2({ demoGoogle = null }) {
 
       {/* ── INDUSTRIES ── */}
       <div style={{ padding: "0 0 clamp(40px,6vw,80px)" }}>
-        <p style={{ ...LABEL, color: C.ink3, textAlign: "center", margin: "0 0 22px", letterSpacing: ".2em" }}>Industries of owners we have helped</p>
+        <p style={{ ...LABEL, fontSize: 22, color: C.ink3, textAlign: "center", margin: "0 0 30px", letterSpacing: ".2em" }}>Industries of owners we have helped</p>
         <div className="hv-marqwrap">
           <div className="hv-marq">
             {[0, 1].map(pass => (
               <div key={pass} style={{ display: "flex", flexShrink: 0 }} aria-hidden={pass === 1}>
                 {SECTORS.map(([name, d]) => (
-                  <div key={name} style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 30px", whiteSpace: "nowrap" }}>
-                    <Tile src={`/img/icons/${d}-light.svg`} size={50} />
-                    <span style={{ fontSize: 16, fontWeight: 500, color: C.ink1 }}>{name}</span>
+                  <div key={name} style={{ display: "flex", alignItems: "center", gap: 18, padding: "0 45px", whiteSpace: "nowrap" }}>
+                    <Tile src={`/img/icons/${d}-light.svg`} size={75} />
+                    <span style={{ fontSize: 24, fontWeight: 500, color: C.ink1 }}>{name}</span>
                   </div>
                 ))}
               </div>
@@ -464,7 +470,7 @@ export default function HomeV2({ demoGoogle = null }) {
               <div id="office" className="hv-wscard" ref={wsRef}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                   <div className="hv-tooltag">Live &middot; in person</div>
-                  <span className="hv-tooltag" style={{ letterSpacing: 0, textTransform: "none" }}>{next ? next.short : "Date soon"}</span>
+                  <span className="hv-datepill">{next ? next.short : "Date soon"}</span>
                 </div>
                 <div className="hv-wsfan" aria-hidden="true">
                   {["/img/workshop/framework.jpg", "/img/workshop/page-roadmap.jpg", "/img/workshop/page-sprint.jpg"].map((src, i) => (
@@ -650,7 +656,7 @@ const CSS = `
   .hv-painend .tile { width: 44px !important; height: 44px !important; border-radius: 12px !important; }
   .hv-painend .hv-toolhead { gap: 12px; margin-bottom: 10px; } .hv-painend .hv-toolname { font-size: 15px; }
   .hv-painend .hv-toolq { font-size: clamp(22px,1.4vw,27px); } .hv-painend .hv-toolso { font-size: 12.5px; margin: 6px 0 12px; }
-  .hv-painend .hv-free { font-size: 24px; margin-bottom: 6px; }
+  .hv-painend .hv-free { margin-bottom: 10px; } .hv-painend .hv-free > span { font-size: 13px; padding: 6px 14px 5px; }
   .hv-paint { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(23px,2.1vw,27px); line-height: 1.18; color: ${C.ink1}; margin: 20px 0 0; text-wrap: pretty; }
   .hv-paint span { color: ${T.red.ink}; font-style: italic; }
 
@@ -697,8 +703,12 @@ const CSS = `
     font: 700 13px/1.3 'DM Sans',sans-serif; letter-spacing: .04em; box-shadow: 0 8px 24px rgba(10,14,20,.3); white-space: nowrap; }
   .hv-toolhead { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
   @media (max-width: 600px) { .hv-toolhead { gap: 12px; } .hv-toolhead .tile { width: 50px !important; height: 50px !important; border-radius: 14px !important; } .hv-toolname { font-size: 16px; } }
-  .hv-free { text-align: center; padding-left: .1em; font-family: 'DM Sans',sans-serif; font-weight: 800; font-size: clamp(34px,2.3vw,46px); line-height: 1; letter-spacing: .1em; text-transform: uppercase;
-    color: ${T.green.ink}; text-shadow: 0 0 18px ${T.green.fill}55; margin: 0 0 12px; }
+  /* red FREE pill, as on acquisition.com's free trainings */
+  .hv-free { text-align: center; margin: 0 0 14px; }
+  .hv-free > span, .hv-datepill { display: inline-block; padding: 7px 18px 6px; border-radius: 999px; font: 800 clamp(14px,.95vw,17px)/1.2 'DM Sans',sans-serif;
+    letter-spacing: .12em; text-transform: uppercase; color: #fff; background: linear-gradient(180deg,#E5534F 0%,#C23A36 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 4px 12px rgba(194,58,54,.30); }
+  .hv-datepill { letter-spacing: .04em; text-transform: none; padding: 7px 16px 6px; }
   /* hover: the tool's own page animation plays over its visual */
   .hv-anim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 10px 14px; opacity: 0; pointer-events: none;
     background: #F2EEE6 radial-gradient(rgba(122,92,30,.12) 1px, transparent 1.4px) 0 0 / 9px 9px; transition: opacity .35s ease; }

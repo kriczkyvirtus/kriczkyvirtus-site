@@ -169,30 +169,34 @@ export function SystemsAnim() {
 
 /* ─────────────── FlywheelAnim ─────────────── */
 
-export function FlywheelAnim() {
-  const ref = useRef(null), dot = useRef(null), dot2 = useRef(null), keep = useRef(null);
+export function FlywheelAnim({ still = false }) {
+  const ref = useRef(null), dot = useRef(null), dot2 = useRef(null), keep = useRef(null), pills = useRef([]);
   const inView = useInView(ref);
   const stages = [["10", "Win", "Market position & demand", -90], ["09", "Onboard", "Onboarding & experience", -18], ["05 06", "Keep", "Lifetime value · churn", 54],
                   ["08", "Grow", "Upsell & cross-sell", 126], ["07", "Refer", "Satisfaction & advocacy", 198]];
   const R = 150, cx = 320, cy = 215;
+  const place = (ang) => { const r = (ang * Math.PI) / 180; return `translate(${(cx + (R + 8) * Math.cos(r)).toFixed(1)} ${(cy + (R + 8) * Math.sin(r)).toFixed(1)})`; };
+  /* The five stage pills turn around the hub at 1/5 of a revolution a second. The two dots lap
+     them, and drag (with the Keep pill glowing red) whenever they pass the Keep stage. */
   useEffect(() => {
-    if (!inView) return;
-    if (reduced()) return;
-    let raf, a = -90, last = 0;
+    if (still || !inView || reduced()) return;
+    let raf, rot = 0, a = -90, last = 0;
     const frame = (t) => {
       const dt = Math.min(48, t - (last || t)); last = t;
-      const norm = ((a % 360) + 360) % 360, d = Math.abs(((norm - 54 + 540) % 360) - 180);
-      const slow = Math.max(0.18, Math.min(1, d / 50));           /* it drags where retention stalls */
-      a += (dt / 1000) * 70 * slow;
+      rot += (dt / 1000) * 72;
+      const rel = (((a - rot) % 360) + 360) % 360, d = Math.abs(((rel - 54 + 540) % 360) - 180);
+      const slow = Math.max(0.18, Math.min(1, d / 50));
+      a += (dt / 1000) * (72 + 80 * slow);
       [dot.current, dot2.current].forEach((el, k) => {
         if (!el) return; const r = ((a + k * 180) * Math.PI) / 180;
         el.setAttribute("cx", (cx + R * Math.cos(r)).toFixed(1)); el.setAttribute("cy", (cy + R * Math.sin(r)).toFixed(1));
       });
+      pills.current.forEach((el, i) => { if (el) el.setAttribute("transform", place(stages[i][3] + rot)); });
       if (keep.current) keep.current.style.opacity = (1 - slow) * 1.2 > 1 ? 1 : ((1 - slow) * 1.2).toFixed(2);
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);
-  }, [inView]);
+  }, [inView, still]);
   return (
     <svg ref={ref} viewBox="0 0 640 440" className="lv-svg" role="img" aria-label="The customer flywheel turning, slowing at the stage where customers are lost">
       <defs>
@@ -201,7 +205,7 @@ export function FlywheelAnim() {
         <filter id="lvds2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="#0A0E14" floodOpacity=".13" /></filter>
       </defs>
       <circle cx={cx} cy={cy} r={R} fill="none" stroke={`${T.gold.fill}44`} strokeWidth="16" />
-      <circle cx={cx} cy={cy} r={R} fill="none" stroke={T.gold.ink} strokeOpacity=".45" strokeWidth="1.4" strokeDasharray="3 7" className="lv-spin" />
+      <circle cx={cx} cy={cy} r={R} fill="none" stroke={T.gold.ink} strokeOpacity=".45" strokeWidth="1.4" strokeDasharray="3 7" className={still ? undefined : "lv-spin"} />
       <circle ref={dot} r="7" fill={T.gold.fill} stroke="#fff" strokeWidth="2" cx={cx} cy={cy - R} />
       <circle ref={dot2} r="7" fill={T.gold.fill} stroke="#fff" strokeWidth="2" cx={cx} cy={cy + R} />
       <circle cx={cx} cy={cy} r="96" fill="url(#lvhub)" stroke={`${T.gold.fill}88`} filter="url(#lvds2)" />
@@ -209,10 +213,10 @@ export function FlywheelAnim() {
       {["Spread out", "Held by the team", "Recurring", "Contracted"].map((t, i) => (
         <text key={t} x={cx} y={cy - 18 + i * 22} textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="13" fill={C.ink1}>{t}</text>
       ))}
-      {stages.map(([n, t, d, ang]) => {
-        const r = (ang * Math.PI) / 180, x = cx + (R + 8) * Math.cos(r), y = cy + (R + 8) * Math.sin(r), isKeep = t === "Keep";
+      {stages.map(([n, t, d, ang], i) => {
+        const isKeep = t === "Keep";
         return (
-          <g key={t} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+          <g key={t} ref={el => (pills.current[i] = el)} transform={place(ang)}>
             <rect x="-86" y="-26" width="172" height="52" rx="12" fill="url(#lvpor2)" stroke="#E2D9C6" filter="url(#lvds2)" />
             {isKeep && <rect ref={keep} x="-86" y="-26" width="172" height="52" rx="12" fill={`${RED.fill}22`} stroke={RED.fill} strokeWidth="1.6" style={{ opacity: 0 }} />}
             <text x="-72" y="-3" fontFamily={SERIF} fontWeight="700" fontSize="13" fill={T.gold.ink}>{n}</text>
@@ -230,8 +234,8 @@ export function FlywheelAnim() {
 
 export function BenchAnim() {
   const ref = useRef(null);
-  /* hub to bench takes a third of the old time (2 Dec 2026). 0 hub and spoke · 1 re-forming · 2 the bench · 3 back */
-  const step = useSequence(ref, [1000, 700, 3600, 900]);
+  /* hub holds 2.5s, then reaches the bench fast (2 Dec 2026). 0 hub and spoke · 1 re-forming · 2 the bench · 3 back */
+  const step = useSequence(ref, [2500, 700, 3600, 900]);
   const bench = step === 1 || step === 2;
   const hub = { x: 320, y: 220 }, top = { x: 320, y: 88 };
   const ring = Array.from({ length: 9 }, (_, i) => { const a = (i * 2 * Math.PI) / 9 - Math.PI / 2; return { x: hub.x + 168 * Math.cos(a), y: hub.y + 140 * Math.sin(a) }; });
@@ -276,40 +280,64 @@ export function BenchAnim() {
 /* ─────────────── RadarAnim: the 12 C's ─────────────── */
 
 export function RadarAnim() {
-  const ref = useRef(null), poly = useRef(null);
+  const ref = useRef(null), poly = useRef(null), dots = useRef([]);
   const inView = useInView(ref);
   const names = ["Consumption", "Collateral", "Cost of Switching", "Choice", "Control of Payments", "Customization", "Compounding Value", "Coordination", "Cadence", "Cause", "Community", "Contracts"];
-  const scores = [4, 2, 3, 3, 5, 2, 4, 3, 5, 3, 4, 3];
+  /* Five sample owners. The shape morphs quickly from one to the next and loops,
+     marking each one's lowest C's in red. */
+  const SETS = [
+    [4, 2, 3, 3, 5, 2, 4, 3, 5, 3, 4, 3],
+    [5, 4, 2, 4, 3, 4, 2, 5, 4, 3, 5, 4],
+    [3, 5, 4, 2, 4, 5, 3, 4, 2, 5, 3, 5],
+    [2, 3, 5, 5, 4, 3, 5, 2, 3, 4, 4, 2],
+    [5, 3, 4, 4, 2, 4, 4, 3, 5, 2, 5, 3],
+  ];
   const cx = 320, cy = 215, R = 150;
   const pt = (i, v) => { const a = (i * 2 * Math.PI) / 12 - Math.PI / 2; return [cx + (R * v / 6) * Math.cos(a), cy + (R * v / 6) * Math.sin(a)]; };
-  const [phase, setPhase] = useState(reduced() ? 2 : 0);   /* 0 drawing · 1 drawn · 2 lows marked */
+  const [view, setView] = useState({ k: 0, marked: !!reduced() });
+  const paint = (vals) => {
+    poly.current?.setAttribute("points", vals.map((s, i) => pt(i, s).map(v => v.toFixed(1)).join(",")).join(" "));
+    vals.forEach((s, i) => { const el = dots.current[i]; if (!el) return; const [x, y] = pt(i, s); el.setAttribute("cx", x.toFixed(1)); el.setAttribute("cy", y.toFixed(1)); });
+  };
   useEffect(() => {
     if (!inView || reduced()) return;
-    let raf, t0 = performance.now(), timers = [];
-    const draw = (t) => {
-      const p = Math.min(1, (t - t0) / 1800), e = 1 - Math.pow(1 - p, 3);
-      poly.current?.setAttribute("points", scores.map((s, i) => pt(i, s * e).map(v => v.toFixed(1)).join(",")).join(" "));
-      if (p < 1) raf = requestAnimationFrame(draw);
-      else { setPhase(1); timers.push(setTimeout(() => setPhase(2), 700)); timers.push(setTimeout(() => { setPhase(0); t0 = performance.now(); raf = requestAnimationFrame(draw); }, 6500)); }
+    let raf, timer, from = SETS[0].map(() => 0), k = 0, alive = true;
+    const morph = (to, ms, done) => {
+      const t0 = performance.now(), start = from.slice();
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+        from = start.map((v, i) => v + (to[i] - v) * e); paint(from);
+        if (p < 1) raf = requestAnimationFrame(step); else done();
+      };
+      raf = requestAnimationFrame(step);
     };
-    setPhase(0); raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
+    const show = () => {
+      if (!alive) return;
+      setView({ k, marked: false });
+      morph(SETS[k], k === 0 && from.every(v => v === 0) ? 1100 : 650, () => {
+        setView({ k, marked: true });
+        timer = setTimeout(() => { k = (k + 1) % SETS.length; show(); }, 1300);
+      });
+    };
+    show();
+    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(timer); };
   }, [inView]);
+  const scores = SETS[view.k], low = Math.min(...scores);
   const full = scores.map((s, i) => pt(i, s).map(v => v.toFixed(1)).join(",")).join(" ");
   return (
-    <svg ref={ref} viewBox="0 0 640 440" className="lv-svg" role="img" aria-label="A sample shape across the 12 C's of recurring revenue, with the two lowest marked">
+    <svg ref={ref} viewBox="0 0 640 440" className="lv-svg" role="img" aria-label="Sample shapes across the 12 C's of recurring revenue, each with its lowest C's marked">
       {[1, 2, 3, 4, 5, 6].map(v => <polygon key={v} points={Array.from({ length: 12 }, (_, i) => pt(i, v).join(",")).join(" ")} fill="none" stroke="#D9D0BE" strokeWidth={v === 6 ? 1.2 : 0.8} />)}
       {names.map((_, i) => { const [x, y] = pt(i, 6); return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#E2DACB" strokeWidth=".8" />; })}
       <polygon ref={poly} points={reduced() ? full : scores.map(() => `${cx},${cy}`).join(" ")} fill={`${T.gold.fill}3a`} stroke={T.gold.ink} strokeWidth="2" strokeLinejoin="round" />
-      {scores.map((s, i) => { const [x, y] = pt(i, s); const low = s === 2; return (
-        <circle key={i} cx={x} cy={y} r={low && phase === 2 ? 7 : 4} fill={low && phase === 2 ? RED.fill : T.gold.ink} stroke="#fff" strokeWidth="1.5"
-          style={{ opacity: phase >= 1 ? 1 : 0, transition: "opacity .4s ease, r .3s ease" }} /> ); })}
+      {scores.map((s, i) => { const isLow = view.marked && s === low; const [x, y] = reduced() ? pt(i, s) : [cx, cy]; return (
+        <circle key={i} ref={el => (dots.current[i] = el)} cx={x} cy={y} r={isLow ? 7 : 4} fill={isLow ? RED.fill : T.gold.ink} stroke="#fff" strokeWidth="1.5"
+          style={{ transition: "r .3s ease, fill .3s ease" }} /> ); })}
       {names.map((n, i) => {
-        const [x, y] = pt(i, 7.15), low = scores[i] === 2 && phase === 2;
+        const [x, y] = pt(i, 7.15), isLow = view.marked && scores[i] === low;
         return <text key={n} x={x} y={y + 4} textAnchor={x > cx + 10 ? "start" : x < cx - 10 ? "end" : "middle"} fontFamily={FONT} fontWeight="700" fontSize="11.5"
-          fill={low ? RED.ink : C.ink1} style={{ transition: "fill .3s ease" }}><tspan fill={low ? RED.ink : T.gold.ink} fontFamily={SERIF} fontSize="12.5">{String(i + 1).padStart(2, "0")} </tspan>{n}</text>;
+          fill={isLow ? RED.ink : C.ink1} style={{ transition: "fill .3s ease" }}><tspan fill={isLow ? RED.ink : T.gold.ink} fontFamily={SERIF} fontSize="12.5">{String(i + 1).padStart(2, "0")} </tspan>{n}</text>;
       })}
-      <text x={cx} y="434" textAnchor="middle" fontFamily={FONT} fontSize="12" fill={C.ink3}>{phase === 2 ? "Your two lowest C’s are where repeat revenue leaks." : "Each C scored 1 to 6, drawn as one shape."}</text>
+      <text x={cx} y="434" textAnchor="middle" fontFamily={FONT} fontSize="12" fill={C.ink3}>{view.marked ? "Your lowest C’s are where repeat revenue leaks." : "Each C scored 1 to 6, drawn as one shape."}</text>
     </svg>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import PageTexture from "./PageTexture.jsx";
 import { C, T, DARK, CREAM_CSS, FONTS, Arrow } from "./CreamKit.jsx";
+import BarbellMark from "./BarbellMark.jsx";
 
 /* ═══════════════════════════════════════════════════════════════════
    SITE CHROME - what every v2 site page shares (homepage, /tools, ...):
@@ -50,18 +51,18 @@ export const MENU = [
   { label: "How We Work", kind: "mega",
     pillarsTitle: "Three ways to work together",
     pillars: [
-      { title: "Clarity Partner", icon: "/icons/reinvest-harvest/c3.png", href: "/free-session",
-        d: "Someone working inside the business with you, so your constraint gets removed, not just discussed." },
-      { title: "The Virtus Collective", icon: "/icons/reinvest-harvest/c5.png", href: SKOOL, ext: true,
-        d: "Ten owners at your stage, so you keep making progress between workshops." },
-      { title: "Wealth clients", icon: "/icons/reinvest-harvest/c6.png", href: `${HOME}#office`,
-        d: "Your business, wealth and tax strategy on one aligned plan. Wealth management through a separate firm." },
+      { title: "1-on-1 Execution", icon: "/icons/reinvest-harvest/c3.png", href: "/free-session",
+        d: "Our team helps execute inside your business with you and your team, so your constraints today, next year, and beyond get removed, not just discussed." },
+      { title: "Private Owner Cohorts", icon: "/icons/reinvest-harvest/c5.png", href: SKOOL, ext: true,
+        d: "10 owners at your revenue stage, so you keep making progress between workshops solving the same problems the other owners are facing (or have already successfully solved)." },
+      { title: "Wealth Clients", icon: "/icons/reinvest-harvest/c6.png", href: `${HOME}#office`,
+        d: "Your business, wealth, and tax strategy on one aligned plan. Wealth management through a separate firm.", note: `${HOME}#notes` },
     ],
     linksTitle: "Start here",
     links: [["The Reinvest or Harvest Workshop", "/workshop-rh"], ["Book a free working session", "/free-session"],
             ["The Owner’s Office", `${HOME}#office`], ["The Owner’s Virtus Roadmap", `${HOME}#roadmap`], ["How it starts", `${HOME}#start`]],
     more: ["See how it works", `${HOME}#start`],
-    promo: { img: "/img/workshop/books-cream.webp", title: "The Reinvest or Harvest Workshop",
+    promo: { art: "fan", title: "The Reinvest or Harvest Workshop",
              d: "One afternoon, a room of owners at your stage, and a written 90-day plan you’ll actually run.", cta: "Reserve your seat", href: "/workshop-rh" } },
   { label: "Free Tools", kind: "mega",
     pillarsTitle: "By roadmap station",
@@ -82,7 +83,7 @@ export const MENU = [
             ["Systems Deep Dive", "/tools/systems", "/img/onepagers/icon-systems.png", true],
             ["The 12 C’s of Recurring Revenue", "/tools/12cs", "/img/onepagers/icon-rr.png", true]],
     more: ["View all free tools", TOOLS],
-    promo: { img: "/img/reinvest-harvest/page-06.jpg", title: "Stop splitting profit on gut feel",
+    promo: { art: "barbell", title: "Stop splitting profit on gut feel",
              d: "The Reinvest or Harvest Scorecard shows where your next dollar should go. About 7 minutes.", cta: "Take the scorecard", href: "/reinvest-harvest" } },
   { label: "Education", kind: "mega",
     pillarsTitle: "Case studies",
@@ -137,6 +138,12 @@ const Caret = ({ open }) => (
     <path d="M5 9l7 7 7-7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 
+/* Superscript 1 on a menu card (the card is itself a link, so this is a span that navigates). */
+function Note({ href, onPick }) {
+  const go = (e) => { e.preventDefault(); e.stopPropagation(); onPick && onPick(); window.location.href = href; };
+  return <span role="link" tabIndex={0} className="sc-pnote" aria-label="Note 1" onClick={go} onKeyDown={e => (e.key === "Enter" ? go(e) : null)}>1</span>;
+}
+
 function MegaPanel({ m, onPick }) {
   return (
     <div className="sc-mega-in" style={{ ...wrap }}>
@@ -149,7 +156,7 @@ function MegaPanel({ m, onPick }) {
                 <img src={p.icon} alt="" width="30" height="30" draggable="false" style={{ display: "block" }} /></span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span className="sc-ptitle">{p.title}</span>
-                <span className="sc-pdesc">{p.d}</span>
+                <span className="sc-pdesc">{p.d}{p.note && <Note href={p.note} onPick={onPick} />}</span>
               </span>
               <span className="sc-pnum" aria-hidden="true">{i + 1}</span>
             </a>
@@ -167,6 +174,10 @@ function MegaPanel({ m, onPick }) {
           <a href={m.promo.href} className="sc-promo" onClick={onPick} {...(m.promo.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
             {m.promo.art === "youtube"
               ? <span className="sc-promo-img sc-yt"><span className="sc-ytplay"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span><span className="sc-ythandle">@EdwardKriczky</span></span>
+              : m.promo.art === "barbell"
+              ? <span className="sc-promo-img sc-bb"><span className="sc-bbw" style={{ color: T.gold.fill }}>Reinvest</span><span className="sc-bbm"><BarbellMark /></span><span className="sc-bbw" style={{ color: T.green.fill }}>Harvest</span></span>
+              : m.promo.art === "fan"
+              ? <span className="sc-promo-img sc-fan">{["/img/workshop/framework.jpg", "/img/workshop/page-roadmap.jpg", "/img/workshop/page-sprint.jpg"].map((src, i) => <img key={src} src={src} alt="" className={`p${i}`} draggable="false" loading="lazy" />)}</span>
               : <span className="sc-promo-img"><img src={m.promo.img} alt="" draggable="false" loading="lazy" /></span>}
             <span className="sc-promo-title">{m.promo.title}</span>
             <span className="sc-promo-d">{m.promo.d}</span>
@@ -258,7 +269,7 @@ export function SiteNav({ current }) {
                   {(m.pillars || []).map(p => (
                     <a key={p.title} href={p.href} onClick={pick} className="sc-accp" {...(p.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                       <span className="tile" style={{ width: 38, height: 38, borderRadius: 10 }}><img src={p.icon} alt="" width="26" height="26" /></span>
-                      <span><b>{p.title}</b><span>{p.d}</span></span>
+                      <span><b>{p.title}</b><span>{p.d}{p.note && <Note href={p.note} onPick={pick} />}</span></span>
                     </a>
                   ))}
                   {m.links.map(([l, h, icon, full]) => <a key={l} href={h} onClick={pick} className={`sc-accl${icon ? " sc-ilink" : ""}`}>
@@ -283,7 +294,7 @@ export const DISCLOSURE = "Business advisory services are provided by Kriczky Vi
 
 const FOOT = [
   ["The Workshop", [["Reserve a seat", "/workshop-rh"], ["What you leave with", `${HOME}#workshop`], ["Book a free working session", "/free-session"]]],
-  ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["Clarity Partner", "/free-session"], ["The Virtus Collective", SKOOL], ["Wealth clients", `${HOME}#office`]]],
+  ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["1-on-1 Execution", "/free-session"], ["Private Owner Cohorts", SKOOL], ["Wealth Clients", `${HOME}#office`]]],
   ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/value-drivers"], ["Team Deep Dive", "/tools/team"],
                   ["Customer Deep Dive", "/tools/customers"], ["Systems Deep Dive", "/tools/systems"], ["The 12 C’s of Recurring Revenue", "/tools/12cs"]]],
   ["Education", [["About The Founder", `${HOME}#about`], ["Case studies", "/workshop-rh#stories"], ["Trainings on YouTube", YOUTUBE], ["The community on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`], ["FAQs", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
@@ -456,6 +467,20 @@ const SITE_CSS = `
     color: #0A0E14; background: radial-gradient(circle at 35% 30%, #F8ECC4 0%, ${T.gold.fill} 55%, ${T.gold.ink} 100%); box-shadow: 0 0 30px ${T.gold.fill}66; }
   .sc-ythandle { position: absolute; left: 14px; bottom: 11px; font-size: 12.5px; font-weight: 600; color: #B7BFCB; letter-spacing: .02em; }
   .sc-promo-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+  .sc-bb { display: flex !important; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
+    background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(200,162,78,.18), transparent 70%), ${DARK} !important; box-shadow: inset 0 0 0 1px rgba(200,162,78,.4); }
+  .sc-bbw { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-style: italic; font-size: 19px; white-space: nowrap; text-shadow: 0 0 12px currentColor; }
+  .sc-bbm { width: 50%; flex: 0 0 auto; display: block; }
+  .sc-fan { position: relative; background: #E9E2D4 radial-gradient(rgba(122,92,30,.14) 1px, transparent 1.4px) 0 0 / 9px 9px !important; }
+  .sc-fan img { position: absolute; top: 50%; left: 50%; width: 36% !important; height: auto !important; object-fit: contain !important; border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 12px 24px rgba(10,14,20,.22); transition: transform .45s cubic-bezier(.4,0,.2,1); }
+  .sc-fan img.p0 { transform: translate(-96%, -46%) rotate(-9deg) scale(.86); }
+  .sc-fan img.p2 { transform: translate(-4%, -46%) rotate(9deg) scale(.86); }
+  .sc-fan img.p1 { transform: translate(-50%, -44%); z-index: 2; box-shadow: 0 1px 2px rgba(10,14,20,.1), 0 14px 30px rgba(10,14,20,.26), 0 0 24px rgba(200,162,78,.3); }
+  .sc-promo:hover .sc-fan img.p0 { transform: translate(-106%, -46%) rotate(-13deg) scale(.86); }
+  .sc-promo:hover .sc-fan img.p2 { transform: translate(6%, -46%) rotate(13deg) scale(.86); }
+  .sc-pnote { font-size: .7em; font-weight: 700; vertical-align: super; line-height: 0; margin-left: 2px; color: ${T.gold.ink}; text-decoration: none; }
+  .sc-pnote:hover { text-decoration: underline; }
   .sc-promo-title { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: 23px; line-height: 1.15; color: ${C.ink1}; margin-top: 16px; }
   .sc-promo-d { font-size: 14px; line-height: 1.55; color: ${C.ink3}; margin-top: 6px; }
   .sc-promo-cta { margin-top: 16px; display: inline-flex; align-items: center; padding: 12px 22px; border-radius: 999px; font-size: 14.5px; font-weight: 700; color: ${C.ink1}; }
