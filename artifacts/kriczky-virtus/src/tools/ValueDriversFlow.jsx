@@ -543,7 +543,7 @@ function FlowBody({ door, C }) {
   }
 
   /* ═══ FLOW ═══ */
-  const btn = (label, onClick) => <HaloButton onClick={onClick} size={15} style={{ padding: "14px 28px" }}>{label}</HaloButton>;
+  const btn = (label, onClick) => <HaloButton onClick={onClick} size={16.5} style={{ padding: "14px 28px" }}>{label}</HaloButton>;
   const answered = S.type === "score" || S.type === "rate" ? scores[S.key] != null : (S.type === "choice" && S.key in answers);
   const pill = S.pillar ? PILLARS[S.pillar] : null;
   const pillTone = pill ? { ink: C.t(pill.color), fill: C.t(pill.color), tint: `${C.t(pill.color)}14` } : null;
@@ -686,7 +686,7 @@ function FlowBody({ door, C }) {
             <p style={{ fontSize: 15, lineHeight: 1.6, color: C.text2, margin: "0 0 4px" }}>
               Your zone and your full results are ready. We'll show you where you landed, then email the complete report to <b style={{ color: C.text1 }}>{contact.email}</b>.
             </p>
-            <NavRow mob={mob} onBack={back} right={<HaloButton onClick={submit} disabled={sending} size={15.5} style={{ padding: "15px 28px" }}>{sending ? "Scoring your answers…" : "Show me my zone"}</HaloButton>} />
+            <NavRow mob={mob} onBack={back} right={<HaloButton onClick={submit} disabled={sending} size={17} style={{ padding: "15px 28px" }}>{sending ? "Scoring your answers…" : "Show me my zone"}</HaloButton>} />
             <p style={{ fontSize: 11.5, lineHeight: 1.55, color: C.text4, textAlign: "center", margin: "14px 0 0" }}>
               Educational self-assessment only - a valuation estimate, not a valuation. Not individualized financial, tax, or legal advice.
             </p>

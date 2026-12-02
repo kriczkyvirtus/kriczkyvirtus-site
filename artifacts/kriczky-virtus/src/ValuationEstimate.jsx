@@ -634,9 +634,9 @@ export default function ValuationEstimate({ door = "site" }) {
               ) : <div />}
 
               {step < TOTAL_STEPS - 1 ? (
-                <HaloButton onClick={handleContinue} disabled={!canAdvance()} size={15} style={{ padding: "14px 30px" }}>Continue</HaloButton>
+                <HaloButton onClick={handleContinue} disabled={!canAdvance()} size={16.5} style={{ padding: "14px 30px" }}>Continue</HaloButton>
               ) : (
-                <HaloButton onClick={handleSubmit} disabled={!canAdvance() || submitting} size={15.5} style={{ padding: "15px 34px" }}>
+                <HaloButton onClick={handleSubmit} disabled={!canAdvance() || submitting} size={17} style={{ padding: "15px 34px" }}>
                   {submitting ? "Submitting..." : "Submit"}
                 </HaloButton>
               )}

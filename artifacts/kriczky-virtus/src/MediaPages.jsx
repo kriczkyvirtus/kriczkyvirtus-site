@@ -225,7 +225,7 @@ function RequestForm({ kind, heading, fields, button, consents = [] }) {
         style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }} />
       {state === "error" && <p role="alert" style={{ color: T.red.ink, fontSize: 14.5, fontWeight: 600, margin: "18px 0 0" }}>{err}</p>}
       <div style={{ marginTop: 24 }}>
-        <HaloButton block size={16} type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending..." : button}</HaloButton>
+        <HaloButton block size={17.5} type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending..." : button}</HaloButton>
       </div>
       <p style={{ fontSize: 12.5, lineHeight: 1.6, color: C.ink3, margin: "12px 0 0", textAlign: "center" }}>Your details go straight to Edward and are used only to reply to this request.</p>
     </form>

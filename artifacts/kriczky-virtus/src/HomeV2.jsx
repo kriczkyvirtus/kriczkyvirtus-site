@@ -3,6 +3,7 @@ import { SitePage, SiteNav, SiteFooter, wrap, SoftButton, GoldButton } from "./S
 import { TOOLS } from "./toolsData.js";
 import RoadmapSystem from "./RoadmapSystem";
 import BarbellMark from "./BarbellMark.jsx";
+import { ReportBuild, REPORTS, SystemsAnim, FlywheelAnim, BenchAnim, RadarAnim, LV_CSS } from "./LandingVisuals.jsx";
 import { WORKSHOPS } from "./workshopEvents.js";
 import { C, T, DARK, glow, CARD, KICKER, Num, HaloButton } from "./CreamKit.jsx";
 
@@ -37,8 +38,29 @@ import { C, T, DARK, glow, CARD, KICKER, Num, HaloButton } from "./CreamKit.jsx"
 
 const PLACEHOLDERS = true;
 
-/* Google Business Profile. rating e.g. 5.0, count e.g. 23, url = the "read reviews" link. */
+/* Google Business Profile. The live numbers and reviews come from /api/google-reviews
+   (Places API, refreshed daily). These values are only the fallback if that is not set up. */
 const GOOGLE = { rating: null, count: null, url: null };
+
+/* Live Google reviews never show if they mention the wealth side (SEC marketing rule),
+   or if the reviewer's name is listed here. */
+const REVIEW_HIDE_NAMES = [];
+const WEALTH_WORDS = /wealth management|financial advis|investment|portfolio|retirement|kriczky wealth|\bKWM\b/i;
+
+function useGoogleProfile(demo) {
+  const [live, setLive] = useState(null);
+  useEffect(() => {
+    if (demo) return;
+    let gone = false;
+    fetch("/api/google-reviews").then(r => (r.ok ? r.json() : null))
+      .then(j => { if (!gone && j && j.configured && !j.error) setLive(j); }).catch(() => {});
+    return () => { gone = true; };
+  }, []);
+  if (demo) return { ...GOOGLE, ...demo, reviews: demo.reviews || [] };
+  if (live && live.count) return live;
+  return { ...GOOGLE, reviews: [] };
+}
+const reviewsLabel = (n) => `${n} review${n === 1 ? "" : "s"}`;
 
 /* The workshop film. src: a YouTube/Vimeo embed URL or an .mp4; poster: a still. */
 const VSL = { src: null, poster: null };
@@ -129,12 +151,12 @@ const PAINS = [
 ];
 
 const TOOL_ORDER = [
-  ["rh", "Free · about 7 minutes", "Get your free scorecard"],
-  ["vd", "Free · scored report", "Score your drivers"],
-  ["team", "Free deep dive", "Start the deep dive"],
-  ["customers", "Free deep dive", "Start the deep dive"],
-  ["systems", "Free deep dive", "Start the deep dive"],
-  ["rr", "Free · 12 C’s scored", "Score your 12 C’s"],
+  ["rh", "Get your free scorecard"],
+  ["vd", "Score your drivers"],
+  ["team", "Start the deep dive"],
+  ["customers", "Start the deep dive"],
+  ["systems", "Start the deep dive"],
+  ["rr", "Score your 12 C’s"],
 ];
 
 /* The top third of each tool card: the diagram from that tool's one-pager.
@@ -144,30 +166,56 @@ const VISUAL = {
   team: "/img/onepagers/visual-team.webp", rr: "/img/onepagers/visual-rr.webp",
 };
 
-/* One free-tool card: the visual, the tag, the pain-first headline, the "So..." line, a button.
-   Used by the rolling tools row and at the end of the pain wall. */
-function ToolCard({ id, tag, cta, hidden, className = "" }) {
+/* One free-tool card: the visual, the tool's name beside its tile, the pain-first headline,
+   the "So..." line, FREE, a button. On hover (mouse only) the visual plays the same animation
+   as the tool's own page. Used by the rolling tools row and at the end of the pain wall. */
+const ANIM = { team: BenchAnim, customers: FlywheelAnim, systems: SystemsAnim, rr: RadarAnim };
+const canPlay = () => typeof window !== "undefined" && window.matchMedia
+  && window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* The Value Drivers report building itself, shrunk to fit the card's visual box. */
+function MiniReport() {
+  const box = useRef(null), inner = useRef(null);
+  useEffect(() => {
+    const b = box.current, i = inner.current; if (!b || !i) return;
+    const fit = () => { const k = Math.min((b.clientHeight - 16) / i.offsetHeight, (b.clientWidth - 24) / i.offsetWidth, 1); i.style.transform = `scale(${k})`; };
+    fit(); const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null; ro && ro.observe(b); return () => ro && ro.disconnect();
+  }, []);
+  return <div ref={box} className="hv-minirep"><div ref={inner} className="hv-minirep-in"><ReportBuild data={REPORTS.vd} /></div></div>;
+}
+
+function ToolCard({ id, cta, hidden, className = "" }) {
   const t = TOOLS[id];
+  const [play, setPlay] = useState(false);
+  const Anim = ANIM[id];
+  const hasAnim = Anim || id === "vd";
   return (
-    <div className={`hv-tool ${className}`} aria-hidden={hidden ? "true" : undefined}>
+    <div className={`hv-tool ${className}${play ? " playing" : ""}`} aria-hidden={hidden ? "true" : undefined}
+      onMouseEnter={() => { if (canPlay()) setPlay(true); }} onMouseLeave={() => setPlay(false)}>
       {id === "rh"
         ? <div className="hv-toolshot hv-toolbb">
-            <span className="hv-bbword" style={{ color: T.gold.fill }}>Reinvest</span>
+            <span className="hv-bbword w0" style={{ color: T.gold.fill }}>Reinvest</span>
             <div className="hv-bbmark"><BarbellMark /></div>
-            <span className="hv-bbword" style={{ color: T.green.fill }}>Harvest</span>
+            <span className="hv-bbword w1" style={{ color: T.green.fill }}>Harvest</span>
           </div>
-        : VISUAL[id]
-          ? <div className="hv-toolshot hv-toolop"><img src={VISUAL[id]} alt="" loading="lazy" draggable="false" /></div>
-          : <div className="hv-toolshot"><img src={t.pages[0].src} alt="" loading="lazy" draggable="false" /></div>}
+        : <div className={`hv-toolshot${VISUAL[id] ? " hv-toolop" : ""}`}>
+            <img src={VISUAL[id] || t.pages[0].src} alt="" loading="lazy" draggable="false" />
+            {hasAnim && <div className={`hv-anim${play ? " on" : ""}`} aria-hidden="true">
+              {play && (Anim ? <Anim /> : <MiniReport />)}
+            </div>}
+          </div>}
       <div className="hv-toolbody">
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <div className="hv-toolhead">
           <Tile src={t.icon} size={76} />
-          <div className="hv-tooltag">{tag}</div>
+          <div className="hv-toolname">{t.name}</div>
         </div>
-        <div className="hv-toolname">{t.name}</div>
         <div className="hv-toolq">{t.q}</div>
         <p className="hv-toolso">{t.so}</p>
-        <div style={{ marginTop: "auto" }}><SoftButton href={t.page} small block>{cta}</SoftButton></div>
+        <div style={{ marginTop: "auto" }}>
+          <div className="hv-free">Free</div>
+          <SoftButton href={t.page} small block>{cta}</SoftButton>
+        </div>
       </div>
     </div>
   );
@@ -212,7 +260,8 @@ const FAQ = [
 
 /* ═══════════════════ PAGE ═══════════════════ */
 
-export default function HomeV2() {
+export default function HomeV2({ demoGoogle = null }) {
+  const G = useGoogleProfile(demoGoogle);
   const next = nextWorkshop();
   const [openQ, setOpenQ] = useState(null);
   const painRef = useRef(null);
@@ -239,26 +288,29 @@ export default function HomeV2() {
   };
   const toWorkshop = (e) => { e.preventDefault(); window.location.href = "/workshop-rh"; };
 
-  const hasGoogle = GOOGLE.rating && GOOGLE.count;
+  const hasGoogle = !!(G.rating && G.count);
+  const liveReviews = (G.reviews || []).filter(r => r.stars >= 4 && !WEALTH_WORDS.test(r.text) && !REVIEW_HIDE_NAMES.includes(r.name));
+  const allReviews = [...REVIEWS, ...liveReviews];
   const vslEmbed = VSL.src && /youtube|vimeo/.test(VSL.src);
 
   /* the proof wall: real items first, then (review build only) the empty slots */
   const wall = [
     { kind: "quote" },
-    ...REVIEWS.map(r => ({ kind: "review", r })),
+    ...allReviews.map(r => ({ kind: "review", r })),
     ...VIDEO_TESTIMONIALS.map(v => ({ kind: "video", v })),
     ...WORKSHOP_PHOTOS.map(p => ({ kind: "photo", p })),
   ];
   if (PLACEHOLDERS) {
     const fill = [["photo", "4 / 3"], ["review"], ["video", "9 / 13"], ["review"], ["photo", "1 / 1"], ["review"], ["photo", "16 / 10"]];
     fill.forEach(([kind, ar]) => {
-      const have = kind === "review" ? REVIEWS.length : kind === "video" ? VIDEO_TESTIMONIALS.length : WORKSHOP_PHOTOS.length;
+      const have = kind === "review" ? allReviews.length : kind === "video" ? VIDEO_TESTIMONIALS.length : WORKSHOP_PHOTOS.length;
       if (!have) wall.push({ kind: `slot-${kind}`, ar });
     });
   }
 
   return (
-    <SitePage css={CSS}>
+    <SitePage css={CSS + LV_CSS}>
+      {demoGoogle && <div className="hv-demo">Preview: sample numbers ({demoGoogle.count} five-star Google reviews). Not live.</div>}
       <SiteNav />
 
       {/* ── HERO ── */}
@@ -271,7 +323,7 @@ export default function HomeV2() {
               We build all three into an aligned plan.<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
             </p>
             <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 28 }}>
-              <HaloButton href="/workshop-rh" size={16.5} className="hv-herobtn" style={{ padding: "20px 30px" }}>Reserve a workshop seat</HaloButton>
+              <HaloButton href="/workshop-rh" size={18} className="hv-herobtn" style={{ padding: "20px 30px" }}>Reserve a workshop seat</HaloButton>
               <GoldButton href="/reinvest-harvest" className="hv-herobtn">Get Your Free Reinvest or Harvest Scorecard</GoldButton>
             </div>
             <div className="hv-nextpill">
@@ -287,9 +339,9 @@ export default function HomeV2() {
       {(hasGoogle || PLACEHOLDERS) && <div className="hv-strip">
         <div style={{ ...wrap, display: "flex", alignItems: "center", justifyContent: "center", gap: "14px 40px", flexWrap: "wrap" }}>
           {hasGoogle ? (
-            <a href={GOOGLE.url || "#proof"} className="hv-rating" target={GOOGLE.url ? "_blank" : undefined} rel="noopener noreferrer">
-              <Stars n={Math.round(GOOGLE.rating)} size={18} />
-              <b>{GOOGLE.rating.toFixed(1)}</b><span>on Google &middot; {GOOGLE.count} reviews</span>
+            <a href={G.url || "#proof"} className="hv-rating" target={G.url ? "_blank" : undefined} rel="noopener noreferrer">
+              <Stars n={Math.round(G.rating)} size={18} />
+              <b>{G.rating.toFixed(1)}</b><span>on Google &middot; {reviewsLabel(G.count)}</span>
             </a>
           ) : PLACEHOLDERS ? (
             <span className="hv-rating hv-rating-slot"><Stars n={0} size={18} /><span>Google rating and review count appear here once reviews are in</span></span>
@@ -367,7 +419,7 @@ export default function HomeV2() {
             </div>
           ))}
           <div style={{ gridRow: "1 / span 2", gridColumn: 7, display: "flex" }}>
-            <ToolCard id="rh" tag="Free · about 7 minutes" cta="Get your free scorecard" className="hv-painend" />
+            <ToolCard id="rh" cta="Get your free scorecard" className="hv-painend" />
           </div>
         </div>
       </Sec>
@@ -382,9 +434,9 @@ export default function HomeV2() {
             <div className="hv-roll" ref={rollRef} onMouseEnter={() => setRollHeld(true)} onMouseLeave={() => setRollHeld(false)}
               onFocus={() => setRollHeld(true)} onBlur={() => setRollHeld(false)}>
               <div className={`hv-rolltrack${rollHeld ? " held" : ""}`}>
-                {[0, 1].map(copy => TOOL_ORDER.map(([id, tag, cta]) => {
+                {[0, 1].map(copy => TOOL_ORDER.map(([id, cta]) => {
                   return (
-                    <ToolCard key={`${copy}-${id}`} id={id} tag={tag} cta={cta} hidden={copy === 1} />
+                    <ToolCard key={`${copy}-${id}`} id={id} cta={cta} hidden={copy === 1} />
                   );
                 }))}
               </div>
@@ -405,7 +457,7 @@ export default function HomeV2() {
                 <div style={{ ...H3, fontSize: "clamp(30px,1.9vw,36px)", lineHeight: 1.1, marginBottom: 10 }}>Stop splitting profit on gut feel. <span style={EM}>Leave with a plan.</span></div>
                 <p className="hv-toolso" style={{ fontStyle: "normal", color: C.ink2 }}>One afternoon on your own numbers, alongside owners at your stage. So next quarter goes to the moves that matter, not the loudest fire.</p>
                 <ul style={{ listStyle: "none", margin: "0 0 20px", padding: 0 }}>{LEAVE_WITH.map(([t]) => <Tick key={t}>{t}</Tick>)}</ul>
-                <HaloButton href="/workshop-rh" block size={16}>Reserve your seat</HaloButton>
+                <HaloButton href="/workshop-rh" block size={17.5}>Reserve your seat</HaloButton>
               </div>
               <GoldButton href="/free-session" block>Book a Free Working Session Call</GoldButton>
             </div>
@@ -417,13 +469,13 @@ export default function HomeV2() {
       <Sec id="proof" style={{ paddingTop: 0 }}>
         <div style={wrap}>
           <Head kicker="Don’t take our word for it" center maxW={1600} subW="66em"
-            sub="Every review, video and photo here comes from owners who’ve been to a workshop, joined us at an in-person event, or worked hands-on, one-on-one with our team. Shared exactly as they came in.">
-            Owners and Businesses <span style={EM}>Who We&rsquo;ve Helped</span>
+            sub="Every review, video and photo here comes from owners and their team members who’ve been to a workshop, joined us at an in-person event, or worked hands-on, one-on-one with our team. Shared exactly as they came in.">
+            Owners, Teams and Businesses <span style={EM}>We&rsquo;ve Helped</span>
           </Head>
           {(hasGoogle || PLACEHOLDERS) && (
             <div style={{ display: "flex", justifyContent: "center", marginTop: 22 }}>
               {hasGoogle
-                ? <span className="hv-rating"><Stars n={Math.round(GOOGLE.rating)} size={18} /><b>{GOOGLE.rating.toFixed(1)}</b><span>on Google &middot; {GOOGLE.count} reviews</span></span>
+                ? <a href={G.url || "#proof"} target={G.url ? "_blank" : undefined} rel="noopener noreferrer" className="hv-rating"><Stars n={Math.round(G.rating)} size={18} /><b>{G.rating.toFixed(1)}</b><span>on Google &middot; {reviewsLabel(G.count)}</span></a>
                 : <span className="hv-rating hv-rating-slot"><Stars n={0} size={18} /><span>Google rating appears here</span></span>}
             </div>
           )}
@@ -442,9 +494,14 @@ export default function HomeV2() {
               if (item.kind === "review") { const r = item.r; return (
                 <figure key={`r${k}`} className="hv-brick" style={{ ...CARD, margin: 0, padding: "22px 24px" }}>
                   <Stars n={r.stars || 5} size={15} />
-                  <blockquote style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.65, color: C.ink2 }}>{r.text}</blockquote>
-                  <figcaption style={{ marginTop: 12, fontSize: 13.5, fontWeight: 700, color: C.ink1 }}>{r.name}
-                    <span style={{ display: "block", fontWeight: 500, color: C.ink3, marginTop: 2 }}>Verified Google review{r.industry ? ` · ${r.industry}` : ""}</span></figcaption>
+                  <blockquote style={{ margin: "10px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1, whiteSpace: "pre-line" }}>&ldquo;{r.text}&rdquo;</blockquote>
+                  <figcaption style={{ marginTop: 12, fontSize: 13.5, fontWeight: 700, color: C.ink1 }}>
+                    {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{r.name}</a> : r.name}
+                    <span style={{ display: "block", fontWeight: 500, color: C.ink3, marginTop: 2 }}>
+                      {r.source === "google"
+                        ? <a href={r.url || G.url || "#"} target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Posted on Google{r.when ? ` · ${r.when}` : ""}</a>
+                        : <>Verified Google review{r.industry ? ` · ${r.industry}` : ""}</>}
+                    </span></figcaption>
                 </figure>); }
               if (item.kind === "video") { const v = item.v; return (
                 <a key={`v${k}`} href={v.src} target="_blank" rel="noopener noreferrer" className="hv-brick hv-vid" style={{ backgroundImage: v.poster ? `url(${v.poster})` : undefined }}>
@@ -480,7 +537,7 @@ export default function HomeV2() {
                 </button>
                 <div className="hv-faqa"><div><div style={{ padding: "0 24px 24px" }}>
                   <p style={{ ...P, margin: "0 0 18px" }}>{a}</p>
-                  {cta && (cta.dark ? <HaloButton href={cta.href} size={15.5} style={{ padding: "15px 26px" }}>{cta.label}</HaloButton>
+                  {cta && (cta.dark ? <HaloButton href={cta.href} size={17} style={{ padding: "15px 26px" }}>{cta.label}</HaloButton>
                                     : <GoldButton href={cta.href} small>{cta.label}</GoldButton>)}
                 </div></div></div>
               </div>
@@ -575,8 +632,9 @@ const CSS = `
   .hv-painend .hv-bbmark { width: 46%; } .hv-painend .hv-bbword { font-size: 19px; }
   .hv-painend .hv-toolbody { padding: 16px 20px 20px; }
   .hv-painend .tile { width: 44px !important; height: 44px !important; border-radius: 12px !important; }
-  .hv-painend .hv-tooltag { font-size: 12px; } .hv-painend .hv-toolname { font-size: 14px; margin: 10px 0 2px; }
-  .hv-painend .hv-toolq { font-size: clamp(22px,1.4vw,27px); } .hv-painend .hv-toolso { font-size: 15.5px; margin: 6px 0 14px; }
+  .hv-painend .hv-toolhead { gap: 12px; margin-bottom: 10px; } .hv-painend .hv-toolname { font-size: 15px; }
+  .hv-painend .hv-toolq { font-size: clamp(22px,1.4vw,27px); } .hv-painend .hv-toolso { font-size: 12.5px; margin: 6px 0 12px; }
+  .hv-painend .hv-free { font-size: 24px; margin-bottom: 6px; }
   .hv-paint { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(23px,2.1vw,27px); line-height: 1.18; color: ${C.ink1}; margin: 20px 0 0; text-wrap: pretty; }
   .hv-paint span { color: ${T.red.ink}; font-style: italic; }
 
@@ -590,7 +648,7 @@ const CSS = `
   @media (min-width: 981px) and (max-width: 1640px) {
     .hv-split { gap: 40px !important; }
     .hv-heroright { width: 41% !important; }
-    .hv-herobtn { font-size: 15px !important; padding: 17px 24px !important; }
+    .hv-herobtn { font-size: 16px !important; padding: 17px 24px !important; }
   }
   .hv-nextpill { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 10px 18px 10px 14px; border-radius: 999px; background: #FFFFFF;
     border: 1px solid ${T.gold.fill}99; box-shadow: 0 0 18px ${T.gold.fill}26, 0 6px 16px rgba(10,14,20,.07); font-size: 14.5px; font-weight: 500; color: ${C.ink1}; line-height: 1.35; }
@@ -618,9 +676,28 @@ const CSS = `
   .hv-bblab { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
   .hv-toolbody { padding: 20px 24px 24px; display: flex; flex-direction: column; flex: 1 1 auto; }
   .hv-tooltag { font-size: clamp(15px,1.1vw,21px); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: ${T.gold.ink}; line-height: 1.2; }
-  .hv-toolname { font-size: clamp(18px,1.35vw,26px); font-weight: 700; color: ${C.ink3}; margin: 16px 0 6px; line-height: 1.25; }
+  .hv-toolname { font-size: clamp(18px,1.35vw,26px); font-weight: 700; color: ${T.gold.ink}; line-height: 1.2; text-wrap: balance; }
+  .hv-demo { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 90; padding: 10px 18px; border-radius: 999px; background: #0A0E14; color: ${T.gold.fill};
+    font: 700 13px/1.3 'DM Sans',sans-serif; letter-spacing: .04em; box-shadow: 0 8px 24px rgba(10,14,20,.3); white-space: nowrap; }
+  .hv-toolhead { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  @media (max-width: 600px) { .hv-toolhead { gap: 12px; } .hv-toolhead .tile { width: 50px !important; height: 50px !important; border-radius: 14px !important; } .hv-toolname { font-size: 16px; } }
+  .hv-free { font-family: 'DM Sans',sans-serif; font-weight: 800; font-size: clamp(34px,2.3vw,46px); line-height: 1; letter-spacing: .1em; text-transform: uppercase;
+    color: ${T.green.ink}; text-shadow: 0 0 18px ${T.green.fill}55; margin: 0 0 12px; }
+  /* hover: the tool's own page animation plays over its visual */
+  .hv-anim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 10px 14px; opacity: 0; pointer-events: none;
+    background: #F2EEE6 radial-gradient(rgba(122,92,30,.12) 1px, transparent 1.4px) 0 0 / 9px 9px; transition: opacity .35s ease; }
+  .hv-anim.on { opacity: 1; }
+  .hv-anim .lv-svg { width: 100%; height: 100%; }
+  .hv-minirep { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; overflow: hidden; }
+  .hv-minirep-in { width: 460px; flex: 0 0 auto; transform-origin: top center; }
+  @keyframes hv-rock { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+  @keyframes hv-glow0 { 0%, 50%, 100% { opacity: .55; } 25% { opacity: 1; text-shadow: 0 0 22px currentColor; } }
+  @keyframes hv-glow1 { 0%, 50%, 100% { opacity: .55; } 75% { opacity: 1; text-shadow: 0 0 22px currentColor; } }
+  .hv-tool.playing .hv-bbmark { animation: hv-rock 3.6s ease-in-out infinite; }
+  .hv-tool.playing .hv-bbword.w0 { animation: hv-glow0 3.6s ease-in-out infinite; }
+  .hv-tool.playing .hv-bbword.w1 { animation: hv-glow1 3.6s ease-in-out infinite; }
   .hv-toolq { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(30px,1.9vw,36px); line-height: 1.15; color: ${C.ink1}; text-wrap: balance; }
-  .hv-toolso { font-size: clamp(20px,1.6vw,32px); line-height: 1.4; color: ${T.gold.ink}; font-style: italic; margin: 10px 0 20px; }
+  .hv-toolso { font-size: clamp(16px,1.28vw,25.6px); line-height: 1.4; color: ${T.gold.ink}; font-style: italic; margin: 10px 0 20px; }
   .hv-wsside { display: flex; flex-direction: column; gap: 14px; }
   .hv-wscard { ${''}background: linear-gradient(180deg,#FFFEFB 0%,#F7F1E4 100%); border: 1px solid ${T.gold.fill}88; border-radius: 20px; padding: 22px 24px 24px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 30px ${T.gold.fill}26, 0 16px 34px rgba(10,14,20,.1); scroll-margin-top: 90px; }
@@ -713,3 +790,6 @@ const CSS = `
     .hv-pain { min-height: 210px; }
   }
 `;
+
+/* Review preview: the page as it would look with 15 five-star Google reviews. */
+export const HomeV2Demo15 = () => <HomeV2 demoGoogle={{ rating: 5, count: 15 }} />;

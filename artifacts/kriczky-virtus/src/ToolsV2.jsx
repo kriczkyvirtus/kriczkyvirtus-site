@@ -212,7 +212,7 @@ export default function ToolsV2() {
                   <div style={{ ...H3, fontSize: 24 }}>{picked.q}</div>
                   <p style={{ ...P, fontSize: 14.5, marginTop: 4 }}>{picked.d}</p>
                 </div>
-                <HaloButton href={picked.href} size={15} style={{ padding: "15px 26px", flex: "0 0 auto" }}>Start</HaloButton>
+                <HaloButton href={picked.href} size={16.5} style={{ padding: "15px 26px", flex: "0 0 auto" }}>Start</HaloButton>
               </div>
             ) : (
               <p style={{ fontSize: 14, color: C.ink4, textAlign: "center", margin: 0, padding: "18px 0" }}>Your match shows here.</p>

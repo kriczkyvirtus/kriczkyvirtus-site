@@ -250,7 +250,7 @@ const ApplicationForm = () => {
 
       {error && <p style={{ fontSize: 13, color: T.red.ink, margin: "0 0 14px" }}>{error}</p>}
 
-      <HaloButton onClick={submit} disabled={sending} block size={16} style={{ marginTop: 6 }}>
+      <HaloButton onClick={submit} disabled={sending} block size={17.5} style={{ marginTop: 6 }}>
         {sending ? "Sending…" : "Apply for a seat"}
       </HaloButton>
       <p style={{ fontSize: 12.5, color: C.ink3, textAlign: "center", margin: "14px 0 0" }}>

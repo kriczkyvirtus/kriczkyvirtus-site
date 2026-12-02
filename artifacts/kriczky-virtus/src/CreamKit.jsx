@@ -54,8 +54,8 @@ export const CREAM_CSS = `
     background: linear-gradient(180deg,#FFFEFB 0%,#F3ECDF 100%); border: 1px solid #E6DFD1; }
 
   /* the dark button: gold halo, lift and a quick shine */
-  /* every CTA button reads in Title Case (1 Dec 2026) */
-  .cta, .pbtn { text-transform: capitalize; }
+  /* every CTA button reads in ALL CAPS, a size up (2 Dec 2026) */
+  .cta, .pbtn { text-transform: uppercase; letter-spacing: .06em !important; }
   .cta { position: relative; overflow: hidden; isolation: isolate; transition: box-shadow .3s ease, transform .3s ease;
     box-shadow: 0 0 0 1px rgba(200,162,78,.55), 0 0 20px rgba(200,162,78,.55), 0 0 52px rgba(200,162,78,.34), 0 10px 24px rgba(10,14,20,.18); }
   .cta::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: -75%; width: 55%; pointer-events: none; opacity: 0;
@@ -136,7 +136,7 @@ export const Arrow = ({ size = 18 }) => (
 
 /* The house primary button: dark pill, gold label, gold halo, shine on hover.
    Renders an <a> with href, or a <button> without one. */
-export const HaloButton = ({ href, children, size = 17, block = false, arrow = true, style, className = "", ...rest }) => {
+export const HaloButton = ({ href, children, size = 19, block = false, arrow = true, style, className = "", ...rest }) => {
   const Tag = href ? "a" : "button";
   return (
     <Tag href={href} {...rest} className={`cta${rest.disabled ? " off" : ""}${className ? ` ${className}` : ""}`}

@@ -113,8 +113,8 @@ export const GoldButton = ({ href, children, block, small, arrow = true, style2,
   const Tag = href ? "a" : "button";
   return (
     <Tag href={href} {...rest} className={`cta kvgold${className ? ` ${className}` : ""}`} style={{ display: block ? "flex" : "inline-flex", width: block ? "100%" : undefined, alignItems: "center", justifyContent: "center",
-      padding: small ? "16px 26px" : "18px 32px", borderRadius: 999, fontSize: small ? 15.5 : 16, fontWeight: 700, letterSpacing: ".02em", textDecoration: "none", color: C.ink1,
-      textAlign: "center", lineHeight: 1.25, cursor: "pointer", fontFamily: "'DM Sans',sans-serif", ...(style2 ? { marginTop: 18, padding: "12px 22px", fontSize: 14.5 } : {}) }}>
+      padding: small ? "16px 26px" : "18px 32px", borderRadius: 999, fontSize: small ? 17 : 18, fontWeight: 700, letterSpacing: ".02em", textDecoration: "none", color: C.ink1,
+      textAlign: "center", lineHeight: 1.25, cursor: "pointer", fontFamily: "'DM Sans',sans-serif", ...(style2 ? { marginTop: 18, padding: "12px 22px", fontSize: 16 } : {}) }}>
       <span>{children}</span>{arrow && <Arrow size={small ? 16 : 17} />}
     </Tag>
   );

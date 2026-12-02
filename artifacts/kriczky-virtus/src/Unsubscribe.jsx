@@ -55,7 +55,7 @@ export default function Unsubscribe() {
             <h1 style={H}>Unsubscribe</h1>
             <p style={P}>Are you sure you want to unsubscribe?</p>
             {email ? <p style={EMAIL}>{email}</p> : <div style={{ height: 18 }} />}
-            <HaloButton onClick={handleUnsubscribe} arrow={false} size={15}>Confirm Unsubscribe</HaloButton>
+            <HaloButton onClick={handleUnsubscribe} arrow={false} size={16.5}>Confirm Unsubscribe</HaloButton>
             <p style={{ fontSize: 12.5, color: C.ink3, marginTop: 22, lineHeight: 1.5 }}>
               Changed your mind?{" "}
               <a href="https://www.kriczkyvirtus.com" style={{ color: T.gold.ink, fontWeight: 600, textDecoration: "none" }}>

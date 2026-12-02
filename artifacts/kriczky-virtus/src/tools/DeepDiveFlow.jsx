@@ -258,7 +258,7 @@ export default function DeepDiveFlow({ flow }) {
               <button className="pbtn" onClick={() => go(step - 1)} style={{ padding: "12px 22px", borderRadius: 999, fontSize: 14, fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}>Back</button>
               {dim
                 ? (scores[dim.key] ? <HaloButton onClick={() => go(step + 1)} size={15} style={{ padding: "13px 28px" }}>Next</HaloButton> : <span />)
-                : <HaloButton onClick={submit} size={15.5} style={{ padding: "15px 30px" }}>See my results</HaloButton>}
+                : <HaloButton onClick={submit} size={17} style={{ padding: "15px 30px" }}>See my results</HaloButton>}
             </div>
           )}
         </div>

@@ -393,7 +393,7 @@ export default function ReinvestHarvestFlow({ door = "site" }) {
   const shell = { background: C.bgDeep, minHeight: "100vh", fontFamily: "'DM Sans',sans-serif", color: C.text1, position: "relative", isolation: "isolate" };
   const wrap = { maxWidth: 620, margin: "0 auto", padding: "0 20px 60px" };
   const ALPHA = "ABCDEFGH";
-  const btn = (label, onClick, extra = {}) => <HaloButton onClick={onClick} size={15} style={{ padding: "14px 28px", ...extra }}>{label}</HaloButton>;
+  const btn = (label, onClick, extra = {}) => <HaloButton onClick={onClick} size={16.5} style={{ padding: "14px 28px", ...extra }}>{label}</HaloButton>;
   const answered = S.type === "score" ? scores[S.key] != null : (S.type === "choice" && S.key in answers);
 
   /* ═══ TEASER ═══ */
@@ -546,7 +546,7 @@ export default function ReinvestHarvestFlow({ door = "site" }) {
             <p style={{ fontSize: 15, lineHeight: 1.6, color: C.text2, margin: "0 0 4px" }}>
               Your position and your full scorecard are ready. We'll show you where you landed, then email the complete report to <b style={{ color: C.text1 }}>{contact.email}</b>.
             </p>
-            <NavRow mob={mob} onBack={back} right={<HaloButton onClick={submit} disabled={sending} size={15.5} style={{ padding: "15px 28px" }}>{sending ? "Scoring your answers…" : "Show me my position"}</HaloButton>} />
+            <NavRow mob={mob} onBack={back} right={<HaloButton onClick={submit} disabled={sending} size={17} style={{ padding: "15px 28px" }}>{sending ? "Scoring your answers…" : "Show me my position"}</HaloButton>} />
             <p style={{ fontSize: 11.5, lineHeight: 1.55, color: C.text4, textAlign: "center", margin: "14px 0 0" }}>
               Educational self-assessment only. Not individualized financial, tax, or legal advice.
             </p>

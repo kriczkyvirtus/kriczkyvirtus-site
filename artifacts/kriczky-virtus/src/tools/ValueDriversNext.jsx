@@ -441,7 +441,7 @@ function NextBody({ door = "site", report = null, token = null, C }) {
               </div>
             ) : (
               <div style={{ marginTop: 26 }}>
-                <HaloButton href={SKOOL_COLLECTIVE} target="_blank" rel="noopener noreferrer" block size={16.5}>{offer.cta}</HaloButton>
+                <HaloButton href={SKOOL_COLLECTIVE} target="_blank" rel="noopener noreferrer" block size={18}>{offer.cta}</HaloButton>
               </div>
             )}
           </div>
