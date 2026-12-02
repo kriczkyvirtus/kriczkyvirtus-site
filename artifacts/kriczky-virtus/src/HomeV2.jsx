@@ -67,7 +67,10 @@ const VSL = { src: null, poster: null };
 
 /* Verbatim Google reviews, business side only.
    { name: "Phil C.", business: "Clean Peak Landscaping", industry: "Landscaping", text: "…", stars: 5, url: "…" } */
-const REVIEWS = [];
+const REVIEWS = [
+  { name: "Arman A.", industry: "Marketing agency", stars: 5, when: "Dec 2026",
+    text: "Edward and I share a client in common, where he is an advisor and we are a marketing agency to the same client. The depth of knowledge that Edward provides for this client and his expertise helps us provide better outcomes for our client.\n\nSo much so that it lead me to engage in his services, because every business owner deserves an advisor that is looking out for your best interests for the next 10 to 20+ years in business and actively helping them in their growth." },
+];
 
 /* { name, business, industry, poster: "/img/…jpg", src: "embed or .mp4 URL" } */
 const VIDEO_TESTIMONIALS = [];
@@ -289,7 +292,8 @@ export default function HomeV2({ demoGoogle = null }) {
   const toWorkshop = (e) => { e.preventDefault(); window.location.href = "/workshop-rh"; };
 
   const hasGoogle = !!(G.rating && G.count);
-  const liveReviews = (G.reviews || []).filter(r => r.stars >= 4 && !WEALTH_WORDS.test(r.text) && !REVIEW_HIDE_NAMES.includes(r.name));
+  const liveReviews = (G.reviews || []).filter(r => r.stars >= 4 && !WEALTH_WORDS.test(r.text) && !REVIEW_HIDE_NAMES.includes(r.name)
+    && !REVIEWS.some(x => x.name.split(" ")[0].toLowerCase() === String(r.name).split(" ")[0].toLowerCase()));
   const allReviews = [...REVIEWS, ...liveReviews];
   const vslEmbed = VSL.src && /youtube|vimeo/.test(VSL.src);
 
@@ -470,7 +474,7 @@ export default function HomeV2({ demoGoogle = null }) {
         <div style={wrap}>
           <Head kicker="Don’t take our word for it" center maxW={1600} subW="66em"
             sub="Every review, video and photo here comes from owners and their team members who’ve been to a workshop, joined us at an in-person event, or worked hands-on, one-on-one with our team. Shared exactly as they came in.">
-            Owners, Teams and Businesses <span style={EM}>We&rsquo;ve Helped</span>
+            Owners, Teams, and Businesses <span style={EM}>We&rsquo;ve Helped</span>
           </Head>
           {(hasGoogle || PLACEHOLDERS) && (
             <div style={{ display: "flex", justifyContent: "center", marginTop: 22 }}>
@@ -681,7 +685,7 @@ const CSS = `
     font: 700 13px/1.3 'DM Sans',sans-serif; letter-spacing: .04em; box-shadow: 0 8px 24px rgba(10,14,20,.3); white-space: nowrap; }
   .hv-toolhead { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
   @media (max-width: 600px) { .hv-toolhead { gap: 12px; } .hv-toolhead .tile { width: 50px !important; height: 50px !important; border-radius: 14px !important; } .hv-toolname { font-size: 16px; } }
-  .hv-free { font-family: 'DM Sans',sans-serif; font-weight: 800; font-size: clamp(34px,2.3vw,46px); line-height: 1; letter-spacing: .1em; text-transform: uppercase;
+  .hv-free { text-align: center; padding-left: .1em; font-family: 'DM Sans',sans-serif; font-weight: 800; font-size: clamp(34px,2.3vw,46px); line-height: 1; letter-spacing: .1em; text-transform: uppercase;
     color: ${T.green.ink}; text-shadow: 0 0 18px ${T.green.fill}55; margin: 0 0 12px; }
   /* hover: the tool's own page animation plays over its visual */
   .hv-anim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 10px 14px; opacity: 0; pointer-events: none;

@@ -230,43 +230,44 @@ export function FlywheelAnim() {
 
 export function BenchAnim() {
   const ref = useRef(null);
-  /* 0 hub and spoke · 1 re-forming · 2 the bench · 3 back */
-  const step = useSequence(ref, [3200, 900, 3600, 900]);
+  /* hub to bench takes a third of the old time (2 Dec 2026). 0 hub and spoke · 1 re-forming · 2 the bench · 3 back */
+  const step = useSequence(ref, [1000, 700, 3600, 900]);
   const bench = step === 1 || step === 2;
   const hub = { x: 320, y: 220 }, top = { x: 320, y: 88 };
   const ring = Array.from({ length: 9 }, (_, i) => { const a = (i * 2 * Math.PI) / 9 - Math.PI / 2; return { x: hub.x + 168 * Math.cos(a), y: hub.y + 140 * Math.sin(a) }; });
   const leads = [{ x: 170, y: 220, t: "Operations" }, { x: 320, y: 220, t: "Sales" }, { x: 470, y: 220, t: "Finance" }];
   const benchPos = [leads[0], leads[1], leads[2], ...leads.flatMap(l => [-30, 30].map(dx => ({ x: l.x + dx, y: 340 })))];
   const You = bench ? top : hub;
+  const move = { transitionDuration: bench ? ".42s" : "1s" };
   return (
     <svg ref={ref} viewBox="0 0 640 430" className="lv-svg" role="img" aria-label="Today every decision runs through you; with a bench, leaders own their areas">
       <defs><filter id="lvds3" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#0A0E14" floodOpacity=".15" /></filter>
         <linearGradient id="lvpor3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFEFB" /><stop offset="1" stopColor="#F1EADC" /></linearGradient></defs>
-      <text x="320" y="26" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="11" letterSpacing="2" fill={bench ? T.green.ink : T.gold.ink} className="lv-fadetxt">
+      <text x="320" y="30" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="22" letterSpacing="2" fill={bench ? T.green.ink : T.gold.ink} className="lv-fadetxt">
         {bench ? "A BENCH: LEADERS OWN THEIR AREAS" : "TODAY: HUB AND SPOKE"}</text>
       {/* lines */}
       {ring.map((p, i) => {
         const b = benchPos[i], from = bench ? (i < 3 ? top : leads[Math.floor((i - 3) / 2)]) : hub, to = bench ? b : p;
-        return <path key={i} style={{ d: `path("M${from.x.toFixed(1)} ${from.y.toFixed(1)} L${to.x.toFixed(1)} ${to.y.toFixed(1)}")` }} fill="none"
+        return <path key={i} style={{ ...move, d: `path("M${from.x.toFixed(1)} ${from.y.toFixed(1)} L${to.x.toFixed(1)} ${to.y.toFixed(1)}")` }} fill="none"
           stroke={bench ? `${T.green.fill}` : "#C9BFAC"} strokeOpacity={bench ? 0.7 : 1} strokeWidth="1.3" className="lv-line" />;
       })}
       {/* people */}
       {ring.map((p, i) => {
         const b = benchPos[i], pos = bench ? b : p, lead = bench && i < 3, r = lead ? 19 : 15;
         return (
-          <g key={i} className="lv-person" style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}>
+          <g key={i} className="lv-person" style={{ ...move, transform: `translate(${pos.x}px, ${pos.y}px)` }}>
             <circle r={r} fill="url(#lvpor3)" stroke={lead ? `${T.green.fill}` : "#D9D0BE"} filter="url(#lvds3)" />
             <circle cy={-r * 0.2} r={r * 0.27} fill="none" stroke={lead ? T.green.ink : T.gold.ink} strokeWidth="1.6" />
             <path d={`M${-r * 0.46} ${r * 0.5} Q0 ${r * 0.02} ${r * 0.46} ${r * 0.5}`} fill="none" stroke={lead ? T.green.ink : T.gold.ink} strokeWidth="1.6" strokeLinecap="round" />
-            {lead && <text y={-r - 8} textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="12" fill={C.ink1}>{leads[i].t}</text>}
+            {lead && <text y={-r - 8} textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="24" fill={C.ink1}>{leads[i].t}</text>}
           </g>
         );
       })}
-      <g className="lv-person" style={{ transform: `translate(${You.x}px, ${You.y}px)` }}>
-        <circle r="32" fill="url(#lvpor3)" stroke={T.gold.fill} strokeWidth="1.4" filter="url(#lvds3)" />
-        <text y="6" textAnchor="middle" fontFamily={SERIF} fontWeight="700" fontSize="18" fill={T.gold.ink}>You</text>
+      <g className="lv-person" style={{ ...move, transform: `translate(${You.x}px, ${You.y}px)` }}>
+        <circle r="42" fill="url(#lvpor3)" stroke={T.gold.fill} strokeWidth="1.4" filter="url(#lvds3)" />
+        <text y="11" textAnchor="middle" fontFamily={SERIF} fontWeight="700" fontSize="34" fill={T.gold.ink}>You</text>
       </g>
-      <text x="320" y="418" textAnchor="middle" fontFamily={FONT} fontSize="12.5" fill={C.ink3} className="lv-fadetxt">
+      <text x="320" y="420" textAnchor="middle" fontFamily={FONT} fontSize="25" fill={C.ink3} className="lv-fadetxt">
         {bench ? "Leaders own their areas. You run the business." : "Every decision runs through you."}</text>
     </svg>
   );

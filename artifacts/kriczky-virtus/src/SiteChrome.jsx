@@ -232,7 +232,7 @@ export function SiteNav({ current }) {
 
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <a href="/workshop-rh" className="cta sc-navcta" onMouseEnter={() => setOpen(null)} style={{ display: "inline-flex", alignItems: "center", padding: "12px 22px", borderRadius: 999, background: DARK,
-            color: T.gold.fill, fontWeight: 700, fontSize: 14, textDecoration: "none", whiteSpace: "nowrap" }}>Reserve A Seat</a>
+            color: T.gold.fill, fontWeight: 700, fontSize: 14, textDecoration: "none", whiteSpace: "nowrap" }}>Reserve a Workshop Seat</a>
           <button type="button" className="sc-burger" aria-label={drawer ? "Close menu" : "Open menu"} aria-expanded={drawer} onClick={() => setDrawer(!drawer)}>
             <span /><span />
           </button>
