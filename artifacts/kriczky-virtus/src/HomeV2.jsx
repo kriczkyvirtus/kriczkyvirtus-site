@@ -393,7 +393,7 @@ export default function HomeV2({ demoGoogle = null }) {
           <div style={{ ...wrap, maxWidth: 1240 }}>
             <div style={{ textAlign: "center" }}>
               <div className="hv-vslkick">$1M+ Business Owners:</div>
-              <h2 style={{ ...H2, margin: 0 }}>Grow the business <span style={EM}>without it owning you</span></h2>
+              <h2 className="hv-vslh" style={{ ...H2, margin: 0 }}>Grow the business <span style={EM}>without it owning you</span></h2>
             </div>
             <div className="hv-film" style={{ marginTop: 34 }}>
               {VSL.src ? (vslEmbed
@@ -596,7 +596,7 @@ export default function HomeV2({ demoGoogle = null }) {
             </span>
           </div>
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
-            <div style={KICKER}>About Our Founder</div>
+            <div style={{ ...KICKER, fontSize: "clamp(11px,.72vw,13px)" }}>About Our Founder</div>
             <h2 style={{ ...H2, fontSize: "clamp(30px,4vw,48px)" }}>A quarterback for every domain of <span style={EM}>your wealth</span></h2>
             <p style={P}>I started as an aerospace engineer, co-leading a team of 25: hiring, scaling the team, and building the comp plans to help keep them. Then I left to build my own business.</p>
             <p style={{ ...P, marginTop: 12, color: C.ink1 }}>Working with business owners taught me one thing above everything else: <strong style={{ color: T.gold.ink, fontWeight: 700 }}>roughly 80% of an owner&rsquo;s net worth sits inside the business.</strong> Almost nobody helps with that 80%, let alone gets it rowing in the same direction as the other 20%.</p>
@@ -615,7 +615,7 @@ export default function HomeV2({ demoGoogle = null }) {
             <Tile src="/icons/roadmap-system/shield.png" size={68} />
             <h2 style={{ ...H2, fontSize: "clamp(32px,4.4vw,52px)", margin: "20px 0 14px" }}>Start with <span style={EM}>one afternoon</span></h2>
             <p style={{ ...P, maxWidth: 600, margin: "0 auto 28px" }}>
-              Bring your numbers and leave knowing where your highest ROI opportunities are, so the next 90 days go towards the moves that matter, not whatever &ldquo;feels&rdquo; urgent. Not local, or no date that works? Book a free working session by video.
+              Bring your numbers and leave knowing where your highest ROI opportunities are, so the next 90 days go towards the moves that matter, not whatever &ldquo;feels&rdquo; urgent. Not local, or no date that works? Book a free working session by video call.
             </p>
             <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
               <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
@@ -694,6 +694,7 @@ const CSS = `
     font-size: 14.5px; font-weight: 500; color: #fff; line-height: 1.35; transition: transform .2s ease, box-shadow .2s ease; }
   .hv-nextpill b { color: #fff; font-weight: 800; }
   .hv-nextpill .gem { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.9); }
+  @media (min-width: 900px) { .hv-vslh { white-space: nowrap; } }
   .hv-vslkick { font-family: 'Cormorant Garamond',serif; font-weight: 700; color: ${T.gold.ink}; font-size: clamp(28.8px,3.28vw,57.6px); line-height: 1.1; white-space: nowrap; margin-bottom: 4px; letter-spacing: -.01em; }
   .hv-vslp { font-size: clamp(16px,1.02vw,19.5px); line-height: 1.6; color: ${C.ink2}; text-align: center; margin: 30px auto 0; max-width: 100%; text-wrap: pretty; }
   .hv-vslp em { font-style: italic; color: ${T.gold.ink}; }
