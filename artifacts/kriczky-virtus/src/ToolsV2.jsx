@@ -208,17 +208,30 @@ function ConstraintStation({ pick }) {
 
         {/* below the surface: only what sits under their stage */}
         {stage === null ? (
-          <p className="wb-wait">Answer both questions to see what sits underneath your stage.</p>
+          <div className="wb-waitwrap"><span className="wb-wait">Answer both questions to see what sits underneath your stage.</span></div>
         ) : (
           <div className="wb-under" key={stage}>
             <div className="wb-surface" aria-hidden="true">
               <svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path d="M0 12 Q 37.5 0 75 12 T 150 12 T 225 12 T 300 12 T 375 12 T 450 12 T 525 12 T 600 12 T 675 12 T 750 12 T 825 12 T 900 12 T 975 12 T 1050 12 T 1125 12 T 1200 12" fill="none" stroke="#7CC4D2" strokeWidth="1.6" /></svg>
               <div className="wb-surflab"><span>&#9650; What you can see</span><span>What&rsquo;s underneath &#9660;</span></div>
             </div>
-            <div className="wb-yours">
-              {shown.map(g => <span key={g.n} className="wb-yourpill" style={{ color: g.tone.ink, borderColor: `${g.tone.fill}99` }}>
-                <WbTile src={g.icon} size={34} />Stage {g.n} &middot; {g.name}</span>)}
-              <span style={{ color: C.ink3 }}>{stage === 0 ? "whichever has less room is your constraint" : "is your constraint"}</span>
+            <div className="wb-result2">
+              <div className="wb-reskick">Your constraint is</div>
+              <div className="wb-resrow2">
+                {shown.map((g, i) => (
+                  <div key={g.n} style={{ display: "contents" }}>
+                    {i > 0 && <span className="wb-or">or</span>}
+                    <div className="wb-resbadge" style={{ borderColor: g.tone.fill, "--glow": `${g.tone.fill}77`, background: `linear-gradient(180deg, ${g.tint} 0%, #FFFFFF 100%)` }}>
+                      <WbTile src={g.icon} size={84} />
+                      <div style={{ textAlign: "left" }}>
+                        <div className="wb-resn" style={{ color: g.tone.ink }}>Stage {g.n}</div>
+                        <div className="wb-resname">{g.name}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="wb-resline">{stage === 0 ? "Whichever has less room is your constraint. Here’s what tends to sit underneath both." : `${shown[0].d} Here’s what tends to sit underneath it.`}</p>
             </div>
             <div className="wb-two">
               <div className="wb-panel wb-subs">
@@ -572,7 +585,24 @@ const CSS = `
   .wb-stage.dim { opacity: .5; }
   .wb-h2 { font-size: clamp(30px,2.6vw,50px); margin-top: clamp(34px,3.6vw,60px); }
   .wb-h3 { font-size: clamp(28px,2.2vw,42px); margin-top: 8px; }
-  .wb-wait { margin: 18px 0 0; text-align: center; font-size: 15px; color: ${C.ink4}; }
+  .wb-waitwrap { display: flex; justify-content: center; margin-top: clamp(22px,2.4vw,36px); }
+  .wb-wait { display: inline-block; padding: 14px 30px; border-radius: 999px; text-align: center; color: #fff; font-weight: 700; font-size: clamp(18px,1.6vw,30px); line-height: 1.3;
+    background: linear-gradient(180deg,#E5534F 0%,#C23A36 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 16px rgba(194,58,54,.3);
+    animation: wbPulse 2s ease-in-out infinite; }
+  @keyframes wbPulse { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 16px rgba(194,58,54,.3), 0 0 0 0 rgba(229,83,79,.45); }
+    50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 16px rgba(194,58,54,.3), 0 0 34px 10px rgba(229,83,79,.35); } }
+  @media (prefers-reduced-motion: reduce) { .wb-wait { animation: none; } }
+  .wb-result2 { text-align: center; margin: 6px 0 clamp(20px,2.2vw,34px); }
+  .wb-reskick { font-size: clamp(13px,1vw,18px); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: ${C.ink3}; margin-bottom: 14px; }
+  .wb-resrow2 { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .wb-or { font-family: 'Cormorant Garamond',serif; font-style: italic; font-size: clamp(24px,1.8vw,34px); color: ${C.ink3}; }
+  .wb-resbadge { display: inline-flex; align-items: center; gap: clamp(16px,1.4vw,24px); padding: clamp(16px,1.4vw,24px) clamp(26px,2.4vw,44px) clamp(16px,1.4vw,24px) clamp(16px,1.4vw,24px);
+    border-radius: 26px; border: 2px solid; box-shadow: 0 0 40px var(--glow), 0 18px 40px rgba(10,14,20,.12); animation: wbPop .6s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes wbPop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .wb-resbadge { animation: none; } }
+  .wb-resn { font: 700 clamp(18px,1.4vw,26px)/1 'Playfair Display',serif; letter-spacing: .02em; }
+  .wb-resname { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(40px,4vw,76px); line-height: 1; color: ${C.ink1}; margin-top: 6px; }
+  .wb-resline { font-size: clamp(16px,1.2vw,22px); color: ${C.ink2}; margin: 18px auto 0; max-width: 40em; }
   .wb-under { animation: wbIn .45s ease both; }
   @keyframes wbIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .wb-under { animation: none; } }
