@@ -361,7 +361,7 @@ export default function HomeV2({ demoGoogle = null }) {
       <Sec style={{ paddingTop: "clamp(22px,2.6vw,40px)", paddingBottom: "clamp(22px,2.4vw,34px)" }}>
         <div style={{ ...wrap, display: "flex", gap: "clamp(28px,4.4vw,72px)", alignItems: "center" }} className="hv-split">
           <div style={{ flex: "1 1 0", minWidth: 0 }} className="hv-herocopy">
-            <div style={{ ...KICKER, fontSize: "clamp(18px,1.3vw,25px)", letterSpacing: ".14em" }}>For owners doing $1M–$10M+ a year</div>
+            <div style={{ ...KICKER, fontSize: "clamp(14.4px,1.04vw,20px)", letterSpacing: ".14em" }}>For owners doing $1M–$10M+ a year</div>
             <h1 style={{ ...H1, fontSize: "clamp(40px,3.95vw,84px)" }}>Your business, wealth, and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,1.08vw,22px)", lineHeight: 1.55, marginTop: 24, maxWidth: "none", textWrap: "pretty" }}>
               We build all three into an aligned plan.<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
@@ -694,7 +694,8 @@ const CSS = `
     font-size: 14.5px; font-weight: 500; color: #fff; line-height: 1.35; transition: transform .2s ease, box-shadow .2s ease; }
   .hv-nextpill b { color: #fff; font-weight: 800; }
   .hv-nextpill .gem { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.9); }
-  @media (min-width: 900px) { .hv-vslh { white-space: nowrap; } }
+  /* one line at every width from a small laptop up: the size shrinks with the window instead of wrapping */
+  @media (min-width: 600px) { .hv-vslh { white-space: nowrap; font-size: min(clamp(36px,4.1vw,72px), 4.9vw) !important; } }
   .hv-vslkick { font-family: 'Cormorant Garamond',serif; font-weight: 700; color: ${T.gold.ink}; font-size: clamp(28.8px,3.28vw,57.6px); line-height: 1.1; white-space: nowrap; margin-bottom: 4px; letter-spacing: -.01em; }
   .hv-vslp { font-size: clamp(16px,1.02vw,19.5px); line-height: 1.6; color: ${C.ink2}; text-align: center; margin: 30px auto 0; max-width: 100%; text-wrap: pretty; }
   .hv-vslp em { font-style: italic; color: ${T.gold.ink}; }
@@ -863,3 +864,6 @@ const CSS = `
 
 /* Review preview: the page as it would look with 15 five-star Google reviews. */
 export const HomeV2Demo15 = () => <HomeV2 demoGoogle={{ rating: 5, count: 15 }} />;
+
+/* Shared with the Free Tools page so both read as one site. */
+export { ToolCard, Tick, WS_TICKS, nextWorkshop, LATTICE_GOLD, Head, Sec, H1, H2, H3, EM, P, CSS as HOME_CSS };

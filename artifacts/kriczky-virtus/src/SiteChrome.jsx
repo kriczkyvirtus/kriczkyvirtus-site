@@ -218,13 +218,33 @@ export function SiteNav({ current }) {
   }, []);
   useEffect(() => { document.body.style.overflow = drawer ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [drawer]);
 
+  /* Hide the bar while the visitor scrolls down; bring it back on any scroll up. */
+  const [hid, setHid] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY, raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY, d = y - last;
+        if (Math.abs(d) < 6) return;
+        const bar = headRef.current ? headRef.current.offsetHeight : 90;
+        setHid(d > 0 && y > bar);
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, []);
+  const hidden = hid && !open && !drawer;
+
   const openMenu = MENU.find(m => m.label === open && m.kind === "mega");
   const pick = () => { setOpen(null); setDrawer(false); };
 
   return (
-    <header ref={headRef} className={`sc-nav${open ? " open" : ""}`} onMouseLeave={leave}>
-      <div className="sc-bar" style={{ ...wrap, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, height: 76 }}>
-        <a href={HOME} style={{ display: "flex", alignItems: "center", gap: 11, textDecoration: "none" }} onMouseEnter={() => setOpen(null)}>
+    <header ref={headRef} className={`sc-nav${open ? " open" : ""}${hidden ? " hid" : ""}`} onMouseLeave={leave}>
+      <div className="sc-bar" style={{ ...wrap, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, height: "var(--navh)" }}>
+        <a href={HOME} className="sc-brand" style={{ display: "flex", alignItems: "center", gap: 11, textDecoration: "none" }} onMouseEnter={() => setOpen(null)}>
           <ShieldTile /><Wordmark />
         </a>
 
@@ -421,28 +441,37 @@ const SITE_CSS = `
   /* header */
   /* the blur lives on a layer behind the bar: blur on the header itself would trap the
      fixed phone menu and veil inside it */
-  .sc-nav { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid rgba(220,212,197,.7); }
+  /* the bar is 1.5x its old size on wide screens and scales down to fit narrower ones */
+  :root { --navh: clamp(76px, 5.4vw, 104px); }
+  .sc-nav { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid rgba(220,212,197,.7); transition: transform .32s cubic-bezier(.4,0,.2,1); }
+  .sc-nav.hid { transform: translateY(-101%); }
+  .sc-brand { gap: clamp(11px,.85vw,16px) !important; }
+  .sc-brand .tile { width: clamp(38px,3vw,57px) !important; height: clamp(38px,3vw,57px) !important; border-radius: 26% !important; }
+  .sc-brand .tile img { width: 68% !important; height: 68% !important; }
+  .sc-brand .sc-word { font-size: clamp(18px,1.43vw,27px) !important; letter-spacing: .1em !important; }
+  .sc-bar { max-width: 2000px !important; }
   .sc-nav::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(242,238,230,.9);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: background .2s ease; }
   .sc-nav.open::before { background: #F7F3EC; }
-  .sc-links { display: flex; align-items: center; gap: 6px; }
+  .sc-links { display: flex; align-items: center; gap: 2px; }
   .sc-item { position: relative; display: flex; align-items: center; }
-  .sc-trig { display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border: none; background: transparent; cursor: pointer;
-    font-family: 'DM Sans',sans-serif; font-size: 15.5px; font-weight: 600; color: ${C.ink2}; text-decoration: none; border-radius: 999px;
+  .sc-trig { display: inline-flex; align-items: center; gap: 7px; height: clamp(44px,3.2vw,60px); padding: 0 clamp(8px,.55vw,12px); border: none; background: transparent; cursor: pointer;
+    font-family: 'DM Sans',sans-serif; font-size: clamp(15px,1.2vw,23.25px); white-space: nowrap; font-weight: 600; color: ${C.ink2}; text-decoration: none; border-radius: 999px;
     position: relative; transition: color .2s ease; }
-  .sc-trig::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px; border-radius: 2px; background: ${T.gold.fill};
+  .sc-trig::after { content: ""; position: absolute; left: clamp(8px,.55vw,12px); right: clamp(8px,.55vw,12px); bottom: 4px; height: 2px; border-radius: 2px; background: ${T.gold.fill};
     transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
   .sc-trig:hover, .sc-trig.on, .sc-trig.cur { color: ${C.ink1}; }
   .sc-trig.on::after, .sc-trig.cur::after, .sc-trig:hover::after { transform: scaleX(1); }
   .sc-trig:focus-visible { outline: 2px solid ${T.gold.fill}; outline-offset: 2px; }
-  .sc-navcta { padding: 12px 22px !important; font-size: 14px !important; }
+  .sc-navcta { padding: clamp(12px,.9vw,17px) clamp(18px,1.2vw,26px) !important; font-size: clamp(13.5px,1.1vw,21px) !important; }
+  .sc-trig svg { width: .7em; height: .7em; }
 
   /* mega panel */
   .sc-mega { position: absolute; left: 0; right: 0; top: 100%; background: #F9F6F0; border-bottom: 1px solid ${C.rule};
     box-shadow: 0 24px 50px rgba(10,14,20,.12); opacity: 0; transform: translateY(-8px); pointer-events: none; visibility: hidden;
     transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
   .sc-mega.show { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity .22s ease, transform .22s ease; }
-  .sc-veil { position: fixed; left: 0; right: 0; top: 76px; bottom: 0; background: rgba(10,14,20,.18); opacity: 0; pointer-events: none; transition: opacity .22s ease; z-index: -1; }
+  .sc-veil { position: fixed; left: 0; right: 0; top: var(--navh); bottom: 0; background: rgba(10,14,20,.18); opacity: 0; pointer-events: none; transition: opacity .22s ease; z-index: -1; }
   .sc-veil.show { opacity: 1; pointer-events: auto; }
   .sc-mega-grid { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,.85fr) minmax(0,1fr); gap: 0 56px; min-height: 360px; }
   .sc-mega-in { padding-top: 0; padding-bottom: 0; }
@@ -535,7 +564,7 @@ const SITE_CSS = `
   .sc-social:hover { color: ${T.gold.fill}; border-color: ${T.gold.fill}; }
   .sc-fbottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #6B7482; }
 
-  @media (max-width: 1120px) {
+  @media (max-width: 1340px) {
     .sc-links { display: none; }
     .sc-burger { display: inline-block; }
     .sc-mega, .sc-veil { display: none; }
@@ -547,5 +576,5 @@ const SITE_CSS = `
     .sc-navcta { display: none !important; }
     .sc-fgrid { grid-template-columns: 1fr 1fr; gap: 32px 20px; }
   }
-  @media (min-width: 521px) { .sc-drawer { top: 76px; } }
+  @media (min-width: 521px) { .sc-drawer { top: var(--navh); } }
 `;
