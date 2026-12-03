@@ -78,9 +78,9 @@ export const MENU = [
     /* each tool's own landing page, with the metallic icon from its one-pager */
     links: [["Reinvest or Harvest Scorecard", "/reinvest-harvest", "/icons/reinvest-harvest/c1.png"],
             ["Value Drivers for Sustainable Growth", "/tools/value-drivers", "/icons/reinvest-harvest/c2.png"],
-            ["Team Deep Dive", "/tools/team", "/img/onepagers/icon-team.png", true],
-            ["Customer Deep Dive", "/tools/customers", "/img/onepagers/icon-customers.png", true],
-            ["Systems Deep Dive", "/tools/systems", "/img/onepagers/icon-systems.png", true],
+            ["Human Capital Deep Dive", "/tools/team", "/img/onepagers/icon-team.png", true],
+            ["Customer Capital Deep Dive", "/tools/customers", "/img/onepagers/icon-customers.png", true],
+            ["Structural Capital Deep Dive", "/tools/systems", "/img/onepagers/icon-systems.png", true],
             ["The 12 C’s of Recurring Revenue", "/tools/12cs", "/img/onepagers/icon-rr.png", true]],
     more: ["View all free tools", TOOLS],
     promo: { art: "barbell", title: "Stop splitting profit on gut feel",
@@ -295,8 +295,8 @@ export const DISCLOSURE = "Business advisory services are provided by Kriczky Vi
 const FOOT = [
   ["The Workshop", [["Reserve a seat", "/workshop-rh"], ["What you leave with", `${HOME}#workshop`], ["Book a free working session", "/free-session"]]],
   ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["1-on-1 Execution", "/free-session"], ["Private Owner Cohorts", SKOOL], ["Wealth Clients", `${HOME}#office`]]],
-  ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/value-drivers"], ["Team Deep Dive", "/tools/team"],
-                  ["Customer Deep Dive", "/tools/customers"], ["Systems Deep Dive", "/tools/systems"], ["The 12 C’s of Recurring Revenue", "/tools/12cs"]]],
+  ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/value-drivers"], ["Human Capital Deep Dive", "/tools/team"],
+                  ["Customer Capital Deep Dive", "/tools/customers"], ["Structural Capital Deep Dive", "/tools/systems"], ["The 12 C’s of Recurring Revenue", "/tools/12cs"]]],
   ["Education", [["About The Founder", `${HOME}#about`], ["Case studies", "/workshop-rh#stories"], ["Trainings on YouTube", YOUTUBE], ["The community on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`], ["FAQs", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
 ];
 

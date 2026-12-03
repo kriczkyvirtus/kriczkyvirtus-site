@@ -7,9 +7,9 @@ import { ReportBuild, REPORTS, SystemsAnim, FlywheelAnim, BenchAnim, RadarAnim, 
 /* ═══════════════════════════════════════════════════════════════════
    FREE TOOL LANDING PAGES - one template, one page per tool.
      /tools/value-drivers   Value Drivers for Sustainable Growth  -> /tools/wmbw
-     /tools/team            Team Deep Dive                        -> /tools/human-capital
-     /tools/customers       Customer Deep Dive                    -> /tools/customer-capital
-     /tools/systems         Systems Deep Dive                     -> /tools/structural-capital
+     /tools/team            Human Capital Deep Dive               -> /tools/human-capital
+     /tools/customers       Customer Capital DD                   -> /tools/customer-capital
+     /tools/systems         Structural Capital DD                 -> /tools/structural-capital
      /tools/12cs            The 12 C's of Recurring Revenue       -> /12cs-recurring-revenue
    (The Reinvest or Harvest Scorecard already has its landing page at /reinvest-harvest.)
    Each page sells the tool before the questions start: the pain it removes, what the
@@ -75,11 +75,11 @@ const PAGES = {
       { n: "14", t: "Your first three moves", src: "/img/human/page-14.jpg" },
     ],
     id: "team", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-team.webp", icon: "/img/onepagers/icon-team.png", iconFill: true,
-    kicker: "Free deep dive · Your team",
+    kicker: "Free tool · Human Capital Deep Dive",
     h1: ["Stop being one resignation ", "away from trouble"],
     sub: "See where hiring, keeping your best people and leadership depth are strong, and where one person leaving could take know-how or customers with them. So the business can grow without every decision landing back on your desk.",
     chips: ["10 areas", "Scored 1 to 6", "Scored report, free"],
-    cta: "Start the team deep dive",
+    cta: "Start the human capital deep dive",
     pains: [
       "Every decision still runs through you.",
       "One key person leaving would set the business back a quarter or more.",
@@ -102,11 +102,11 @@ const PAGES = {
       { n: "14", t: "Your first three moves", src: "/img/customer/page-14.jpg" },
     ],
     id: "customers", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-customers.webp", icon: "/img/onepagers/icon-customers.png", iconFill: true,
-    kicker: "Free deep dive · Your customers",
+    kicker: "Free tool · Customer Capital Deep Dive",
     h1: ["Make sure one phone call ", "can’t sink a good year"],
     sub: "See how exposed you are to losing a big customer, what keeps the rest coming back, and where your revenue is held by you alone. So your revenue holds steady and you can plan around it.",
     chips: ["10 areas", "Scored 1 to 6", "Scored report, free"],
-    cta: "Start the customer deep dive",
+    cta: "Start the customer capital deep dive",
     pains: [
       "A handful of customers carry too much of the revenue.",
       "The best relationships run through you, so they leave if you step back.",
@@ -129,11 +129,11 @@ const PAGES = {
       { n: "14", t: "Your first three moves", src: "/img/structural/page-14.jpg" },
     ],
     id: "systems", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-systems.webp", icon: "/img/onepagers/icon-systems.png", iconFill: true,
-    kicker: "Free deep dive · Your systems",
+    kicker: "Free tool · Structural Capital Deep Dive",
     h1: ["Find what breaks first ", "when you get busy"],
     sub: "Spot the processes, tools and data that will crack under more volume, before your customers find them for you. So you can say yes to more work without your team or your quality paying for it.",
     chips: ["10 areas", "Scored 1 to 6", "Scored report, free"],
-    cta: "Start the systems deep dive",
+    cta: "Start the structural capital deep dive",
     pains: [
       "Things slip through the cracks every time it gets busy.",
       "The know-how lives in people’s heads, so it walks out when they do.",

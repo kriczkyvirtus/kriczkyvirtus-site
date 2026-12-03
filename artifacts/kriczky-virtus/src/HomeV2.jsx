@@ -5,7 +5,7 @@ import RoadmapSystem from "./RoadmapSystem";
 import BarbellMark from "./BarbellMark.jsx";
 import { ReportBuild, REPORTS, SystemsAnim, FlywheelAnim, BenchAnim, RadarAnim, LV_CSS } from "./LandingVisuals.jsx";
 import { WORKSHOPS } from "./workshopEvents.js";
-import { C, T, DARK, glow, CARD, KICKER, Num, HaloButton } from "./CreamKit.jsx";
+import { C, T, DARK, glow, CARD, KICKER, Num, HaloButton, Arrow } from "./CreamKit.jsx";
 
 /* ═══════════════════════════════════════════════════════════════════
    HOMEPAGE v2 - /home-v2 (review build, noindex). Will replace / once approved.
@@ -103,10 +103,15 @@ const Head = ({ kicker, children, sub, center, maxW = 860, subW = "46em" }) => (
     {sub && <p style={{ ...P, fontSize: "clamp(16.5px,1.2vw,22px)", maxWidth: `min(100%, ${subW})`, margin: center ? "0 auto" : 0 }}>{sub}</p>}
   </div>
 );
-const Tile = ({ src, size = 56, tone }) => (
-  <span className="tile" style={{ width: size, height: size, borderRadius: Math.round(size * 0.27), ...(tone ? { borderColor: `${tone.fill}66` } : {}) }}>
-    <img src={src} alt="" width={Math.round(size * 0.68)} height={Math.round(size * 0.68)} draggable="false" style={{ display: "block" }} /></span>
-);
+/* One-pager icons (/img/onepagers/icon-*.png) are cropped with their own porcelain tile,
+   so they fill the tile edge to edge instead of sitting inside a second one. */
+const Tile = ({ src, size = 56, tone }) => {
+  const full = /\/onepagers\/icon-/.test(src);
+  return (
+    <span className="tile" style={{ width: size, height: size, borderRadius: Math.round(size * 0.27), overflow: full ? "hidden" : undefined, ...(tone ? { borderColor: `${tone.fill}66` } : {}) }}>
+      <img src={src} alt="" width={full ? size : Math.round(size * 0.68)} height={full ? size : Math.round(size * 0.68)} draggable="false" style={{ display: "block", ...(full ? { width: "100%", height: "100%", objectFit: "cover" } : {}) }} /></span>
+  );
+};
 const Stars = ({ n = 5, size = 16, color = "#C8A24E" }) => (
   <span style={{ display: "inline-flex", gap: 2 }} aria-label={`${n} out of 5 stars`}>
     {[0, 1, 2, 3, 4].map(i => (
@@ -233,7 +238,7 @@ function ToolCard({ id, cta, hidden, className = "" }) {
       <div className="hv-toolbody">
         <div className="hv-toolhead">
           <Tile src={t.icon} size={76} />
-          <div className="hv-toolname">{t.name}</div>
+          <div className="hv-toolname">{t.nameLines ? t.nameLines.map((l, i) => <span key={l} style={{ display: "block" }}>{l}</span>) : t.name}</div>
         </div>
         <div className="hv-toolq">{t.q}</div>
         <p className="hv-toolso">{t.so}</p>
@@ -254,6 +259,12 @@ const LATTICE_GOLD = (() => {   /* the engraved lattice, in gold on dark (design
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 })();
 
+/* The three ticks on the workshop card in the free tools row. */
+const WS_TICKS = [
+  "Clarity on where your highest ROI opportunities exist in your business.",
+  "Identifying how much profit you can take out personally without sabotaging growth.",
+  "Avoid the sub-bottlenecks and landmines that would risk your future profits.",
+];
 const LEAVE_WITH = [
   ["Clarity on where the money goes", "Reinvest or harvest, your real numbers and the one constraint capping growth, worked out on your business instead of in theory. So you stop spreading money across problems you don’t have yet."],
   ["A 90-day plan you’ll actually run", "Three moves, plus the weekly signal that tells you each one is working. So you know by week two, not day 90, and fix course while it’s cheap."],
@@ -348,7 +359,7 @@ export default function HomeV2({ demoGoogle = null }) {
       <Sec style={{ paddingTop: "clamp(22px,2.6vw,40px)", paddingBottom: "clamp(22px,2.4vw,34px)" }}>
         <div style={{ ...wrap, display: "flex", gap: "clamp(28px,4.4vw,72px)", alignItems: "center" }} className="hv-split">
           <div style={{ flex: "1 1 0", minWidth: 0 }} className="hv-herocopy">
-            <div style={KICKER}>For owners doing $1M–$10M a year</div>
+            <div style={{ ...KICKER, fontSize: "clamp(18px,1.3vw,25px)", letterSpacing: ".14em" }}>For owners doing $1M–$10M a year</div>
             <h1 style={{ ...H1, fontSize: "clamp(40px,3.95vw,84px)" }}>Your business, wealth, and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,1.08vw,22px)", lineHeight: 1.55, marginTop: 24, maxWidth: "none", textWrap: "pretty" }}>
               We build all three into an aligned plan.<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
@@ -357,10 +368,11 @@ export default function HomeV2({ demoGoogle = null }) {
               <HaloButton href="/workshop-rh" size={18} className="hv-herobtn" style={{ padding: "20px 30px" }}>Reserve a workshop seat</HaloButton>
               <GoldButton href="/reinvest-harvest" className="hv-herobtn">Get Your Free Reinvest or Harvest Scorecard</GoldButton>
             </div>
-            <div className="hv-nextpill">
-              <span className="gem" style={{ background: `radial-gradient(circle at 35% 30%, #fff 0%, ${T.gold.fill} 45%, ${T.gold.ink} 100%)`, boxShadow: `0 0 8px ${T.gold.fill}aa` }} />
+            <a href="/workshop-rh" className="hv-nextpill">
+              <span className="gem" />
               <span><b>Next workshop:</b> {next ? <>{next.short} &middot; West Chester, PA &middot; 20 seats</> : <>date announced soon</>}</span>
-            </div>
+              <Arrow size={16} />
+            </a>
           </div>
           <div style={{ flex: "0 0 auto", width: "min(46%, 880px)" }} className="hv-vis hv-heroright"><RoadmapSystem stacked /></div>
         </div>
@@ -377,21 +389,21 @@ export default function HomeV2({ demoGoogle = null }) {
       {(VSL.src || PLACEHOLDERS) && (
         <Sec id="watch">
           <div style={{ ...wrap, maxWidth: 1240 }}>
-            <Head kicker="Watch" center
-              sub="One afternoon, a room full of owners, their own real numbers. Watch owners walk in unsure where their next dollar should go, and walk out with a 90-day plan they believe in.">
-              See what happens <span style={EM}>in the room</span>
+            <Head center maxW={1100} subW="52em"
+              sub="Edward on why most owners’ business, wealth and tax strategies quietly work against each other, and how Kriczky Virtus fixes it: we find the constraint capping your growth, decide where each dollar of profit should go, and help you and your team execute it inside the business. So the company keeps compounding, and so does your life outside it.">
+              Grow the business <span style={EM}>without it owning you</span>
             </Head>
             <div className="hv-film" style={{ marginTop: 34 }}>
               {VSL.src ? (vslEmbed
-                ? <iframe src={VSL.src} title="Inside the Reinvest or Harvest Workshop" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }} />
+                ? <iframe src={VSL.src} title="How Kriczky Virtus helps owners grow" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }} />
                 : <video src={VSL.src} poster={VSL.poster || undefined} controls playsInline preload="metadata" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />)
               : (
                 <div className="hv-filmslot">
                   <Play size={84} />
                   <div style={{ ...LABEL, color: T.gold.fill, marginTop: 22 }}>Video placeholder</div>
                   <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: "clamp(22px,2.6vw,30px)", color: "#E8ECF1", marginTop: 8, textAlign: "center" }}>
-                    Inside the Reinvest or Harvest Workshop</div>
-                  <div style={{ fontSize: 14, color: "#8B95A5", marginTop: 6 }}>Footage from the first workshop goes here</div>
+                    How Kriczky Virtus helps owners grow</div>
+                  <div style={{ fontSize: 14, color: "#8B95A5", marginTop: 6 }}>Edward&rsquo;s video goes here</div>
                 </div>
               )}
             </div>
@@ -478,9 +490,9 @@ export default function HomeV2({ demoGoogle = null }) {
                   ))}
                 </div>
                 <div className="hv-toolname" style={{ margin: "14px 0 6px" }}>Reinvest or Harvest Workshop</div>
-                <div style={{ ...H3, fontSize: "clamp(30px,1.9vw,36px)", lineHeight: 1.1, marginBottom: 10 }}>Stop splitting profit on gut feel. <span style={EM}>Leave with a plan.</span></div>
-                <p className="hv-toolso" style={{ fontStyle: "normal", color: C.ink2 }}>One afternoon on your own numbers, alongside owners at your stage. So next quarter goes to the moves that matter, not the loudest fire.</p>
-                <ul style={{ listStyle: "none", margin: "0 0 20px", padding: 0 }}>{LEAVE_WITH.map(([t]) => <Tick key={t}>{t}</Tick>)}</ul>
+                <div style={{ ...H3, fontSize: "clamp(30px,1.9vw,36px)", lineHeight: 1.1, marginBottom: 10 }}>Stop reinvesting profit on gut feel. <span style={EM}>Tactically grow your business sustainably without sabotaging your personal freedom.</span></div>
+                <p className="hv-toolso" style={{ fontStyle: "normal", color: C.ink2 }}>One afternoon on your own numbers pointed at your highest ROI opportunities, so the next 90 days go towards the moves that matter, not whatever &ldquo;feels&rdquo; urgent.</p>
+                <ul style={{ listStyle: "none", margin: "0 0 20px", padding: 0 }}>{WS_TICKS.map(t => <Tick key={t}>{t}</Tick>)}</ul>
                 <HaloButton href="/workshop-rh" block size={17.5}>Reserve your seat</HaloButton>
               </div>
               <GoldButton href="/free-session" block>Book a Free Working Session Call</GoldButton>
@@ -672,10 +684,13 @@ const CSS = `
     .hv-heroright { width: 41% !important; }
     .hv-herobtn { font-size: 16px !important; padding: 17px 24px !important; }
   }
-  .hv-nextpill { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 10px 18px 10px 14px; border-radius: 999px; background: #FFFFFF;
-    border: 1px solid ${T.gold.fill}99; box-shadow: 0 0 18px ${T.gold.fill}26, 0 6px 16px rgba(10,14,20,.07); font-size: 14.5px; font-weight: 500; color: ${C.ink1}; line-height: 1.35; }
-  .hv-nextpill b { color: ${T.gold.ink}; font-weight: 700; }
-  .hv-nextpill .gem { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+  .hv-nextpill { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 10px 18px 10px 14px; border-radius: 999px; text-decoration: none;
+    background: linear-gradient(180deg,#E5534F 0%,#C23A36 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 16px rgba(194,58,54,.30);
+    font-size: 14.5px; font-weight: 500; color: #fff; line-height: 1.35; transition: transform .2s ease, box-shadow .2s ease; }
+  .hv-nextpill b { color: #fff; font-weight: 800; }
+  .hv-nextpill .gem { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.9); }
+  .hv-nextpill .ctaArrow { stroke: #fff; transition: transform .2s ease; }
+  @media (hover: hover) and (pointer: fine) { .hv-nextpill:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 10px 22px rgba(194,58,54,.38); } .hv-nextpill:hover .ctaArrow { transform: translateX(3px); } }
 
   /* get help: tools roll by on the left, the workshop card holds on the right */
   .hv-help { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 30%, 480px); gap: 28px; align-items: start; margin-top: 34px; }

@@ -48,13 +48,13 @@ export const REPORTS = {
   vd: { title: "Your Value Drivers", of: 60, score: 35, zone: "Midpoint Zone", more: "+ 4 more drivers",
     rows: [["Market Position", 4], ["Revenue Quality & Growth", 2], ["Financial Performance", 3], ["Customer Concentration", 5], ["Operational Independence", 3], ["Documentation", 2]],
     moves: ["Put your top 10 clients on 12-month agreements", "Write down the three processes only you know", "Build a one-page monthly numbers dashboard"] },
-  team: { title: "Your Team Deep Dive", of: 54, score: 29, more: "+ 3 more areas",
+  team: { title: "Your Human Capital Deep Dive", of: 54, score: 29, more: "+ 3 more areas",
     rows: [["Talent Acquisition", 3], ["Compensation Architecture", 4], ["Retention & Flight Risk", 2], ["Role Clarity", 4], ["Cross-Training & Redundancy", 2], ["Leadership Pipeline", 3]],
     moves: ["Write a one-page “Why Work Here” this week", "Map who could step in for each key person", "Create a simple pay band for every role"] },
-  customers: { title: "Your Customer Deep Dive", of: 54, score: 31, more: "+ 3 more areas",
+  customers: { title: "Your Customer Capital Deep Dive", of: 54, score: 31, more: "+ 3 more areas",
     rows: [["Concentration Risk", 2], ["Relationship Transferability", 3], ["Revenue Recurrence", 4], ["Contract Strength", 2], ["Lifetime Value & Retention", 4], ["Satisfaction & Advocacy", 5]],
     moves: ["Calculate your exact concentration ratio", "Log every client conversation in a CRM", "Write relationship briefs for your top 10"] },
-  systems: { title: "Your Systems Deep Dive", of: 60, score: 30, more: "+ 4 more areas",
+  systems: { title: "Your Structural Capital Deep Dive", of: 60, score: 30, more: "+ 4 more areas",
     rows: [["SOP Coverage", 2], ["Process Consistency", 3], ["Technology & Automation", 4], ["Data Ownership", 3], ["Scalability", 2], ["Intellectual Property", 4]],
     moves: ["Document the process that breaks first when busy", "Start a monthly quality review with leads", "Move key data out of personal inboxes"] },
   rr: { title: "Your 12 C’s Score", of: 72, score: 38, more: "+ 6 more C’s",
@@ -239,7 +239,7 @@ export function BenchAnim() {
   const bench = step === 1 || step === 2;
   const hub = { x: 320, y: 220 }, top = { x: 320, y: 88 };
   const ring = Array.from({ length: 9 }, (_, i) => { const a = (i * 2 * Math.PI) / 9 - Math.PI / 2; return { x: hub.x + 168 * Math.cos(a), y: hub.y + 140 * Math.sin(a) }; });
-  const leads = [{ x: 170, y: 220, t: "Operations" }, { x: 320, y: 220, t: "Sales" }, { x: 470, y: 220, t: "Finance" }];
+  const leads = [{ x: 170, y: 220, t: "Operations" }, { x: 320, y: 220, t: "Sales" }, { x: 470, y: 220, t: "Marketing" }];
   const benchPos = [leads[0], leads[1], leads[2], ...leads.flatMap(l => [-30, 30].map(dx => ({ x: l.x + dx, y: 340 })))];
   const You = bench ? top : hub;
   const move = { transitionDuration: bench ? ".42s" : "1s" };
@@ -248,7 +248,7 @@ export function BenchAnim() {
       <defs><filter id="lvds3" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#0A0E14" floodOpacity=".15" /></filter>
         <linearGradient id="lvpor3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFEFB" /><stop offset="1" stopColor="#F1EADC" /></linearGradient></defs>
       <text x="320" y="30" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="22" letterSpacing="2" fill={bench ? T.green.ink : T.gold.ink} className="lv-fadetxt">
-        {bench ? "A BENCH: LEADERS OWN THEIR AREAS" : "TODAY: HUB AND SPOKE"}</text>
+        {bench ? "A BENCH: LEADERS OWN THEIR AREAS" : "TODAY: YOU JUGGLE EVERY DEPARTMENT"}</text>
       {/* lines */}
       {ring.map((p, i) => {
         const b = benchPos[i], from = bench ? (i < 3 ? top : leads[Math.floor((i - 3) / 2)]) : hub, to = bench ? b : p;
