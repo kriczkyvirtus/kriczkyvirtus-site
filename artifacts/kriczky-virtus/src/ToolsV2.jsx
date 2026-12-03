@@ -90,15 +90,23 @@ const Station = ({ s, pick }) => (
   </div>
 );
 
-/* Station 03, as the workbook teaches it: the 3-Stage Constraint Framework. Each stage shows
-   what it looks like, a few of what sits underneath, and the free tool that digs into it. */
+/* Station 03, laid out like workbook pages 12 and 13: the 3-Stage Constraint Framework
+   (what you can see above the line, the sub-bottlenecks and landmines underneath), then
+   "Which stage is holding you back?" as two live questions that name your stage and the
+   free tools that dig into it. Stage colours follow the workbook: 1 gold, 2 green, 3 cyan. */
 const STAGES = [
-  { n: 1, name: "Qualified Leads", d: "Not enough of the right customers.", tell: "Capacity sits idle, or you take work you shouldn’t.",
-    under: ["Improving your offer", "Fixing ad targeting for your ideal customer", "Acquisition channel dependency", "Client concentration"], tools: ["customers"] },
-  { n: 2, name: "Capacity to Sell", d: "Leads arrive faster than you can convert them.", tell: "Good leads go cold waiting for a reply or a proposal.",
-    under: ["Hiring the right sales role by workflow", "A sales process built for easier buying", "Revenue that grows only through you", "No recurring revenue offer"], tools: ["rr", "team"] },
-  { n: 3, name: "Capacity to Fulfill", d: "You can’t fulfill more without breaking.", tell: "Quality slips or lead times grow as volume rises.",
-    under: ["Equipping your team with “exoskeletons”", "Workflow automation", "Margin structure", "Vendor dependency"], tools: ["systems", "team"] },
+  { n: 1, name: "Qualified Leads", tone: T.gold, tint: "#FBF6E8", icon: "/img/workbook/st3-leads.png",
+    d: "Not enough of the right customers.", tell: "Capacity sits idle, or you take work you shouldn’t.",
+    subs: ["Improving your offer", "Spending more on ads", "Fix ad targeting for desired ICP"],
+    mines: ["Acquisition channel dependency", "Client concentration", "Growing into customers you don’t want"], tools: ["customers"] },
+  { n: 2, name: "Capacity to Sell", tone: T.green, tint: "#EDF6F0", icon: "/img/workbook/st3-sell.png",
+    d: "Leads arrive faster than you can convert them.", tell: "Good leads go cold waiting for a reply or a proposal.",
+    subs: ["Hiring the right sales role by workflow", "Talent Compensation Structure Playbook", "Sales process for easier buying"],
+    mines: ["Revenue that grows only through you", "Sales compensation crushing margins", "No recurring revenue offer"], tools: ["rr", "team"] },
+  { n: 3, name: "Capacity to Fulfill", tone: T.cyan, tint: "#EAF4F6", icon: "/img/workbook/st3-fulfill.png",
+    d: "You can’t fulfill more without breaking.", tell: "Quality slips or lead times grow as volume rises.",
+    subs: ["Equip Talent with “Exoskeletons”", "Workflow automation", "Margin structure"],
+    mines: ["Revenue up, margins suppressed", "“Optimizing” costs until top people leave", "Vendor dependency"], tools: ["systems", "team"] },
 ];
 
 const MiniTool = ({ id, pick }) => {
@@ -116,8 +124,27 @@ const MiniTool = ({ id, pick }) => {
   );
 };
 
+const WbTile = ({ src, size = 64 }) => (
+  <span className="tile" style={{ width: size, height: size, borderRadius: Math.round(size * 0.27), overflow: "hidden", flex: "0 0 auto" }}>
+    <img src={src} alt="" style={{ width: "78%", height: "78%", objectFit: "contain", display: "block" }} /></span>
+);
+
+const YesNo = ({ value, onChange, name }) => (
+  <div className="wb-yn" role="radiogroup" aria-label={name}>
+    {["Yes", "No"].map(v => (
+      <button key={v} type="button" role="radio" aria-checked={value === v} className={`wb-box${value === v ? " on" : ""}`} onClick={() => onChange(v)}>
+        <span className="wb-check" aria-hidden="true">{value === v && <svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>}</span>{v}
+      </button>
+    ))}
+  </div>
+);
+
 function ConstraintStation({ pick }) {
   const s = STATIONS[2];
+  const [fulfill, setFulfill] = useState(null);
+  const [sell, setSell] = useState(null);
+  const stage = fulfill && sell ? (fulfill === "No" && sell === "No" ? 0 : fulfill === "No" ? 3 : sell === "No" ? 2 : 1) : null;
+  const hit = stage ? STAGES[stage - 1] : null;
   return (
     <div className="tv-station">
       <div className="tv-stationhead">
@@ -128,35 +155,105 @@ function ConstraintStation({ pick }) {
           <p style={{ ...P, marginTop: 4 }}>Which stage is your current constraint, and which constraint will come next?</p>
         </div>
       </div>
-      <p style={{ ...P, margin: "22px 0 0", maxWidth: "62em" }}>
-        Every business is held back at one of three stages. Start with two questions: if you got double your qualified leads tomorrow, could you sell them all? Could you fulfill them all? Whichever answer is &ldquo;no&rdquo; is your stage.
-      </p>
-      <div className="tv-stages">
-        {STAGES.map(g => (
-          <div key={g.n} className="tv-stage">
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <span className="tv-stagen">{g.n}</span>
-              <div>
-                <div style={{ ...KICKER, fontSize: "clamp(11px,.72vw,13px)", color: T.gold.ink, marginBottom: 2 }}>Stage {g.n}</div>
-                <div style={{ ...H3, fontSize: "clamp(26px,1.9vw,36px)" }}>{g.name}</div>
+
+      {/* ── workbook page 12: the framework ── */}
+      <div className="wb-page">
+        <div className="wb-kick">Station 03 &middot; Find the constraint</div>
+        <h3 className="wb-h">The 3-Stage Constraint <em>Framework</em></h3>
+        <p className="wb-lede">Every business is held back at one of three stages. Above the surface is the stage you can see. Underneath are the sub-bottlenecks that cause it, and the landmines that make it worse.</p>
+
+        <div className="wb-stages">
+          {STAGES.map((g, i) => (
+            <div key={g.n} style={{ display: "contents" }}>
+              <div className="wb-stage" style={{ background: `linear-gradient(180deg, ${g.tint} 0%, #FFFFFF 100%)`, borderColor: `${g.tone.fill}66` }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                  <span className="wb-n" style={{ color: g.tone.ink }}>{g.n}</span>
+                  <WbTile src={g.icon} size={68} />
+                </div>
+                <div className="wb-sname">{g.name}</div>
+                <p className="wb-sd">{g.d}</p>
+                <p className="wb-tell">The tell: {g.tell}</p>
+              </div>
+              {i < 2 && <span className="wb-arrow" aria-hidden="true" style={{ color: STAGES[i + 1].tone.fill }}>
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+            </div>
+          ))}
+        </div>
+
+        <div className="wb-surface" aria-hidden="true">
+          <svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path d="M0 12 Q 37.5 0 75 12 T 150 12 T 225 12 T 300 12 T 375 12 T 450 12 T 525 12 T 600 12 T 675 12 T 750 12 T 825 12 T 900 12 T 975 12 T 1050 12 T 1125 12 T 1200 12" fill="none" stroke="#7CC4D2" strokeWidth="1.6" /></svg>
+          <div className="wb-surflab"><span>&#9650; What you can see</span><span>What&rsquo;s underneath &#9660;</span></div>
+        </div>
+
+        <div className="wb-panel wb-subs">
+          <div className="wb-phead"><WbTile src="/img/workbook/st3-wrench.png" size={56} /><span><b>Sub-bottlenecks</b> (several examples - there are more)</span></div>
+          <div className="wb-cols">{STAGES.map(g => <ul key={g.n} data-stage={`Stage ${g.n} · ${g.name}`}>{g.subs.map(x => <li key={x}>{x}</li>)}</ul>)}</div>
+        </div>
+
+        <div className="wb-panel wb-mines">
+          <div className="wb-phead"><WbTile src="/img/workbook/st3-warn.png" size={56} /><span><b>Landmines</b> (several examples - there are more)</span></div>
+          <div className="wb-cols">{STAGES.map(g => <ul key={g.n} data-stage={`Stage ${g.n} · ${g.name}`}>{g.mines.map(x => <li key={x}>{x}</li>)}</ul>)}</div>
+          <div className="wb-any"><span>Low-quality growth forcing you to go backwards in the future just to still try to grow further</span><b>Any stage</b></div>
+        </div>
+
+        <div className="wb-panel wb-across">
+          <div className="wb-phead" style={{ marginBottom: 10 }}><span><b style={{ color: T.gold.ink }}>Across all three stages</b> (several examples - there are more)</span></div>
+          <div className="wb-cols"><ul><li>Owner dependency</li></ul><ul><li>Cash flow health</li></ul><ul><li>Financial metrics tracking</li></ul></div>
+        </div>
+      </div>
+
+      {/* ── workbook page 13: which stage is holding you back? ── */}
+      <div className="wb-page">
+        <div className="wb-kick">Station 03 &middot; Find the constraint</div>
+        <h3 className="wb-h">Which stage is <em>holding you back?</em></h3>
+        <p className="wb-lede">Your constraint is whichever stage is stopping your business from growing. Start by answering these two questions.</p>
+        <div className="wb-qs">
+          <div className="wb-card">
+            <div className="wb-qk">1 &middot; Could you fulfill it?</div>
+            <p className="wb-q">If you got double your existing book of business tomorrow in new qualified leads, could you service them all?</p>
+            <YesNo name="Could you fulfill it?" value={fulfill} onChange={setFulfill} />
+          </div>
+          <div className="wb-card">
+            <div className="wb-qk">2 &middot; Could you sell it?</div>
+            <p className="wb-q">If you could receive that increase in qualified leads, would you have the capacity to sell them all?</p>
+            <YesNo name="Could you sell it?" value={sell} onChange={setSell} />
+          </div>
+        </div>
+        <div className="wb-read">
+          <div className="wb-readh">Reading your answers</div>
+          <p className={stage === 3 ? "on" : ""}><b style={{ color: T.cyan.ink }}>Couldn&rsquo;t service them</b> &rarr; Stage 3, Capacity to Fulfill, is your constraint.</p>
+          <p className={stage === 2 ? "on" : ""}><b style={{ color: T.green.ink }}>Could service them, couldn&rsquo;t sell them</b> &rarr; Stage 2, Capacity to Sell, is your constraint.</p>
+          <p className={stage === 1 ? "on" : ""}><b style={{ color: T.gold.ink }}>Could do both</b> &rarr; Stage 1, Qualified Leads, is your constraint - you need more of them.</p>
+          <p className={stage === 0 ? "on" : ""} style={{ color: C.ink3 }}>Couldn&rsquo;t do either? The one with less room is your constraint - compare how many more you could take on against how many more you could sell.</p>
+        </div>
+        <div className="wb-card wb-result" aria-live="polite">
+          {hit ? <>
+            <div className="wb-resrow">
+              <WbTile src={hit.icon} size={64} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="wb-qk" style={{ color: hit.tone.ink }}>My constraint is</div>
+                <div className="wb-sname" style={{ margin: 0 }}>Stage {hit.n} &middot; {hit.name}</div>
               </div>
             </div>
-            <p style={{ ...P, color: C.ink1, fontWeight: 600, marginTop: 14 }}>{g.d}</p>
-            <p style={{ ...P, marginTop: 6 }}><b style={{ color: T.gold.ink }}>The tell:</b> {g.tell}</p>
-            <div className="tv-under">
-              <div style={{ ...KICKER, fontSize: 11, color: C.ink3, marginBottom: 8 }}>What can sit underneath</div>
-              <ul>{g.under.map(u => <li key={u}>{u}</li>)}</ul>
+            <div className="wb-qk" style={{ margin: "18px 0 10px" }}>Free tools that dig into this stage</div>
+            <div className="tv-minirow">{hit.tools.map(id => <MiniTool key={id} id={id} pick={pick} />)}</div>
+          </> : stage === 0 ? <>
+            <div className="wb-qk">My constraint is</div>
+            <p className="wb-q" style={{ margin: "6px 0 14px" }}>Stage 2 or Stage 3 - whichever has less room. These two dig into both:</p>
+            <div className="tv-minirow">{["team", "systems"].map(id => <MiniTool key={id} id={id} pick={pick} />)}</div>
+          </> : <>
+            <div className="wb-qk">My constraint is</div>
+            <div className="wb-boxes">
+              {STAGES.map(g => <span key={g.n} className="wb-box ghost"><span className="wb-check" /><b style={{ color: g.tone.ink }}>Stage {g.n}</b>&nbsp;&middot; {g.name}</span>)}
             </div>
-            <div className="tv-minis">
-              <div style={{ ...KICKER, fontSize: 11, color: C.ink3, marginBottom: 2 }}>Free tools for this stage</div>
-              {g.tools.map(id => <MiniTool key={id} id={id} pick={pick} />)}
-            </div>
-          </div>
-        ))}
+            <p style={{ fontSize: 14, color: C.ink4, margin: "12px 0 0" }}>Answer both questions to see your stage and the free tools for it.</p>
+          </>}
+        </div>
       </div>
-      <div className="tv-across">
-        <span style={{ ...KICKER, fontSize: 11, color: T.gold.ink, margin: 0 }}>Across all three stages</span>
-        {["Owner dependency", "Cash flow health", "Financial metrics tracking"].map(x => <span key={x} className="tv-meta">{x}</span>)}
+
+      <div className="tv-alltools">
+        <div className="wb-qk" style={{ marginBottom: 12 }}>Every free deep dive for Station 03</div>
+        <div className="tv-minirow four">{["customers", "rr", "team", "systems"].map(id => <MiniTool key={id} id={id} pick={pick} />)}</div>
       </div>
     </div>
   );
@@ -372,6 +469,7 @@ export default function ToolsV2() {
   );
 }
 
+const RED_INK = "#B4403F";
 const CSS = `
   .tv-hero { min-height: calc(100svh - var(--navh, 76px)); display: flex; align-items: center; padding: clamp(28px,3vw,56px) 0; box-sizing: border-box; }
   .tv-freepill { display: flex; align-items: center; gap: 12px; margin-top: 20px; font-size: clamp(14px,.95vw,17px); color: ${C.ink3}; flex-wrap: wrap; }
@@ -459,34 +557,81 @@ const CSS = `
   /* buttons on the tool cards hug their text */
   .tv-cell .hv-tool .hv-toolbody > div:last-child { text-align: center; }
   .tv-cell .hv-tool .cta { display: inline-flex !important; width: auto !important; padding-left: 30px !important; padding-right: 30px !important; }
-  /* station 03: the three-stage constraint framework */
-  .tv-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px,1.6vw,30px); margin-top: 26px; }
-  .tv-stage { display: flex; flex-direction: column; padding: clamp(22px,1.9vw,34px); border-radius: 22px; background: #fff; border: 1px solid ${C.rule};
-    box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 12px 28px rgba(10,14,20,.07); }
-  .tv-stagen { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; flex: 0 0 auto;
-    font: 700 26px/1 'Playfair Display',serif; color: ${T.gold.ink}; background: linear-gradient(180deg,#FFFEFB 0%,#F7F2E8 100%); border: 1px solid #E6DFD1;
-    box-shadow: inset 0 1px 0 #fff, 0 6px 14px rgba(10,14,20,.1); transition: color .25s ease; }
-  @media (hover: hover) and (pointer: fine) { .tv-stage:hover .tv-stagen { color: ${T.cyan.ink}; } }
-  .tv-under { margin-top: 18px; padding-top: 16px; border-top: 1px dashed ${C.rule}; }
-  .tv-under ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; font-size: clamp(14.5px,.95vw,17px); color: ${C.ink2}; line-height: 1.45; }
-  .tv-under li::marker { color: ${T.gold.fill}; }
-  .tv-minis { margin-top: auto; padding-top: 20px; display: grid; gap: 10px; }
+  /* station 03 as workbook pages */
+  .wb-page { margin-top: clamp(26px,3vw,44px); padding: clamp(24px,3vw,56px); border-radius: 24px; background: #F5F0E4; border: 1px solid #E6DFD1;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(10,14,20,.04), 0 18px 40px rgba(10,14,20,.08); }
+  .wb-kick { font-size: clamp(11px,.72vw,13px); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: ${T.gold.ink}; }
+  .wb-h { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(36px,3.2vw,62px); line-height: 1.05; color: ${C.ink1}; margin: 10px 0 12px; letter-spacing: -.01em; }
+  .wb-h em { font-style: italic; font-weight: 500; color: ${T.gold.ink}; }
+  .wb-lede { font-size: clamp(16px,1.15vw,21px); line-height: 1.55; color: ${C.ink2}; margin: 0; max-width: 46em; }
+  .wb-stages { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 12px; margin-top: clamp(22px,2.4vw,40px); }
+  .wb-stage { height: 100%; box-sizing: border-box; padding: clamp(18px,1.6vw,28px); border-radius: 18px; border: 1px solid; box-shadow: 0 1px 2px rgba(10,14,20,.05), 0 10px 24px rgba(10,14,20,.07); }
+  .wb-n { font: 700 clamp(34px,2.4vw,46px)/1 'Playfair Display',serif; }
+  .wb-sname { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-size: clamp(26px,1.9vw,36px); color: ${C.ink1}; margin: 12px 0 4px; line-height: 1.1; }
+  .wb-sd { font-size: clamp(15px,1vw,18px); line-height: 1.45; color: ${C.ink2}; margin: 0 0 12px; }
+  .wb-tell { font-size: clamp(14px,.92vw,16.5px); line-height: 1.45; font-style: italic; color: ${C.ink3}; margin: 0; padding-top: 12px; border-top: 1px solid ${C.ruleLight}; }
+  .wb-arrow { display: inline-flex; }
+  .wb-surface { margin: clamp(18px,2vw,30px) 0 clamp(12px,1.4vw,20px); }
+  .wb-surface svg { display: block; width: 100%; height: 18px; }
+  .wb-surflab { display: flex; justify-content: space-between; margin-top: 4px; font-size: clamp(11px,.72vw,13px); letter-spacing: .16em; text-transform: uppercase; color: ${T.cyan.ink}; }
+  .wb-panel { padding: clamp(18px,1.8vw,30px); border-radius: 18px; border: 1px solid #E6DFD1; margin-top: 14px; box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 8px 20px rgba(10,14,20,.05); }
+  .wb-subs { background: linear-gradient(180deg,#F1F6F1 0%,#FFFFFF 100%); }
+  .wb-mines { background: linear-gradient(180deg,#FBECEB 0%,#FFF8F7 100%); border-color: #F0C9C6; }
+  .wb-across { background: #FFFEFB; }
+  .wb-phead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font-size: clamp(13px,.85vw,15px); color: ${C.ink3}; }
+  .wb-phead b { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: ${C.ink1}; margin-right: 4px; }
+  .wb-mines .wb-phead b { color: ${RED_INK}; }
+  .wb-cols { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0 clamp(18px,2.4vw,44px); }
+  .wb-cols ul { list-style: none; margin: 0; padding: 0; }
+  .wb-cols li { padding: 10px 0; border-bottom: 1px solid ${C.ruleLight}; font-size: clamp(15px,1vw,18px); color: ${C.ink2}; line-height: 1.35; }
+  .wb-mines li { color: ${RED_INK}; border-bottom-color: #F0D6D3; }
+  .wb-any { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #E8BDB9;
+    font-size: clamp(15px,1vw,18px); color: ${RED_INK}; }
+  .wb-any b { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+  .wb-qs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-top: clamp(20px,2.2vw,34px); }
+  .wb-card { padding: clamp(20px,1.8vw,30px); border-radius: 18px; background: #fff; border: 1px solid #E6DFD1; box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 10px 24px rgba(10,14,20,.06); }
+  .wb-qk { font-size: clamp(11px,.72vw,13px); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: ${C.ink3}; }
+  .wb-q { font-size: clamp(16px,1.15vw,20px); line-height: 1.5; color: ${C.ink1}; margin: 10px 0 16px; }
+  .wb-yn { display: flex; gap: 12px; }
+  .wb-box { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px 10px 12px; border-radius: 12px; border: 1px solid #DDD5C6; background: #FFFEFB; cursor: pointer;
+    font: 600 clamp(15px,1vw,17px)/1 'DM Sans',sans-serif; color: ${C.ink2}; transition: border-color .2s ease, box-shadow .2s ease, color .2s ease; }
+  .wb-box.ghost { cursor: default; padding: 8px 14px 8px 10px; font-weight: 500; }
+  .wb-check { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid #B9AF9C; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: #fff; flex: 0 0 auto; }
+  .wb-box.on { border-color: ${T.gold.fill}; color: ${C.ink1}; box-shadow: 0 0 16px ${T.gold.fill}44; }
+  .wb-box.on .wb-check { background: ${T.gold.ink}; border-color: ${T.gold.ink}; }
+  @media (hover: hover) and (pointer: fine) { button.wb-box:hover { border-color: ${T.gold.fill}; } }
+  .wb-read { margin-top: 16px; padding: clamp(18px,1.6vw,26px); border-radius: 18px; background: #FBF6EC; border: 1px solid #EADFC8; }
+  .wb-readh { font-weight: 700; font-size: clamp(16px,1.05vw,19px); color: ${C.ink1}; margin-bottom: 8px; }
+  .wb-read p { margin: 4px 0; font-size: clamp(15px,1vw,18px); line-height: 1.5; color: ${C.ink2}; padding: 4px 10px; border-radius: 10px; transition: background .3s ease; }
+  .wb-read p.on { background: #fff; box-shadow: 0 0 0 1px ${T.gold.fill}88, 0 0 18px ${T.gold.fill}33; }
+  .wb-result { margin-top: 16px; }
+  .wb-resrow { display: flex; align-items: center; gap: 16px; }
+  .wb-boxes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .tv-minirow { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .tv-minirow.four { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .tv-alltools { margin-top: clamp(22px,2.4vw,36px); }
   .tv-mini { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 16px; text-decoration: none; color: ${C.ink1};
     background: linear-gradient(180deg,#FFFEFB 0%,#F7F2E8 100%); border: 1px solid #E6DFD1; scroll-margin-top: 110px;
     transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .tv-minis { margin-top: auto; padding-top: 20px; display: grid; gap: 10px; }
   .tv-mininame { display: block; font-weight: 700; font-size: clamp(15px,1vw,18px); color: ${T.gold.ink}; line-height: 1.25; }
   .tv-minifree { margin-top: 6px; font-size: 11px !important; padding: 4px 10px 3px !important; letter-spacing: .12em !important; text-transform: uppercase !important; }
   .tv-miniarrow { color: ${T.gold.ink}; flex: 0 0 auto; transition: transform .25s ease; }
   @media (hover: hover) and (pointer: fine) { .tv-mini:hover { transform: translateY(-2px); border-color: ${T.gold.fill}; box-shadow: 0 0 22px ${T.gold.fill}40, 0 10px 22px rgba(10,14,20,.08); } .tv-mini:hover .tv-miniarrow { transform: translateX(4px); } }
   .tv-mini.hit { border-color: ${T.gold.fill}; box-shadow: 0 0 0 1px ${T.gold.fill}, 0 0 26px ${T.gold.fill}55; }
-  .tv-across { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; padding: 14px 20px; border-radius: 16px; background: rgba(255,255,255,.6); border: 1px solid ${C.ruleLight}; }
   /* personal side: number pills tucked under the tiles */
   .tv-numtile { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
   .tv-numpill { position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); padding: 4px 14px 3px; border-radius: 999px; background: #fff; border: 1px solid;
     font: 700 16px/1.2 'Playfair Display',serif; white-space: nowrap; }
   .tv-fn { font-size: .7em; font-weight: 700; vertical-align: super; line-height: 0; margin-left: 1px; color: ${T.gold.ink}; text-decoration: none; }
   .tv-fn:hover { text-decoration: underline; }
-  @media (max-width: 1100px) { .tv-stages { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) {
+    .wb-stages { grid-template-columns: 1fr; } .wb-arrow { justify-content: center; transform: rotate(90deg); }
+    .wb-cols, .wb-qs, .tv-minirow, .tv-minirow.four { grid-template-columns: 1fr; }
+    .wb-cols ul[data-stage]::before { content: attr(data-stage); display: block; margin-top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8C8476; }
+    .tv-minirow.four { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (max-width: 640px) { .tv-minirow.four { grid-template-columns: 1fr; } .wb-any { flex-direction: column; } }
   @media (max-width: 1500px) { .tv-grid.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 980px) {
     .tv-split { flex-direction: column !important; align-items: stretch !important; }
