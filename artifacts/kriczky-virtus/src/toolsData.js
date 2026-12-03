@@ -18,7 +18,7 @@ export const TOOLS = {
         q: "Reinvest into your business without sacrificing long-term personal freedom.",
         d: "See whether your next dollar should go back into the business or out to you, and the three moves to make first.",
         so: "Your business should grow sustainably without making you a slave to it.",
-        meta: ["20 questions", "About 7 minutes", "16-page report"] },
+        meta: ["20 questions", "About 7 minutes", "16-page personalized report"] },
   vd: { page: "/tools/value-drivers", name: "Value Drivers for Sustainable Growth", href: "/tools/wmbw", icon: "/icons/reinvest-harvest/c2.png",
         pages: [{ src: "/img/vd-sample/page-02.jpg", t: "Where you land today" },
                 { src: "/img/vd-sample/page-03.jpg", t: "Each driver, scored" },

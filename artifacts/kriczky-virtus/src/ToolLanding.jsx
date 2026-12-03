@@ -52,7 +52,7 @@ const PAGES = {
     h1: ["Stop “reinvesting” money into your business ", "that doesn’t create ROI"],
     sub: "Score the ten drivers that make a business stronger and easier to grow, and see which ones are working against you. So your next dollar goes to the fix that moves the whole business, not the one that only feels urgent.",
     chips: ["10 drivers", "Rough numbers are fine", "Scored report, free"],
-    cta: "Score my value drivers",
+    cta: "Score Your Value Drivers",
     pains: [
       "You’re growing, just not as fast as you should be, and you can’t say why.",
       "Money goes to whatever feels most urgent this month.",

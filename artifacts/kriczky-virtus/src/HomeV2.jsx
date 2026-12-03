@@ -180,7 +180,7 @@ const PAINS = [
 
 const TOOL_ORDER = [
   ["rh", "Get your free scorecard"],
-  ["vd", "Score your drivers"],
+  ["vd", "Score Your Value Drivers"],
   ["team", "Start the deep dive"],
   ["customers", "Start the deep dive"],
   ["systems", "Start the deep dive"],
@@ -440,7 +440,7 @@ export default function HomeV2({ demoGoogle = null }) {
         <div style={wrap}>
           <div className="hv-painhead">
             <Head kicker="Sound familiar?"
-              sub="Most owners recognize three or four of these. Each one is a sign the business, the wealth and the tax strategy are running separately.">
+              sub="Most owners recognize three or four of these. Each one is a sign the business, the wealth, and the tax strategies are running separately.">
               Growth is supposed to <span style={EM}>feel better than this</span>
             </Head>
             <div className="hv-painnav" aria-hidden="true">
@@ -468,7 +468,7 @@ export default function HomeV2({ demoGoogle = null }) {
       {/* ── GET HELP: the free tools roll by; the workshop card stays put ── */}
       <Sec id="start" style={{ paddingTop: 0 }}>
         <div style={wrap}>
-          <Head kicker="Free advanced tools" sub="Each one shows you in minutes where you stand and what to fix first, so your next dollar goes where it pays instead of where it feels urgent. Want it worked through with your own numbers? Come to a workshop.">
+          <Head kicker="Free advanced tools" sub="Each one shows you in minutes where you stand and what to fix first, so your next dollar of reinvestment goes towards your highest ROI opportunities instead of whatever “feels” urgent. Want us to go deeper on these 1-on-1 with you and your own numbers? Come to a workshop, or book a free working session call.">
             Stop guessing. <span style={EM}>Start fixing it today.</span>
           </Head>
           <div className="hv-help">
@@ -695,7 +695,8 @@ const CSS = `
   .hv-nextpill b { color: #fff; font-weight: 800; }
   .hv-nextpill .gem { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.9); }
   /* one line at every width from a small laptop up: the size shrinks with the window instead of wrapping */
-  @media (min-width: 600px) { .hv-vslh { white-space: nowrap; font-size: min(clamp(36px,4.1vw,72px), 4.9vw) !important; } }
+  @media (min-width: 600px) { .hv-vslh { white-space: nowrap !important; text-wrap-mode: nowrap !important; font-size: min(clamp(36px,4.1vw,72px), 4.6vw) !important;
+    width: max-content; position: relative; left: 50%; transform: translateX(-50%); } }
   .hv-vslkick { font-family: 'Cormorant Garamond',serif; font-weight: 700; color: ${T.gold.ink}; font-size: clamp(28.8px,3.28vw,57.6px); line-height: 1.1; white-space: nowrap; margin-bottom: 4px; letter-spacing: -.01em; }
   .hv-vslp { font-size: clamp(16px,1.02vw,19.5px); line-height: 1.6; color: ${C.ink2}; text-align: center; margin: 30px auto 0; max-width: 100%; text-wrap: pretty; }
   .hv-vslp em { font-style: italic; color: ${T.gold.ink}; }

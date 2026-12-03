@@ -21,14 +21,14 @@ import { ToolCard, Tick, WS_TICKS, nextWorkshop, LATTICE_GOLD, Head, Sec, H1, H3
 
 /* the button on each tool card */
 const CTA = {
-  rh: "Get your free scorecard", vd: "Score your drivers", team: "Start the deep dive",
+  rh: "Get your free scorecard", vd: "Score Your Value Drivers", team: "Start the deep dive",
   customers: "Start the deep dive", systems: "Start the deep dive", rr: "Score your 12 C’s",
 };
 
 /* The finder: a problem an owner would say out loud -> the tool for it. */
 const FINDER = [
   ["I’m not sure how much to put back in vs take out", "rh"],
-  ["I keep “reinvesting” without seeing the return", "vd"],
+  ["I keep “reinvesting” without seeing ROI", "vd"],
   ["Everything still runs through me", "team"],
   ["I’m worried about losing key people", "team"],
   ["Revenue would stall if I stepped back", "customers"],
@@ -38,9 +38,9 @@ const FINDER = [
 
 const STATIONS = [
   { n: "01", name: "Reinvest or Harvest?", tone: T.gold, icon: "/icons/reinvest-harvest/c1.png", tools: ["rh"],
-    line: "Decide where profit goes on purpose, so growth and your freedom stop competing." },
+    line: "Decide what to reinvest and what to take out, without sacrificing your freedom." },
   { n: "02", name: "Know Your Numbers", tone: T.gold, icon: "/icons/reinvest-harvest/c2.png", tools: ["vd"],
-    line: "See what really drives the business before you spend money to fix it." },
+    line: "See which improvements create real ROI before you spend a dollar on them." },
   { n: "03", name: "Find The Constraint", tone: T.gold, icon: "/icons/reinvest-harvest/c3.png", tools: ["team", "customers", "systems", "rr"],
     line: "Find the one thing capping growth, so you stop paying for problems you don’t have yet." },
 ];
@@ -48,7 +48,7 @@ const STATIONS = [
 const HOW = [
   ["No prep, no spreadsheets", "Rough numbers and good guesses work, so you can do it tonight instead of waiting for the books to close."],
   ["See your blind spots in minutes", "Your report shows what’s working, what’s quietly costing you and what to do first, so you stop guessing where to start."],
-  ["Turn it into a plan", "Bring your report to a workshop or a free working session, so the time goes straight to your business instead of the basics."],
+  ["Go deeper 1-on-1 with our team", "Bring your report to a workshop or a free working session, so our team can make everything more detailed and more personalized so you can have confidence executing in the areas your business needs for long-term sustainable growth."],
 ];
 
 const FAQ = [
@@ -90,6 +90,78 @@ const Station = ({ s, pick }) => (
   </div>
 );
 
+/* Station 03, as the workbook teaches it: the 3-Stage Constraint Framework. Each stage shows
+   what it looks like, a few of what sits underneath, and the free tool that digs into it. */
+const STAGES = [
+  { n: 1, name: "Qualified Leads", d: "Not enough of the right customers.", tell: "Capacity sits idle, or you take work you shouldn’t.",
+    under: ["Improving your offer", "Fixing ad targeting for your ideal customer", "Acquisition channel dependency", "Client concentration"], tools: ["customers"] },
+  { n: 2, name: "Capacity to Sell", d: "Leads arrive faster than you can convert them.", tell: "Good leads go cold waiting for a reply or a proposal.",
+    under: ["Hiring the right sales role by workflow", "A sales process built for easier buying", "Revenue that grows only through you", "No recurring revenue offer"], tools: ["rr", "team"] },
+  { n: 3, name: "Capacity to Fulfill", d: "You can’t fulfill more without breaking.", tell: "Quality slips or lead times grow as volume rises.",
+    under: ["Equipping your team with “exoskeletons”", "Workflow automation", "Margin structure", "Vendor dependency"], tools: ["systems", "team"] },
+];
+
+const MiniTool = ({ id, pick }) => {
+  const t = TOOLS[id];
+  return (
+    <a href={t.page} className={`tv-mini${pick === id ? " hit" : ""}`} id={`tool-${id}`}>
+      <span className="tile" style={{ width: 56, height: 56, borderRadius: 15, overflow: "hidden", flex: "0 0 auto" }}>
+        <img src={t.icon} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /></span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span className="tv-mininame">{t.name}</span>
+        <span className="hv-datepill tv-minifree">Free</span>
+      </span>
+      <svg className="tv-miniarrow" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </a>
+  );
+};
+
+function ConstraintStation({ pick }) {
+  const s = STATIONS[2];
+  return (
+    <div className="tv-station">
+      <div className="tv-stationhead">
+        <Tile src={s.icon} size={72} />
+        <div>
+          <div style={{ ...KICKER, fontSize: "clamp(11px,.72vw,13px)", color: s.tone.ink, marginBottom: 4 }}>Station {s.n}</div>
+          <div style={{ ...H3, fontSize: "clamp(28px,2.1vw,40px)" }}>{s.name}</div>
+          <p style={{ ...P, marginTop: 4 }}>Which stage is your current constraint, and which constraint will come next?</p>
+        </div>
+      </div>
+      <p style={{ ...P, margin: "22px 0 0", maxWidth: "62em" }}>
+        Every business is held back at one of three stages. Start with two questions: if you got double your qualified leads tomorrow, could you sell them all? Could you fulfill them all? Whichever answer is &ldquo;no&rdquo; is your stage.
+      </p>
+      <div className="tv-stages">
+        {STAGES.map(g => (
+          <div key={g.n} className="tv-stage">
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <span className="tv-stagen">{g.n}</span>
+              <div>
+                <div style={{ ...KICKER, fontSize: "clamp(11px,.72vw,13px)", color: T.gold.ink, marginBottom: 2 }}>Stage {g.n}</div>
+                <div style={{ ...H3, fontSize: "clamp(26px,1.9vw,36px)" }}>{g.name}</div>
+              </div>
+            </div>
+            <p style={{ ...P, color: C.ink1, fontWeight: 600, marginTop: 14 }}>{g.d}</p>
+            <p style={{ ...P, marginTop: 6 }}><b style={{ color: T.gold.ink }}>The tell:</b> {g.tell}</p>
+            <div className="tv-under">
+              <div style={{ ...KICKER, fontSize: 11, color: C.ink3, marginBottom: 8 }}>What can sit underneath</div>
+              <ul>{g.under.map(u => <li key={u}>{u}</li>)}</ul>
+            </div>
+            <div className="tv-minis">
+              <div style={{ ...KICKER, fontSize: 11, color: C.ink3, marginBottom: 2 }}>Free tools for this stage</div>
+              {g.tools.map(id => <MiniTool key={id} id={id} pick={pick} />)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="tv-across">
+        <span style={{ ...KICKER, fontSize: 11, color: T.gold.ink, margin: 0 }}>Across all three stages</span>
+        {["Owner dependency", "Cash flow health", "Financial metrics tracking"].map(x => <span key={x} className="tv-meta">{x}</span>)}
+      </div>
+    </div>
+  );
+}
+
 export default function ToolsV2() {
   const [pick, setPick] = useState(null);       /* the finder's chosen chip (its index) */
   const [openQ, setOpenQ] = useState(null);
@@ -111,11 +183,13 @@ export default function ToolsV2() {
             <p style={{ ...P, fontSize: "clamp(17px,1.25vw,23px)", lineHeight: 1.55, marginTop: 24, maxWidth: "36em" }}>
               In a few minutes, see what&rsquo;s working, what&rsquo;s quietly costing you and what to fix first. So your next hire, your next dollar and your next hour go where they create ROI, instead of wherever &ldquo;feels&rdquo; urgent.
             </p>
-            <div className="tv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 32 }}>
-              <HaloButton href="/reinvest-harvest">Get your free scorecard</HaloButton>
-              <GoldButton href="#finder">Find the right tool</GoldButton>
+            <div className="tv-herocta">
+              <div className="tv-ctawrap">
+                <HaloButton href="/reinvest-harvest">Get your free scorecard</HaloButton>
+                <span className="hv-datepill tv-free">Free</span>
+              </div>
+              <p className="tv-freenote">No credit card, no sales call, nothing to cancel.</p>
             </div>
-            <div className="tv-freepill"><span className="hv-datepill">Free</span><span>No credit card, no sales call, nothing to cancel.</span></div>
           </div>
           {/* three real inside pages, fanned */}
           <div className="tv-fan" aria-hidden="true">
@@ -141,14 +215,10 @@ export default function ToolsV2() {
                 <span className="hv-toolname">{rh.name}</span>
               </div>
               <h2 style={{ ...H3, fontSize: "clamp(32px,2.7vw,54px)", lineHeight: 1.08 }}>{rh.q}</h2>
-              <p className="hv-toolso" style={{ margin: "14px 0 14px" }}>{rh.so}</p>
-              <p style={{ ...P, marginBottom: 18 }}>
-                Every dollar of profit goes one of two places: back into the business, or out to you. Most owners load one side for years without noticing the other is empty. In about 7 minutes you&rsquo;ll see which way your next dollar should go, and the three moves to make first.
-              </p>
+              <p className="hv-toolso" style={{ margin: "14px 0 20px" }}>{rh.so}</p>
               <Chips items={rh.meta} />
               <div className="tv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 26 }}>
                 <HaloButton href="/reinvest-harvest">Get your free scorecard</HaloButton>
-                <GoldButton href="/tools/value-drivers">Or score your value drivers</GoldButton>
               </div>
             </div>
           </div>
@@ -198,17 +268,22 @@ export default function ToolsV2() {
           <div className="tv-pair">
             {STATIONS.slice(0, 2).map(s => <Station key={s.n} s={s} pick={pickedId} />)}
           </div>
-          <Station s={STATIONS[2]} pick={pickedId} />
+          <ConstraintStation pick={pickedId} />
 
           {/* stations 04-06 */}
           <div style={{ ...CARD, marginTop: "clamp(40px,5vw,72px)", padding: "clamp(24px,2.6vw,40px)", display: "flex", gap: 28, alignItems: "center" }} className="tv-split tv-personal">
-            <div style={{ display: "flex", gap: 12, flex: "0 0 auto" }}>
-              {["c4", "c5", "c6"].map(c => <Tile key={c} src={`/icons/reinvest-harvest/${c}.png`} size={72} />)}
+            <div style={{ display: "flex", gap: 14, flex: "0 0 auto", paddingBottom: 12 }}>
+              {[["c4", "04", T.green], ["c5", "05", T.green], ["c6", "06", T.cyan]].map(([c, n, tone]) => (
+                <span key={c} className="tv-numtile">
+                  <Tile src={`/icons/reinvest-harvest/${c}.png`} size={76} />
+                  <span className="tv-numpill" style={{ color: tone.ink, borderColor: `${tone.fill}99`, boxShadow: `0 2px 6px rgba(10,14,20,.08), 0 0 12px ${tone.fill}40` }}>{n}</span>
+                </span>
+              ))}
             </div>
             <div style={{ flex: "1 1 0", minWidth: 0 }}>
               <div style={{ ...KICKER, fontSize: "clamp(11px,.72vw,13px)", color: T.green.ink, marginBottom: 6 }}>Stations 04 to 06 &middot; the personal side</div>
               <div style={{ ...H3, fontSize: "clamp(26px,2vw,38px)", marginBottom: 8 }}>Where what the business earns becomes freedom that doesn&rsquo;t depend on it</div>
-              <p style={P}>The Profit Split System, Build The Outside and Your Wealth North Star depend on your whole financial picture, so they&rsquo;re worked one-on-one, starting at your Execution Debrief after a workshop. The scorecard gives you a first read on your personal side today.</p>
+              <p style={P}>The Profit Split System, Build The Outside and Your Wealth North Star depend on your whole financial picture, so they&rsquo;re worked one-on-one, starting at your Execution Debrief after a workshop.<a href="#notes" className="tv-fn" aria-label="Note 1">1</a> The scorecard gives you a first read on your personal side today.</p>
             </div>
           </div>
         </div>
@@ -279,6 +354,18 @@ export default function ToolsV2() {
           </div>
         </div>
       </Sec>
+
+      {/* ── NOTES ── */}
+      <section id="notes" style={{ padding: "0 0 clamp(40px,5vw,72px)", scrollMarginTop: 110 }}>
+        <div style={{ ...wrap, maxWidth: 1100 }}>
+          <div style={{ borderTop: `1px solid ${C.rule}`, paddingTop: 22, display: "flex", gap: 10, fontSize: 13, lineHeight: 1.65, color: C.ink3 }}>
+            <span style={{ fontWeight: 700, color: T.gold.ink }}>1</span>
+            <p style={{ margin: 0 }}>
+              Personal-side services (stations 04 to 06) are provided by Kriczky Wealth Management LLC, a separate registered investment advisor, working as one coordinated team with your CPA or accountant. Kriczky Virtus, LLC coordinates your business, wealth, and tax strategies so all three work from one aligned plan. Edward Kriczky owns both firms, which is a conflict of interest disclosed in Form ADV. You are never required to engage either firm to work with the other, and you may use any business consultant, investment advisor, or accountant you choose. Nothing on this page is individualized financial, tax, legal, or accounting advice.
+            </p>
+          </div>
+        </div>
+      </section>
 
       <SiteFooter />
     </SitePage>
@@ -359,6 +446,47 @@ const CSS = `
     background: linear-gradient(180deg,#FFFEFB 0%,#F7F1E4 100%); border: 1px solid ${T.gold.fill}88; border-radius: 24px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 30px ${T.gold.fill}26, 0 16px 34px rgba(10,14,20,.1); }
 
+  /* hero CTA with the FREE pill tucked over its bottom edge */
+  .tv-herocta { display: inline-flex; flex-direction: column; align-items: center; margin-top: 34px; }
+  .tv-ctawrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+  .tv-ctawrap .cta { padding-bottom: 22px !important; }
+  .tv-free { position: relative; z-index: 3; margin-top: -16px; font-size: clamp(16px,1.15vw,21px) !important; padding: 8px 24px 7px !important; letter-spacing: .14em !important; text-transform: uppercase !important; }
+  .tv-freenote { margin: 12px 0 0; font-size: clamp(14px,.95vw,17px); color: ${C.ink3}; text-align: center; }
+  /* stations 01 and 02 share rows, so their headers and cards line up */
+  .tv-pair { grid-template-rows: auto auto; }
+  .tv-pair > .tv-station { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
+  .tv-pair .tv-grid { margin-top: 26px; }
+  /* buttons on the tool cards hug their text */
+  .tv-cell .hv-tool .hv-toolbody > div:last-child { text-align: center; }
+  .tv-cell .hv-tool .cta { display: inline-flex !important; width: auto !important; padding-left: 30px !important; padding-right: 30px !important; }
+  /* station 03: the three-stage constraint framework */
+  .tv-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px,1.6vw,30px); margin-top: 26px; }
+  .tv-stage { display: flex; flex-direction: column; padding: clamp(22px,1.9vw,34px); border-radius: 22px; background: #fff; border: 1px solid ${C.rule};
+    box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 12px 28px rgba(10,14,20,.07); }
+  .tv-stagen { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; flex: 0 0 auto;
+    font: 700 26px/1 'Playfair Display',serif; color: ${T.gold.ink}; background: linear-gradient(180deg,#FFFEFB 0%,#F7F2E8 100%); border: 1px solid #E6DFD1;
+    box-shadow: inset 0 1px 0 #fff, 0 6px 14px rgba(10,14,20,.1); transition: color .25s ease; }
+  @media (hover: hover) and (pointer: fine) { .tv-stage:hover .tv-stagen { color: ${T.cyan.ink}; } }
+  .tv-under { margin-top: 18px; padding-top: 16px; border-top: 1px dashed ${C.rule}; }
+  .tv-under ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; font-size: clamp(14.5px,.95vw,17px); color: ${C.ink2}; line-height: 1.45; }
+  .tv-under li::marker { color: ${T.gold.fill}; }
+  .tv-minis { margin-top: auto; padding-top: 20px; display: grid; gap: 10px; }
+  .tv-mini { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 16px; text-decoration: none; color: ${C.ink1};
+    background: linear-gradient(180deg,#FFFEFB 0%,#F7F2E8 100%); border: 1px solid #E6DFD1; scroll-margin-top: 110px;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .tv-mininame { display: block; font-weight: 700; font-size: clamp(15px,1vw,18px); color: ${T.gold.ink}; line-height: 1.25; }
+  .tv-minifree { margin-top: 6px; font-size: 11px !important; padding: 4px 10px 3px !important; letter-spacing: .12em !important; text-transform: uppercase !important; }
+  .tv-miniarrow { color: ${T.gold.ink}; flex: 0 0 auto; transition: transform .25s ease; }
+  @media (hover: hover) and (pointer: fine) { .tv-mini:hover { transform: translateY(-2px); border-color: ${T.gold.fill}; box-shadow: 0 0 22px ${T.gold.fill}40, 0 10px 22px rgba(10,14,20,.08); } .tv-mini:hover .tv-miniarrow { transform: translateX(4px); } }
+  .tv-mini.hit { border-color: ${T.gold.fill}; box-shadow: 0 0 0 1px ${T.gold.fill}, 0 0 26px ${T.gold.fill}55; }
+  .tv-across { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; padding: 14px 20px; border-radius: 16px; background: rgba(255,255,255,.6); border: 1px solid ${C.ruleLight}; }
+  /* personal side: number pills tucked under the tiles */
+  .tv-numtile { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+  .tv-numpill { position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); padding: 4px 14px 3px; border-radius: 999px; background: #fff; border: 1px solid;
+    font: 700 16px/1.2 'Playfair Display',serif; white-space: nowrap; }
+  .tv-fn { font-size: .7em; font-weight: 700; vertical-align: super; line-height: 0; margin-left: 1px; color: ${T.gold.ink}; text-decoration: none; }
+  .tv-fn:hover { text-decoration: underline; }
+  @media (max-width: 1100px) { .tv-stages { grid-template-columns: 1fr; } }
   @media (max-width: 1500px) { .tv-grid.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 980px) {
     .tv-split { flex-direction: column !important; align-items: stretch !important; }
