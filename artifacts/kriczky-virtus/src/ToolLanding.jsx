@@ -20,7 +20,7 @@ import { ReportBuild, REPORTS, SystemsAnim, FlywheelAnim, BenchAnim, RadarAnim, 
    No em dashes, growth-first, every CTA a shine button (dark first, gold second).
    ═══════════════════════════════════════════════════════════════════ */
 
-const H1 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.02, letterSpacing: "-.02em", margin: 0, fontSize: "clamp(44px,5vw,96px)", textWrap: "balance" };
+const H1 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.02, letterSpacing: "-.02em", margin: 0, fontSize: "clamp(40px,4.1vw,80px)", textWrap: "balance" };
 const H2 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.05, letterSpacing: "-.015em", margin: "0 0 16px", fontSize: "clamp(34px,3.9vw,68px)", textWrap: "balance" };
 const H3 = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 700, color: C.ink1, lineHeight: 1.15, margin: 0, fontSize: "clamp(23px,1.7vw,31px)" };
 const EM = { fontStyle: "italic", fontWeight: 500, color: T.gold.ink };
@@ -49,7 +49,7 @@ const PAGES = {
     ],
     id: "vd", station: ["02", "Know Your Numbers"], visual: null, icon: "/icons/reinvest-harvest/c2.png", iconFill: false,
     kicker: "Free tool · Value Drivers for Sustainable Growth",
-    h1: ["Find what’s quietly ", "holding growth back"],
+    h1: ["Stop “reinvesting” money into your business ", "that doesn’t create ROI"],
     sub: "Score the ten drivers that make a business stronger and easier to grow, and see which ones are working against you. So your next dollar goes to the fix that moves the whole business, not the one that only feels urgent.",
     chips: ["10 drivers", "Rough numbers are fine", "Scored report, free"],
     cta: "Score my value drivers",
@@ -76,7 +76,7 @@ const PAGES = {
     ],
     id: "team", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-team.webp", icon: "/img/onepagers/icon-team.png", iconFill: true,
     kicker: "Free tool · Human Capital Deep Dive",
-    h1: ["Stop being one resignation ", "away from trouble"],
+    h1: ["Tactical steps towards having a team ", "that can run the business without you"],
     sub: "See where hiring, keeping your best people and leadership depth are strong, and where one person leaving could take know-how or customers with them. So the business can grow without every decision landing back on your desk.",
     chips: ["10 areas", "Scored 1 to 6", "Scored report, free"],
     cta: "Start the human capital deep dive",
@@ -103,7 +103,7 @@ const PAGES = {
     ],
     id: "customers", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-customers.webp", icon: "/img/onepagers/icon-customers.png", iconFill: true,
     kicker: "Free tool · Customer Capital Deep Dive",
-    h1: ["Make sure one phone call ", "can’t sink a good year"],
+    h1: ["Reverse-engineer your customers so revenue stays and compounds ", "without depending on the owner"],
     sub: "See how exposed you are to losing a big customer, what keeps the rest coming back, and where your revenue is held by you alone. So your revenue holds steady and you can plan around it.",
     chips: ["10 areas", "Scored 1 to 6", "Scored report, free"],
     cta: "Start the customer capital deep dive",
@@ -130,7 +130,7 @@ const PAGES = {
     ],
     id: "systems", station: ["03", "Find The Constraint"], visual: "/img/onepagers/visual-systems.webp", icon: "/img/onepagers/icon-systems.png", iconFill: true,
     kicker: "Free tool · Structural Capital Deep Dive",
-    h1: ["Find what breaks first ", "when you get busy"],
+    h1: ["Build your business systems so your team ", "can run your company without you"],
     sub: "Spot the processes, tools and data that will crack under more volume, before your customers find them for you. So you can say yes to more work without your team or your quality paying for it.",
     chips: ["10 areas", "Scored 1 to 6", "Scored report, free"],
     cta: "Start the structural capital deep dive",

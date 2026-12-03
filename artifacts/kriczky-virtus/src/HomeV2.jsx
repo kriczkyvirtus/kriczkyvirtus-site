@@ -198,6 +198,8 @@ const VISUAL = {
    the "So..." line, FREE, a button. On hover (mouse only) the visual plays the same animation
    as the tool's own page. Used by the rolling tools row and at the end of the pain wall. */
 const ANIM = { team: BenchAnim, customers: FlywheelAnim, systems: SystemsAnim, rr: RadarAnim };
+/* These cards show their animation at rest instead of the one-pager image, and play it on hover. */
+const STILL_ANIM = { customers: FlywheelAnim, team: BenchAnim };
 const canPlay = () => typeof window !== "undefined" && window.matchMedia
   && window.matchMedia("(hover: hover) and (pointer: fine)").matches
   && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -229,8 +231,8 @@ function ToolCard({ id, cta, hidden, className = "" }) {
           </div>
         : <div className={`hv-toolshot${VISUAL[id] ? " hv-toolop" : ""}`}>
             <img src={VISUAL[id] || t.pages[0].src} alt="" loading="lazy" draggable="false" />
-            {id === "customers"
-              ? <div className="hv-anim on" aria-hidden="true"><FlywheelAnim still={!play} /></div>
+            {STILL_ANIM[id]
+              ? <div className="hv-anim on" aria-hidden="true">{(() => { const S = STILL_ANIM[id]; return <S still={!play} />; })()}</div>
               : hasAnim && <div className={`hv-anim${play ? " on" : ""}`} aria-hidden="true">
                   {play && (Anim ? <Anim /> : <MiniReport />)}
                 </div>}
@@ -359,7 +361,7 @@ export default function HomeV2({ demoGoogle = null }) {
       <Sec style={{ paddingTop: "clamp(22px,2.6vw,40px)", paddingBottom: "clamp(22px,2.4vw,34px)" }}>
         <div style={{ ...wrap, display: "flex", gap: "clamp(28px,4.4vw,72px)", alignItems: "center" }} className="hv-split">
           <div style={{ flex: "1 1 0", minWidth: 0 }} className="hv-herocopy">
-            <div style={{ ...KICKER, fontSize: "clamp(18px,1.3vw,25px)", letterSpacing: ".14em" }}>For owners doing $1M–$10M a year</div>
+            <div style={{ ...KICKER, fontSize: "clamp(18px,1.3vw,25px)", letterSpacing: ".14em" }}>For owners doing $1M–$10M+ a year</div>
             <h1 style={{ ...H1, fontSize: "clamp(40px,3.95vw,84px)" }}>Your business, wealth, and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,1.08vw,22px)", lineHeight: 1.55, marginTop: 24, maxWidth: "none", textWrap: "pretty" }}>
               We build all three into an aligned plan.<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
@@ -368,7 +370,7 @@ export default function HomeV2({ demoGoogle = null }) {
               <HaloButton href="/workshop-rh" size={18} className="hv-herobtn" style={{ padding: "20px 30px" }}>Reserve a workshop seat</HaloButton>
               <GoldButton href="/reinvest-harvest" className="hv-herobtn">Get Your Free Reinvest or Harvest Scorecard</GoldButton>
             </div>
-            <a href="/workshop-rh" className="hv-nextpill">
+            <a href="/workshop-rh" className="hv-nextpill kvshine">
               <span className="gem" />
               <span><b>Next workshop:</b> {next ? <>{next.short} &middot; West Chester, PA &middot; 20 seats</> : <>date announced soon</>}</span>
               <Arrow size={16} />
@@ -389,10 +391,10 @@ export default function HomeV2({ demoGoogle = null }) {
       {(VSL.src || PLACEHOLDERS) && (
         <Sec id="watch">
           <div style={{ ...wrap, maxWidth: 1240 }}>
-            <Head center maxW={1100} subW="52em"
-              sub="Edward on why most owners’ business, wealth and tax strategies quietly work against each other, and how Kriczky Virtus fixes it: we find the constraint capping your growth, decide where each dollar of profit should go, and help you and your team execute it inside the business. So the company keeps compounding, and so does your life outside it.">
-              Grow the business <span style={EM}>without it owning you</span>
-            </Head>
+            <div style={{ textAlign: "center" }}>
+              <div className="hv-vslkick">$1M+ Business Owners:</div>
+              <h2 style={{ ...H2, margin: 0 }}>Grow the business <span style={EM}>without it owning you</span></h2>
+            </div>
             <div className="hv-film" style={{ marginTop: 34 }}>
               {VSL.src ? (vslEmbed
                 ? <iframe src={VSL.src} title="How Kriczky Virtus helps owners grow" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }} />
@@ -407,6 +409,9 @@ export default function HomeV2({ demoGoogle = null }) {
                 </div>
               )}
             </div>
+            <p className="hv-vslp">
+              Most owners&rsquo; business, wealth, and tax strategies quietly work against each other, but it doesn&rsquo;t have to be that way. Our team<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> finds the constraint capping your business growth, identifies where each dollar of profit should go based on highest ROI potential, and we help you and your team execute it inside the business (and outside it for your personal freedom). The goal is that your company keeps compounding <em>sustainably long-term</em>, and so does your life and freedom outside it.
+            </p>
           </div>
         </Sec>
       )}
@@ -490,7 +495,7 @@ export default function HomeV2({ demoGoogle = null }) {
                   ))}
                 </div>
                 <div className="hv-toolname" style={{ margin: "14px 0 6px" }}>Reinvest or Harvest Workshop</div>
-                <div style={{ ...H3, fontSize: "clamp(30px,1.9vw,36px)", lineHeight: 1.1, marginBottom: 10 }}>Stop reinvesting profit on gut feel. <span style={EM}>Tactically grow your business sustainably without sabotaging your personal freedom.</span></div>
+                <div style={{ ...H3, fontSize: "clamp(30px,1.9vw,36px)", lineHeight: 1.1, marginBottom: 10 }}>Stop reinvesting profit on gut feel.</div>
                 <p className="hv-toolso" style={{ fontStyle: "normal", color: C.ink2 }}>One afternoon on your own numbers pointed at your highest ROI opportunities, so the next 90 days go towards the moves that matter, not whatever &ldquo;feels&rdquo; urgent.</p>
                 <ul style={{ listStyle: "none", margin: "0 0 20px", padding: 0 }}>{WS_TICKS.map(t => <Tick key={t}>{t}</Tick>)}</ul>
                 <HaloButton href="/workshop-rh" block size={17.5}>Reserve your seat</HaloButton>
@@ -610,7 +615,7 @@ export default function HomeV2({ demoGoogle = null }) {
             <Tile src="/icons/roadmap-system/shield.png" size={68} />
             <h2 style={{ ...H2, fontSize: "clamp(32px,4.4vw,52px)", margin: "20px 0 14px" }}>Start with <span style={EM}>one afternoon</span></h2>
             <p style={{ ...P, maxWidth: 600, margin: "0 auto 28px" }}>
-              Bring your numbers and leave with a 90-day plan you believe in, so next quarter goes to what actually moves the business. Not local, or no date that works? Book a free working session by video.
+              Bring your numbers and leave knowing where your highest ROI opportunities are, so the next 90 days go towards the moves that matter, not whatever &ldquo;feels&rdquo; urgent. Not local, or no date that works? Book a free working session by video.
             </p>
             <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
               <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
@@ -689,6 +694,9 @@ const CSS = `
     font-size: 14.5px; font-weight: 500; color: #fff; line-height: 1.35; transition: transform .2s ease, box-shadow .2s ease; }
   .hv-nextpill b { color: #fff; font-weight: 800; }
   .hv-nextpill .gem { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.9); }
+  .hv-vslkick { font-family: 'Cormorant Garamond',serif; font-weight: 700; color: ${T.gold.ink}; font-size: clamp(28.8px,3.28vw,57.6px); line-height: 1.1; white-space: nowrap; margin-bottom: 4px; letter-spacing: -.01em; }
+  .hv-vslp { font-size: clamp(16px,1.02vw,19.5px); line-height: 1.6; color: ${C.ink2}; text-align: center; margin: 30px auto 0; max-width: 100%; text-wrap: pretty; }
+  .hv-vslp em { font-style: italic; color: ${T.gold.ink}; }
   .hv-nextpill .ctaArrow { stroke: #fff; transition: transform .2s ease; }
   @media (hover: hover) and (pointer: fine) { .hv-nextpill:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 10px 22px rgba(194,58,54,.38); } .hv-nextpill:hover .ctaArrow { transform: translateX(3px); } }
 

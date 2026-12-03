@@ -456,9 +456,8 @@ export default function ReinvestHarvestLandingCream() {
           </p>
 
           <h1 style={{ ...H1, fontSize: "clamp(31px, 5.6vw, 58px)", maxWidth: 880, margin: "0 auto", textWrap: "balance" }}>
-            Where should your next dollar of profit go - {" "}
-            <span style={{ color: T.gold.ink, fontStyle: "italic", fontWeight: 500 }}>back into the business</span>, or{" "}
-            <span style={{ color: T.green.ink, fontStyle: "italic", fontWeight: 500 }}>out to you</span>?
+            <span style={{ color: T.gold.ink, fontStyle: "italic", fontWeight: 500 }}>Reinvest</span> into your business without sacrificing{" "}
+            <span style={{ color: T.green.ink, fontStyle: "italic", fontWeight: 500 }}>long-term personal freedom</span>.
           </h1>
           <p style={{ ...BODY, margin: "20px auto 0", maxWidth: 700, fontSize: "clamp(14px, 3.8vw, 22px)", lineHeight: 1.5, color: C.ink1, textWrap: "balance" }}>
             Get it right and your business and financial freedom compound. Get it wrong and you just get busier.

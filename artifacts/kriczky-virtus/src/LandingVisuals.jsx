@@ -30,15 +30,16 @@ function useInView(ref, threshold = 0.25) {
 const reduced = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Steps through `durs` (ms per step) while in view, then loops. Returns the step index. */
-function useSequence(ref, durs) {
+function useSequence(ref, durs, still = false) {
   const inView = useInView(ref);
   const last = durs.length - 1;
   const [step, setStep] = useState(() => (reduced() ? last - 1 : 0));
+  useEffect(() => { if (still) setStep(0); }, [still]);
   useEffect(() => {
-    if (!inView || reduced()) return;
+    if (still || !inView || reduced()) return;
     const t = setTimeout(() => setStep(s => (s + 1) % durs.length), durs[step]);
     return () => clearTimeout(t);
-  }, [inView, step]);
+  }, [inView, step, still]);
   return step;
 }
 
@@ -232,10 +233,10 @@ export function FlywheelAnim({ still = false }) {
 
 /* ─────────────── BenchAnim: hub and spoke → a bench ─────────────── */
 
-export function BenchAnim() {
+export function BenchAnim({ still = false }) {
   const ref = useRef(null);
   /* hub holds 2.5s, then reaches the bench fast (2 Dec 2026). 0 hub and spoke · 1 re-forming · 2 the bench · 3 back */
-  const step = useSequence(ref, [2500, 700, 3600, 900]);
+  const step = useSequence(ref, [2500, 700, 3600, 900], still);
   const bench = step === 1 || step === 2;
   const hub = { x: 320, y: 220 }, top = { x: 320, y: 88 };
   const ring = Array.from({ length: 9 }, (_, i) => { const a = (i * 2 * Math.PI) / 9 - Math.PI / 2; return { x: hub.x + 168 * Math.cos(a), y: hub.y + 140 * Math.sin(a) }; });

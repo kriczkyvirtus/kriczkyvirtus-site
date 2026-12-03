@@ -3,6 +3,15 @@ import PageTexture from "./PageTexture.jsx";
 import { C, T, DARK, CREAM_CSS, FONTS, Arrow } from "./CreamKit.jsx";
 import BarbellMark from "./BarbellMark.jsx";
 
+/* The engraved lattice in gold on dark (the same texture as the homepage scorecard card). */
+const LATTICE_GOLD = (() => {
+  const t = 40, h = t / 2, radii = [h, h * 0.68, h * 0.36];
+  const ring = (cx, cy) => radii.map(r => `<circle cx='${cx}' cy='${cy}' r='${r.toFixed(2)}'/>`).join("");
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${t}' height='${t}' viewBox='0 0 ${t} ${t}'><g fill='none' stroke='#C8A24E' stroke-opacity='.16' stroke-width='.7'>`
+    + ring(0, 0) + ring(t, 0) + ring(0, t) + ring(t, t) + ring(h, h) + `</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
+
 /* ═══════════════════════════════════════════════════════════════════
    SITE CHROME - what every v2 site page shares (homepage, /tools, ...):
    the cream ground with its engraving, the cursor lamp and gold sheen,
@@ -60,8 +69,8 @@ export const MENU = [
     ],
     linksTitle: "Start here",
     links: [["The Reinvest or Harvest Workshop", "/workshop-rh"], ["Book a free working session", "/free-session"],
-            ["The Owner’s Office", `${HOME}#office`], ["The Owner’s Virtus Roadmap", `${HOME}#roadmap`], ["How it starts", `${HOME}#start`]],
-    more: ["See how it works", `${HOME}#start`],
+            ["The Owner’s Virtus Roadmap", `${HOME}#roadmap`]],
+    more: ["See how it works", `${HOME}#start`],   /* TODO: point at the How We Work landing pages once they are built */
     promo: { art: "fan", title: "The Reinvest or Harvest Workshop",
              d: "One afternoon, a room of owners at your stage, and a written 90-day plan you’ll actually run.", cta: "Reserve your seat", href: "/workshop-rh" } },
   { label: "Free Tools", kind: "mega",
@@ -294,7 +303,7 @@ export const DISCLOSURE = "Business advisory services are provided by Kriczky Vi
 
 const FOOT = [
   ["The Workshop", [["Reserve a seat", "/workshop-rh"], ["What you leave with", `${HOME}#workshop`], ["Book a free working session", "/free-session"]]],
-  ["How We Work", [["The Owner’s Office", `${HOME}#office`], ["1-on-1 Execution", "/free-session"], ["Private Owner Cohorts", SKOOL], ["Wealth Clients", `${HOME}#office`]]],
+  ["How We Work", [["1-on-1 Execution", "/free-session"], ["Private Owner Cohorts", SKOOL], ["Wealth Clients", `${HOME}#office`]]],
   ["Free Tools", [["Reinvest or Harvest Scorecard", "/reinvest-harvest"], ["Value Drivers for Sustainable Growth", "/tools/value-drivers"], ["Human Capital Deep Dive", "/tools/team"],
                   ["Customer Capital Deep Dive", "/tools/customers"], ["Structural Capital Deep Dive", "/tools/systems"], ["The 12 C’s of Recurring Revenue", "/tools/12cs"]]],
   ["Education", [["About The Founder", `${HOME}#about`], ["Case studies", "/workshop-rh#stories"], ["Trainings on YouTube", YOUTUBE], ["The community on Skool", SKOOL], ["Owner reviews", `${HOME}#proof`], ["FAQs", `${HOME}#faq`], ["Disclosures", "/disclosures"]]],
@@ -468,7 +477,7 @@ const SITE_CSS = `
   .sc-ythandle { position: absolute; left: 14px; bottom: 11px; font-size: 12.5px; font-weight: 600; color: #B7BFCB; letter-spacing: .02em; }
   .sc-promo-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
   .sc-bb { display: flex !important; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
-    background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(200,162,78,.18), transparent 70%), ${DARK} !important; box-shadow: inset 0 0 0 1px rgba(200,162,78,.4); }
+    background: ${LATTICE_GOLD} 0 0 / 40px 40px, radial-gradient(ellipse 70% 80% at 50% 50%, rgba(200,162,78,.18), transparent 70%), ${DARK} !important; box-shadow: inset 0 0 0 1px rgba(200,162,78,.4); }
   .sc-bbw { font-family: 'Cormorant Garamond',serif; font-weight: 700; font-style: italic; font-size: 19px; white-space: nowrap; text-shadow: 0 0 12px currentColor; }
   .sc-bbm { width: 50%; flex: 0 0 auto; display: block; }
   .sc-fan { position: relative; background: #E9E2D4 radial-gradient(rgba(122,92,30,.14) 1px, transparent 1.4px) 0 0 / 9px 9px !important; }
