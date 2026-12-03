@@ -143,8 +143,11 @@ function ConstraintStation({ pick }) {
   const s = STATIONS[2];
   const [fulfill, setFulfill] = useState(null);
   const [sell, setSell] = useState(null);
+  /* 1, 2 or 3; 0 when both answers are No (stage 2 or 3, whichever has less room) */
   const stage = fulfill && sell ? (fulfill === "No" && sell === "No" ? 0 : fulfill === "No" ? 3 : sell === "No" ? 2 : 1) : null;
-  const hit = stage ? STAGES[stage - 1] : null;
+  const shown = stage === null ? [] : stage === 0 ? [STAGES[1], STAGES[2]] : [STAGES[stage - 1]];
+  const tools = [...new Set(shown.flatMap(g => g.tools))];
+  const lit = (n) => stage === n || (stage === 0 && n > 1);
   return (
     <div className="tv-station">
       <div className="tv-stationhead">
@@ -156,16 +159,16 @@ function ConstraintStation({ pick }) {
         </div>
       </div>
 
-      {/* ── workbook page 12: the framework ── */}
       <div className="wb-page">
+        {/* workbook page 12, above the surface: the three stages */}
         <div className="wb-kick">Station 03 &middot; Find the constraint</div>
         <h3 className="wb-h">The 3-Stage Constraint <em>Framework</em></h3>
-        <p className="wb-lede">Every business is held back at one of three stages. Above the surface is the stage you can see. Underneath are the sub-bottlenecks that cause it, and the landmines that make it worse.</p>
-
+        <p className="wb-lede">Every business is held back at one of three stages. This is the stage you can see. Underneath it sit the sub-bottlenecks that cause it, and the landmines that make it worse.</p>
         <div className="wb-stages">
           {STAGES.map((g, i) => (
             <div key={g.n} style={{ display: "contents" }}>
-              <div className="wb-stage" style={{ background: `linear-gradient(180deg, ${g.tint} 0%, #FFFFFF 100%)`, borderColor: `${g.tone.fill}66` }}>
+              <div className={`wb-stage${lit(g.n) ? " lit" : ""}${stage !== null && !lit(g.n) ? " dim" : ""}`}
+                style={{ background: `linear-gradient(180deg, ${g.tint} 0%, #FFFFFF 100%)`, borderColor: `${g.tone.fill}66`, "--glow": `${g.tone.fill}66` }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <span className="wb-n" style={{ color: g.tone.ink }}>{g.n}</span>
                   <WbTile src={g.icon} size={68} />
@@ -180,32 +183,8 @@ function ConstraintStation({ pick }) {
           ))}
         </div>
 
-        <div className="wb-surface" aria-hidden="true">
-          <svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path d="M0 12 Q 37.5 0 75 12 T 150 12 T 225 12 T 300 12 T 375 12 T 450 12 T 525 12 T 600 12 T 675 12 T 750 12 T 825 12 T 900 12 T 975 12 T 1050 12 T 1125 12 T 1200 12" fill="none" stroke="#7CC4D2" strokeWidth="1.6" /></svg>
-          <div className="wb-surflab"><span>&#9650; What you can see</span><span>What&rsquo;s underneath &#9660;</span></div>
-        </div>
-
-        <div className="wb-panel wb-subs">
-          <div className="wb-phead"><WbTile src="/img/workbook/st3-wrench.png" size={56} /><span><b>Sub-bottlenecks</b> (several examples - there are more)</span></div>
-          <div className="wb-cols">{STAGES.map(g => <ul key={g.n} data-stage={`Stage ${g.n} · ${g.name}`}>{g.subs.map(x => <li key={x}>{x}</li>)}</ul>)}</div>
-        </div>
-
-        <div className="wb-panel wb-mines">
-          <div className="wb-phead"><WbTile src="/img/workbook/st3-warn.png" size={56} /><span><b>Landmines</b> (several examples - there are more)</span></div>
-          <div className="wb-cols">{STAGES.map(g => <ul key={g.n} data-stage={`Stage ${g.n} · ${g.name}`}>{g.mines.map(x => <li key={x}>{x}</li>)}</ul>)}</div>
-          <div className="wb-any"><span>Low-quality growth forcing you to go backwards in the future just to still try to grow further</span><b>Any stage</b></div>
-        </div>
-
-        <div className="wb-panel wb-across">
-          <div className="wb-phead" style={{ marginBottom: 10 }}><span><b style={{ color: T.gold.ink }}>Across all three stages</b> (several examples - there are more)</span></div>
-          <div className="wb-cols"><ul><li>Owner dependency</li></ul><ul><li>Cash flow health</li></ul><ul><li>Financial metrics tracking</li></ul></div>
-        </div>
-      </div>
-
-      {/* ── workbook page 13: which stage is holding you back? ── */}
-      <div className="wb-page">
-        <div className="wb-kick">Station 03 &middot; Find the constraint</div>
-        <h3 className="wb-h">Which stage is <em>holding you back?</em></h3>
+        {/* workbook page 13: which stage is it? */}
+        <h3 className="wb-h wb-h2">Which stage is <em>holding you back?</em></h3>
         <p className="wb-lede">Your constraint is whichever stage is stopping your business from growing. Start by answering these two questions.</p>
         <div className="wb-qs">
           <div className="wb-card">
@@ -226,34 +205,51 @@ function ConstraintStation({ pick }) {
           <p className={stage === 1 ? "on" : ""}><b style={{ color: T.gold.ink }}>Could do both</b> &rarr; Stage 1, Qualified Leads, is your constraint - you need more of them.</p>
           <p className={stage === 0 ? "on" : ""} style={{ color: C.ink3 }}>Couldn&rsquo;t do either? The one with less room is your constraint - compare how many more you could take on against how many more you could sell.</p>
         </div>
-        <div className="wb-card wb-result" aria-live="polite">
-          {hit ? <>
-            <div className="wb-resrow">
-              <WbTile src={hit.icon} size={64} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="wb-qk" style={{ color: hit.tone.ink }}>My constraint is</div>
-                <div className="wb-sname" style={{ margin: 0 }}>Stage {hit.n} &middot; {hit.name}</div>
+
+        {/* below the surface: only what sits under their stage */}
+        {stage === null ? (
+          <p className="wb-wait">Answer both questions to see what sits underneath your stage.</p>
+        ) : (
+          <div className="wb-under" key={stage}>
+            <div className="wb-surface" aria-hidden="true">
+              <svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path d="M0 12 Q 37.5 0 75 12 T 150 12 T 225 12 T 300 12 T 375 12 T 450 12 T 525 12 T 600 12 T 675 12 T 750 12 T 825 12 T 900 12 T 975 12 T 1050 12 T 1125 12 T 1200 12" fill="none" stroke="#7CC4D2" strokeWidth="1.6" /></svg>
+              <div className="wb-surflab"><span>&#9650; What you can see</span><span>What&rsquo;s underneath &#9660;</span></div>
+            </div>
+            <div className="wb-yours">
+              {shown.map(g => <span key={g.n} className="wb-yourpill" style={{ color: g.tone.ink, borderColor: `${g.tone.fill}99` }}>
+                <WbTile src={g.icon} size={34} />Stage {g.n} &middot; {g.name}</span>)}
+              <span style={{ color: C.ink3 }}>{stage === 0 ? "whichever has less room is your constraint" : "is your constraint"}</span>
+            </div>
+            <div className="wb-two">
+              <div className="wb-panel wb-subs">
+                <div className="wb-phead"><WbTile src="/img/workbook/st3-wrench.png" size={52} /><span><b>Sub-bottlenecks</b> that could sit underneath</span></div>
+                <ul className="wb-list">
+                  {shown.flatMap(g => g.subs).map(x => <li key={x}>{x}</li>)}
+                  {["Owner dependency", "Cash flow health", "Financial metrics tracking"].map(x => <li key={x}>{x}<span className="wb-any2">Any stage</span></li>)}
+                </ul>
+              </div>
+              <div className="wb-panel wb-mines">
+                <div className="wb-phead"><WbTile src="/img/workbook/st3-warn.png" size={52} /><span><b>Landmines</b> to watch for</span></div>
+                <ul className="wb-list">
+                  {shown.flatMap(g => g.mines).map(x => <li key={x}>{x}</li>)}
+                  <li>Low-quality growth forcing you to go backwards in the future just to still try to grow further<span className="wb-any2">Any stage</span></li>
+                </ul>
               </div>
             </div>
-            <div className="wb-qk" style={{ margin: "18px 0 10px" }}>Free tools that dig into this stage</div>
-            <div className="tv-minirow">{hit.tools.map(id => <MiniTool key={id} id={id} pick={pick} />)}</div>
-          </> : stage === 0 ? <>
-            <div className="wb-qk">My constraint is</div>
-            <p className="wb-q" style={{ margin: "6px 0 14px" }}>Stage 2 or Stage 3 - whichever has less room. These two dig into both:</p>
-            <div className="tv-minirow">{["team", "systems"].map(id => <MiniTool key={id} id={id} pick={pick} />)}</div>
-          </> : <>
-            <div className="wb-qk">My constraint is</div>
-            <div className="wb-boxes">
-              {STAGES.map(g => <span key={g.n} className="wb-box ghost"><span className="wb-check" /><b style={{ color: g.tone.ink }}>Stage {g.n}</b>&nbsp;&middot; {g.name}</span>)}
-            </div>
-            <p style={{ fontSize: 14, color: C.ink4, margin: "12px 0 0" }}>Answer both questions to see your stage and the free tools for it.</p>
-          </>}
-        </div>
-      </div>
 
-      <div className="tv-alltools">
-        <div className="wb-qk" style={{ marginBottom: 12 }}>Every free deep dive for Station 03</div>
-        <div className="tv-minirow four">{["customers", "rr", "team", "systems"].map(id => <MiniTool key={id} id={id} pick={pick} />)}</div>
+            {/* the invitation */}
+            <div className="wb-invite">
+              <div className="wb-kick">Go deeper</div>
+              <h4 className="wb-h wb-h3">Find which of these is <em>costing you most</em></h4>
+              <p className="wb-lede">Start with the free {tools.length > 1 ? "tools" : "tool"} built for your stage. Then bring what you find to a workshop or a free working session, so we can turn it into the first moves of your next 90 days.</p>
+              <div className="tv-minirow" style={{ marginTop: 18 }}>{tools.map(id => <MiniTool key={id} id={id} pick={pick} />)}</div>
+              <div className="tv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 22 }}>
+                <HaloButton href="/workshop-rh">Reserve a workshop seat</HaloButton>
+                <GoldButton href="/free-session">Book a Free Working Session Call</GoldButton>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -571,6 +567,27 @@ const CSS = `
   .wb-sd { font-size: clamp(15px,1vw,18px); line-height: 1.45; color: ${C.ink2}; margin: 0 0 12px; }
   .wb-tell { font-size: clamp(14px,.92vw,16.5px); line-height: 1.45; font-style: italic; color: ${C.ink3}; margin: 0; padding-top: 12px; border-top: 1px solid ${C.ruleLight}; }
   .wb-arrow { display: inline-flex; }
+  .wb-stage { transition: opacity .35s ease, box-shadow .35s ease, transform .35s ease; }
+  .wb-stage.lit { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--glow), 0 0 30px var(--glow), 0 14px 30px rgba(10,14,20,.1); }
+  .wb-stage.dim { opacity: .5; }
+  .wb-h2 { font-size: clamp(30px,2.6vw,50px); margin-top: clamp(34px,3.6vw,60px); }
+  .wb-h3 { font-size: clamp(28px,2.2vw,42px); margin-top: 8px; }
+  .wb-wait { margin: 18px 0 0; text-align: center; font-size: 15px; color: ${C.ink4}; }
+  .wb-under { animation: wbIn .45s ease both; }
+  @keyframes wbIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .wb-under { animation: none; } }
+  .wb-yours { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; font-size: clamp(15px,1vw,18px); }
+  .wb-yourpill { display: inline-flex; align-items: center; gap: 10px; padding: 5px 16px 5px 6px; border-radius: 999px; background: #fff; border: 1px solid;
+    font-weight: 700; box-shadow: 0 4px 12px rgba(10,14,20,.06); }
+  .wb-two { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  .wb-two .wb-panel { margin-top: 0; }
+  .wb-list { list-style: none; margin: 0; padding: 0; }
+  .wb-list li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid ${C.ruleLight};
+    font-size: clamp(15px,1vw,18px); color: ${C.ink2}; line-height: 1.35; }
+  .wb-mines .wb-list li { color: ${RED_INK}; border-bottom-color: #F0D6D3; }
+  .wb-any2 { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; opacity: .75; }
+  .wb-invite { margin-top: 16px; padding: clamp(22px,2.2vw,36px); border-radius: 18px; background: linear-gradient(180deg,#FFFEFB 0%,#F7F1E4 100%); border: 1px solid ${T.gold.fill}88;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 26px ${T.gold.fill}26, 0 12px 28px rgba(10,14,20,.08); }
   .wb-surface { margin: clamp(18px,2vw,30px) 0 clamp(12px,1.4vw,20px); }
   .wb-surface svg { display: block; width: 100%; height: 18px; }
   .wb-surflab { display: flex; justify-content: space-between; margin-top: 4px; font-size: clamp(11px,.72vw,13px); letter-spacing: .16em; text-transform: uppercase; color: ${T.cyan.ink}; }
@@ -627,7 +644,7 @@ const CSS = `
   .tv-fn:hover { text-decoration: underline; }
   @media (max-width: 1100px) {
     .wb-stages { grid-template-columns: 1fr; } .wb-arrow { justify-content: center; transform: rotate(90deg); }
-    .wb-cols, .wb-qs, .tv-minirow, .tv-minirow.four { grid-template-columns: 1fr; }
+    .wb-cols, .wb-qs, .wb-two, .tv-minirow, .tv-minirow.four { grid-template-columns: 1fr; }
     .wb-cols ul[data-stage]::before { content: attr(data-stage); display: block; margin-top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8C8476; }
     .tv-minirow.four { grid-template-columns: repeat(2, minmax(0,1fr)); }
   }
