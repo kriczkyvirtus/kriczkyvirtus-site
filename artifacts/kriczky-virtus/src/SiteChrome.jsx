@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import PageTexture from "./PageTexture.jsx";
 import { C, T, DARK, CREAM_CSS, FONTS, Arrow } from "./CreamKit.jsx";
 import BarbellMark from "./BarbellMark.jsx";
@@ -375,7 +375,24 @@ export function SiteFooter() {
    Cream, engraving, a soft glow behind the top, and on desktop the travelling
    lamp. Written to the DOM in a rAF loop, never setState per pixel; off for
    touch and for reduced motion. */
+/* The new site renders at 75% on desktop (3 Dec 2026: everything read 25% too large live).
+   CSS zoom on <html> scales every px, clamp() and vw size at once. Phones and small tablets
+   stay at 100%. pageZoom() lets measuring code turn getBoundingClientRect (which reports
+   zoomed pixels) back into CSS pixels. */
+export const SITE_ZOOM = 0.75;
+export const pageZoom = () => (typeof document === "undefined" ? 1 : parseFloat(document.documentElement.style.zoom) || 1);
+function useSiteZoom() {
+  useLayoutEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const apply = () => { const z = mq.matches ? SITE_ZOOM : 1; document.documentElement.style.zoom = z === 1 ? "" : String(z); document.documentElement.style.setProperty("--kvz", String(z)); };
+    apply();
+    mq.addEventListener ? mq.addEventListener("change", apply) : mq.addListener(apply);
+    return () => { mq.removeEventListener ? mq.removeEventListener("change", apply) : mq.removeListener(apply); document.documentElement.style.zoom = ""; };
+  }, []);
+}
+
 export function SitePage({ children, css = "", glowTone = T.gold }) {
+  useSiteZoom();
   const lampRef = useRef(null);
   const sheenRef = useRef(null);
   useEffect(() => {
@@ -386,9 +403,9 @@ export function SitePage({ children, css = "", glowTone = T.gold }) {
     if (!fine || still) return;
     lamp.style.display = "block"; sheen.style.display = "block";
     let tx = innerWidth / 2, ty = innerHeight * 0.3, x = tx, y = ty, frame = 0, queued = false, sframe = 0;
-    const onMove = (e) => { tx = e.clientX; ty = e.clientY; };
+    const onMove = (e) => { const z = pageZoom(); tx = e.clientX / z; ty = e.clientY / z; };
     const onScroll = () => { if (!queued) { queued = true; sframe = requestAnimationFrame(() => {
-      queued = false; sheen.style.backgroundPosition = `0px ${-Math.round(window.scrollY)}px`; }); } };
+      queued = false; sheen.style.backgroundPosition = `0px ${-Math.round(window.scrollY / pageZoom())}px`; }); } };
     const tick = () => {
       x += (tx - x) * 0.09; y += (ty - y) * 0.09;
       lamp.style.transform = `translate3d(${x - 340}px, ${y - 340}px, 0)`;
@@ -404,7 +421,7 @@ export function SitePage({ children, css = "", glowTone = T.gold }) {
   }, []);
 
   return (
-    <div style={{ background: C.page, minHeight: "100vh", fontFamily: "'DM Sans',sans-serif", color: C.ink1, position: "relative", isolation: "isolate", overflowX: "clip" }}>
+    <div style={{ background: C.page, minHeight: "calc(100vh / var(--kvz, 1))", fontFamily: "'DM Sans',sans-serif", color: C.ink1, position: "relative", isolation: "isolate", overflowX: "clip" }}>
       <link href={FONTS} rel="stylesheet" />
       <style>{CREAM_CSS + SITE_CSS + css}</style>
       <PageTexture />

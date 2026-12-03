@@ -77,8 +77,9 @@ export default function RoadmapSystem({ onCta, report = false, here = [], size =
     /* stacked (the homepage hero): also cap by the window's height, so the orbit, its three
        cards and the review strip under the hero all fit on the first screen of a desktop. */
     const fit = () => {
-      const w = Math.round(el.getBoundingClientRect().width);
-      const h = stacked && window.innerWidth > 980 ? window.innerHeight - 548 : 9999;
+      const z = parseFloat(document.documentElement.style.zoom) || 1;
+      const w = el.offsetWidth;
+      const h = stacked && window.innerWidth > 980 ? window.innerHeight / z - 548 : 9999;
       setS(Math.max(stacked ? 280 : 300, Math.min(stacked ? 680 : 600, w, h)));
     };
     const ro = new ResizeObserver(fit);

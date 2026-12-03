@@ -371,7 +371,7 @@ export const TwelveCsLanding = () => <ToolLanding slug="12cs" />;
 export default ToolLanding;
 
 const CSS = `
-  .tl-hero { min-height: calc(100svh - var(--navh, 76px)); display: flex; align-items: center; padding: clamp(28px,3vw,56px) 0; box-sizing: border-box; }
+  .tl-hero { min-height: calc(100svh / var(--kvz, 1) - var(--navh, 76px)); display: flex; align-items: center; padding: clamp(28px,3vw,56px) 0; box-sizing: border-box; }
   .tl-big { font-size: clamp(16px,1.05vw,19px) !important; padding: clamp(18px,1.25vw,24px) clamp(28px,2vw,40px) !important; }
   .tl-carousel { margin: 14px 0 0; }
   .tl-vis { flex: 0 0 auto; width: min(50%, 980px); }

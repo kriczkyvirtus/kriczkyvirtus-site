@@ -8,7 +8,7 @@ const { getGoogleReviews } = require("../lib/google-reviews");
 module.exports = async function handler(req, res) {
   try {
     const data = await getGoogleReviews();
-    res.setHeader("Cache-Control", data.configured
+    res.setHeader("Cache-Control", data.configured && !data.error
       ? "public, s-maxage=86400, stale-while-revalidate=86400"
       : "public, s-maxage=300");
     return res.status(200).json(data);

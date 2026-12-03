@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { SitePage, SiteNav, SiteFooter, wrap, SoftButton, GoldButton } from "./SiteChrome.jsx";
+import { SitePage, SiteNav, SiteFooter, wrap, SoftButton, GoldButton, pageZoom } from "./SiteChrome.jsx";
 import { TOOLS } from "./toolsData.js";
 import RoadmapSystem from "./RoadmapSystem";
 import BarbellMark from "./BarbellMark.jsx";
@@ -310,10 +310,10 @@ export default function HomeV2({ demoGoogle = null }) {
     const ws = wsRef.current, roll = rollRef.current; if (!ws || !roll) return;
     const sync = () => {
       const wide = window.innerWidth > 980;
-      roll.style.setProperty("--wsw", `${Math.round(ws.getBoundingClientRect().width)}px`);
-      roll.style.setProperty("--wsh", wide ? `${Math.round(ws.getBoundingClientRect().height)}px` : "auto");
+      roll.style.setProperty("--wsw", `${ws.offsetWidth}px`);
+      roll.style.setProperty("--wsh", wide ? `${ws.offsetHeight}px` : "auto");
       const fan = ws.querySelector(".hv-wsfan");
-      if (fan) document.documentElement.style.setProperty("--wsv", `${Math.round(fan.getBoundingClientRect().bottom - ws.getBoundingClientRect().top)}px`);
+      if (fan) document.documentElement.style.setProperty("--wsv", `${Math.round((fan.getBoundingClientRect().bottom - ws.getBoundingClientRect().top) / pageZoom())}px`);
     };
     sync();
     const ro = new ResizeObserver(sync); ro.observe(ws);

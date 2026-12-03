@@ -480,7 +480,7 @@ export default function ToolsV2() {
 
 const RED_INK = "#B4403F";
 const CSS = `
-  .tv-hero { min-height: calc(100svh - var(--navh, 76px)); display: flex; align-items: center; padding: clamp(28px,3vw,56px) 0; box-sizing: border-box; }
+  .tv-hero { min-height: calc(100svh / var(--kvz, 1) - var(--navh, 76px)); display: flex; align-items: center; padding: clamp(28px,3vw,56px) 0; box-sizing: border-box; }
   .tv-freepill { display: flex; align-items: center; gap: 12px; margin-top: 20px; font-size: clamp(14px,.95vw,17px); color: ${C.ink3}; flex-wrap: wrap; }
   .tv-freepill .hv-datepill { letter-spacing: .12em; text-transform: uppercase; }
 
