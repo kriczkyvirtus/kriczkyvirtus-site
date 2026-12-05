@@ -15,6 +15,7 @@ module.exports = async function handler(req, res) {
   } catch (err) {
     console.error("[GoogleReviews]", err.message);
     res.setHeader("Cache-Control", "public, s-maxage=600");
-    return res.status(200).json({ configured: true, error: true });
+    /* Say why, so the setup can be fixed from the browser. Google's message never contains the key. */
+    return res.status(200).json({ configured: true, error: true, reason: String(err.message).slice(0, 400) });
   }
 };
