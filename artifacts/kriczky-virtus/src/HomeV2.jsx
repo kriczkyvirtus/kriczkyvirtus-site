@@ -67,8 +67,14 @@ const VSL = { src: null, poster: null };
 
 /* Verbatim Google reviews, business side only.
    { name: "Phil C.", business: "Clean Peak Landscaping", industry: "Landscaping", text: "…", stars: 5, url: "…" } */
+/* Verified 5-star Google reviews, added by hand with each reviewer's permission to use
+   their photo. The live feed skips anyone already listed here, so nobody shows twice. */
 const REVIEWS = [
-  { name: "Arman A.", industry: "Marketing agency", stars: 5, when: "Dec 2026",
+  { name: "Mark Sauer", stars: 5, when: "Dec 2026", photo: "/img/reviewers/mark-sauer.webp",
+    text: "Working with Edward has been the biggest unlock for our business. He helped us find the real constraints holding us back and fix a business model that wouldn’t have lasted. He also keeps us accountable week after week. His advice is clear, practical and honest. I’d recommend Kriczky Virtus to any business owner who’s serious about growth." },
+  { name: "Brandon Augustine", stars: 5, when: "Dec 2026", photo: "/img/reviewers/brandon-augustine.webp",
+    text: "Working with Edward has helped me pin down my challenges and figure out how to fix them. He’s also helped me break the work into manageable pieces with 90-day sprints, so I can take on one challenge at a time instead of trying to fix everything at once.\n\nI already had a fire to grow my business, and working with Edward has made it burn even hotter. I leave every meeting with more energy and drive to keep moving toward my North Star. Honestly, he makes me want to skip sleep and keep working on the business so I can knock out the next challenge and get to the next level." },
+  { name: "Arman A.", industry: "Marketing agency", stars: 5, when: "Dec 2026", photo: "/img/reviewers/arman-a.webp",
     text: "Edward and I share a client in common, where he is an advisor and we are a marketing agency to the same client. The depth of knowledge that Edward provides for this client and his expertise helps us provide better outcomes for our client.\n\nSo much so that it lead me to engage in his services, because every business owner deserves an advisor that is looking out for your best interests for the next 10 to 20+ years in business and actively helping them in their growth." },
 ];
 
@@ -334,7 +340,8 @@ export default function HomeV2({ demoGoogle = null }) {
      anyone without one yet shows initials. */
   const first = (n) => String(n).split(" ")[0].toLowerCase();
   const photoOf = (n) => { const m = (G.reviews || []).find(r => r.photo && first(r.name) === first(n)); return m ? m.photo : null; };
-  const people = [{ name: "Phil C." }, ...allReviews].map(p => ({ ...p, photo: p.photo || photoOf(p.name) }));
+  const people = [{ name: "Phil C." }, ...allReviews].map(p => ({ ...p, photo: p.photo || photoOf(p.name) }))
+    .sort((a, b) => (b.photo ? 1 : 0) - (a.photo ? 1 : 0));   /* faces with photos first */
   const vslEmbed = VSL.src && /youtube|vimeo/.test(VSL.src);
 
   /* the proof wall: real items first, then (review build only) the empty slots */
@@ -535,6 +542,7 @@ export default function HomeV2({ demoGoogle = null }) {
                   <Stars n={r.stars || 5} size={15} />
                   <blockquote style={{ margin: "10px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1, whiteSpace: "pre-line" }}>&ldquo;{r.text}&rdquo;</blockquote>
                   <figcaption className="hv-cap">
+                    {r.photo && <img src={r.photo} alt="" className="hv-capimg" referrerPolicy="no-referrer" loading="lazy" />}
                     {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{r.name}</a> : r.name}
                     <span>
                       {r.source === "google"
@@ -789,6 +797,7 @@ const CSS = `
   /* review strip */
   .hv-strip { padding: 6px 0 30px; }
   .hv-cap { margin-top: 18px; text-align: center; font-size: clamp(21px,1.45vw,27px); font-weight: 700; line-height: 1.25; color: ${C.ink1}; }
+  .hv-capimg { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin: 0 auto 10px; border: 3px solid #fff; box-shadow: 0 0 0 1px #E6DFD1, 0 6px 14px rgba(10,14,20,.14); }
   .hv-cap > span { display: block; margin-top: 4px; font-size: clamp(17px,1.2vw,23px); font-weight: 500; color: ${C.ink3}; }
   /* the rating pill */
   .hv-pill { position: relative; display: inline-flex; align-items: center; gap: 16px; padding: 11px 34px 11px 13px; border-radius: 999px; text-decoration: none; color: ${C.ink2};
