@@ -60,6 +60,8 @@ function useGoogleProfile(demo) {
   if (live && live.count) return live;
   return { ...GOOGLE, reviews: [] };
 }
+/* The review count joins the pill once there are enough reviews for the number to help. */
+const SHOW_COUNT_FROM = 10;
 const reviewsLabel = (n) => `${n} review${n === 1 ? "" : "s"}`;
 
 /* The workshop film. src: a YouTube/Vimeo embed URL or an .mp4; poster: a still. */
@@ -140,8 +142,10 @@ function RatingPill({ G, people, has }) {
           : <span key={i} className={`hv-face ${i % 2 ? "g" : "o"}`}>{initials(p.name)}</span>)}
       </span>}
       {has ? <>
-        <b className="hv-pillscore">{G.rating.toFixed(1)}</b>
-        <span className="hv-pilltxt"><Stars n={Math.round(G.rating)} size={21} /><span>on Google &middot; <strong>{reviewsLabel(G.count)}</strong></span></span>
+        <span className="hv-pillrate">
+          <span className="hv-pillrow"><Stars n={Math.round(G.rating)} size={24} /><b className="hv-pillscore">{G.rating.toFixed(1)}</b></span>
+          <span className="hv-pillsub">on Google{G.count >= SHOW_COUNT_FROM && <> &middot; <strong>{reviewsLabel(G.count)}</strong></>}</span>
+        </span>
       </> : <span className="hv-pilltxt"><Stars n={0} size={19} /><span>Google rating and review count appear here</span></span>}
     </Tag>
   );
@@ -564,8 +568,8 @@ export default function HomeV2({ demoGoogle = null }) {
                 <Slot key={`s${k}`} label="Workshop photo" note="From the first workshop" icon={<Tile src="/img/icons/venue-pin-light.svg" size={44} />} style={{ aspectRatio: item.ar }} />);
             })}
           </div>
-          <p style={{ fontSize: 11.5, color: C.ink4, textAlign: "center", margin: "22px auto 0", maxWidth: 760, lineHeight: 1.6 }}>
-            Individual experiences presented here may not be typical. Results vary and are not representative of all clients or attendees. Reviews describe Kriczky Virtus business advisory work only.
+          <p style={{ fontSize: "clamp(15px,1.6vw,23px)", color: C.ink4, textAlign: "center", margin: "26px auto 0", maxWidth: 1240, lineHeight: 1.55 }}>
+            Individual experiences presented here may not be typical. Their background, education, effort, and application affected their experience. Information shared is for example purposes and not a guarantee of a rate of return or a specific result. Your results may vary. Reviews describe Kriczky Virtus business advisory work only.
           </p>
         </div>
       </Sec>
@@ -811,12 +815,16 @@ const CSS = `
     font: 700 16px/1 'DM Sans',sans-serif; letter-spacing: .02em; box-shadow: 0 2px 6px rgba(10,14,20,.14); }
   .hv-face.o { background: linear-gradient(160deg,#F6EBD0,#E7D3A2); color: ${T.gold.ink}; }
   .hv-face.g { background: linear-gradient(160deg,#DDF3E8,#B9E6D0); color: ${T.green.ink}; }
-  .hv-pillscore { font-family: 'Playfair Display',serif; font-size: 46px; font-weight: 700; line-height: 1; color: ${C.ink1}; padding-left: 16px; border-left: 1px solid ${C.ruleLight}; }
+  .hv-pillrate { display: inline-flex; flex-direction: column; gap: 4px; padding-left: 18px; border-left: 1px solid ${C.ruleLight}; }
+  .hv-pillrow { display: inline-flex; align-items: center; gap: 12px; }
+  .hv-pillscore { font-family: 'Playfair Display',serif; font-size: 34px; font-weight: 700; line-height: 1; color: ${C.ink1}; }
+  .hv-pillsub { font-size: 14.5px; color: ${C.ink3}; line-height: 1.2; }
+  .hv-pillsub strong { color: ${C.ink1}; font-weight: 700; }
   .hv-pilltxt { display: inline-flex; flex-direction: column; gap: 5px; font-size: 16.5px; line-height: 1.2; }
   .hv-pilltxt strong { color: ${C.ink1}; font-weight: 700; }
   .hv-pill-slot { border-style: dashed; border-color: ${T.gold.fill}; }
   .hv-pill-slot .hv-pilltxt { color: ${T.gold.ink}; padding-left: 16px; border-left: 1px solid ${C.ruleLight}; }
-  @media (max-width: 520px) { .hv-pill { gap: 12px; padding: 8px 20px 8px 10px; } .hv-face { width: 38px; height: 38px; font-size: 13px; } .hv-pillscore { font-size: 32px; padding-left: 12px; } .hv-pilltxt { font-size: 14px; } }
+  @media (max-width: 520px) { .hv-pill { gap: 12px; padding: 8px 20px 8px 10px; } .hv-face { width: 38px; height: 38px; font-size: 13px; } .hv-pillscore { font-size: 26px; } .hv-pillrate { padding-left: 12px; } .hv-pilltxt, .hv-pillsub { font-size: 13.5px; } }
   .hv-rating { display: inline-flex; align-items: center; gap: 10px; font-size: 14.5px; color: ${C.ink2}; text-decoration: none; }
   .hv-rating b { font-family: 'Playfair Display',serif; font-size: 22px; color: ${C.ink1}; }
   .hv-rating-slot { padding: 8px 16px; border: 1.5px dashed ${T.gold.fill}; border-radius: 999px; font-size: 13px; color: ${T.gold.ink}; background: rgba(255,255,255,.6); }
