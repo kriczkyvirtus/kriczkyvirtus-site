@@ -529,8 +529,8 @@ export default function HomeV2({ demoGoogle = null }) {
             {wall.map((item, k) => {
               if (item.kind === "quote") return (
                 <figure key="phil" className="hv-brick" style={{ ...CARD, margin: 0, padding: "26px 26px 22px" }}>
-                  <Stars size={15} />
-                  <blockquote style={{ margin: "12px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1 }}>
+                  <Stars size={30} />
+                  <blockquote style={{ margin: "20px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1 }}>
                     &ldquo;Within 9 months of working with Edward we have implemented two core improvements in our business and both our revenue and profit are on track now to be up ~50% compared to last year. He also helped us see that we still have a Profit Gap of $300K per year we are leaving on the table that we are actively working to close so we can attract and retain better talent.&rdquo;
                   </blockquote>
                   <figcaption className="hv-cap">Phil C.
@@ -539,8 +539,8 @@ export default function HomeV2({ demoGoogle = null }) {
               );
               if (item.kind === "review") { const r = item.r; return (
                 <figure key={`r${k}`} className="hv-brick" style={{ ...CARD, margin: 0, padding: "22px 24px" }}>
-                  <Stars n={r.stars || 5} size={15} />
-                  <blockquote style={{ margin: "10px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1, whiteSpace: "pre-line" }}>&ldquo;{r.text}&rdquo;</blockquote>
+                  <Stars n={r.stars || 5} size={30} />
+                  <blockquote style={{ margin: "20px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1, whiteSpace: "pre-line" }}>&ldquo;{r.text}&rdquo;</blockquote>
                   <figcaption className="hv-cap">
                     {r.photo && <img src={r.photo} alt="" className="hv-capimg" referrerPolicy="no-referrer" loading="lazy" />}
                     {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{r.name}</a> : r.name}
