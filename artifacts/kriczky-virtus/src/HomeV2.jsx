@@ -340,8 +340,8 @@ export default function HomeV2({ demoGoogle = null }) {
      anyone without one yet shows initials. */
   const first = (n) => String(n).split(" ")[0].toLowerCase();
   const photoOf = (n) => { const m = (G.reviews || []).find(r => r.photo && first(r.name) === first(n)); return m ? m.photo : null; };
-  const people = [{ name: "Phil C." }, ...allReviews].map(p => ({ ...p, photo: p.photo || photoOf(p.name) }))
-    .sort((a, b) => (b.photo ? 1 : 0) - (a.photo ? 1 : 0));   /* faces with photos first */
+  /* Only reviewers with a photo we have permission to use appear in the pill. */
+  const people = allReviews.map(p => ({ ...p, photo: p.photo || photoOf(p.name) })).filter(p => p.photo);
   const vslEmbed = VSL.src && /youtube|vimeo/.test(VSL.src);
 
   /* the proof wall: real items first, then (review build only) the empty slots */
