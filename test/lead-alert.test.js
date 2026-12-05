@@ -27,3 +27,12 @@ test("sends nothing without a Resend key", async () => {
   assert.deepEqual(await sendLeadAlert({ tool: "value-drivers", email: "a@b.co" }), { skipped: true });
   if (key) process.env.RESEND_API_KEY = key;
 });
+
+test("unfinished alert says they started and haven't submitted, with no scores", () => {
+  const { buildUnfinishedAlert, pendingKey } = require("../lib/lead-alert");
+  const { subject, html } = buildUnfinishedAlert({ tool: "value-drivers", door: "site", name: "Pat", company: "Acme", email: "p@a.co", phone: "6105550100" });
+  assert.match(subject, /^Started, not finished: Value Drivers/);
+  assert.match(html, /haven&rsquo;t submitted it/); assert.ok(!html.includes("OPEN THEIR REPORT"));
+  assert.equal(pendingKey("value-drivers", " P@A.co "), pendingKey("value-drivers", "p@a.co"));
+  assert.ok(!pendingKey("value-drivers", "p@a.co").includes("p@a.co"));
+});

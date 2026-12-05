@@ -10,7 +10,7 @@ const { syncContact } = require("../lib/activecampaign");
 const { makeReportToken, writeReport } = require("../lib/reinvest-harvest-reports");
 const valueDriversReports = require("../lib/value-drivers-reports");
 const { WORKSHOP_DATES, ID_PATTERN, KINDS } = require("../lib/workshop-events");
-const { sendLeadAlert } = require("../lib/lead-alert");
+const { sendLeadAlert, scheduleUnfinishedAlert, cancelUnfinishedAlert } = require("../lib/lead-alert");
 
 const VALUE_DRIVER_KEYS = [
   "marketPosition", "revenueQuality", "financialPerformance", "customerConcentration", "managementTeam",
@@ -222,6 +222,7 @@ module.exports = async function handler(req, res) {
           name, email, phone, tool, door, summary: {}, utmSource: resolvedUtmSource,
           utmCampaign: resolvedUtmCampaign, partial: true, businessName: company,
         });
+        await scheduleUnfinishedAlert({ tool, door, name: name || [first, last].filter(Boolean).join(" "), company, email, phone });
         return res.status(200).json({ success: true });
       }
 
@@ -279,7 +280,8 @@ module.exports = async function handler(req, res) {
           retryErr => console.error("[Email] Value Drivers retry failed:", retryErr.message),
         ), 0);
       }
-      /* Tell Edward right away (best effort - never fails the submission). */
+      /* They finished: drop the "started, not finished" alert, then tell Edward. */
+      await cancelUnfinishedAlert({ tool, email });
       await sendLeadAlert({
         tool, door, name: name || [first, last].filter(Boolean).join(" "), company, email, phone,
         headline: `${s.zone} - ${s.totalScore}/60`,
@@ -315,6 +317,7 @@ module.exports = async function handler(req, res) {
         name, email, phone, tool, summary: {}, utmSource: resolvedUtmSource,
         utmCampaign: resolvedUtmCampaign, partial: true, businessName: company, door: rhDoor,
       });
+      await scheduleUnfinishedAlert({ tool, door: rhDoor, name: name || [first, last].filter(Boolean).join(" "), company, email, phone });
       return res.status(200).json({ success: true });
     }
 
@@ -389,7 +392,8 @@ module.exports = async function handler(req, res) {
           retryErr => console.error("[Email] Reinvest or Harvest retry failed:", retryErr.message),
         ), 0);
       }
-      /* Tell Edward right away (best effort - never fails the submission). */
+      /* They finished: drop the "started, not finished" alert, then tell Edward. */
+      await cancelUnfinishedAlert({ tool, email });
       await sendLeadAlert({
         tool, door: rhDoor, name: name || [first, last].filter(Boolean).join(" "), company, email, phone,
         headline: `${quadrant} - business ${bizScore}/30, personal ${persScore}/30`,

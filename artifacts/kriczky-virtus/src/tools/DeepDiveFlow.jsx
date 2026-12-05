@@ -125,6 +125,7 @@ export default function DeepDiveFlow({ flow }) {
   const submit = () => {
     if (!name.trim()) { setErr("Please enter your name so we can personalize your results."); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setErr("Please enter a valid email address."); return; }
+    if (phone.replace(/\D/g, "").length < 10) { setErr("Please enter your phone number, including area code."); return; }
     setErr("");
     const band = (BANDS.find(b => total >= b.min && total <= b.max) || {}).label;
     const payload = { name: name.trim(), email: email.trim(), phone: phone.trim(), tool: cfg.toolSlug, toolName: `${cfg.tool} Deep-Dive`, scores,
@@ -242,7 +243,7 @@ export default function DeepDiveFlow({ flow }) {
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <input className="sc-in" style={input} placeholder="Full name" autoComplete="name" value={name} onChange={e => { setName(e.target.value); setErr(""); }} />
                 <input className="sc-in" style={input} type="email" placeholder="Email address" autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setErr(""); }} />
-                <input className="sc-in" style={input} type="tel" placeholder="Phone (optional, if you'd like a call about your results)" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} onKeyDown={e => e.key === "Enter" && submit()} />
+                <input className="sc-in" style={input} type="tel" placeholder="Phone number" autoComplete="tel" value={phone} onChange={e => { setPhone(e.target.value); setErr(""); }} onKeyDown={e => e.key === "Enter" && submit()} />
               </div>
               {err && <p style={{ fontSize: 13, color: T.red.ink, margin: "10px 0 0" }}>{err}</p>}
               <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: mob ? "1fr" : "1fr 1fr", gap: "6px 16px" }}>
