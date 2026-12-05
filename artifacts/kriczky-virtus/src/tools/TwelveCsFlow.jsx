@@ -98,6 +98,7 @@ export default function TwelveCsFlow() {
   const [notFit, setNotFit] = useState({});
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [err, setErr] = useState("");
   const [done, setDone] = useState(null);       // { who, savedLink } once unlocked
   const [utm, setUtm] = useState({ s: null, c: null });
@@ -142,7 +143,8 @@ export default function TwelveCsFlow() {
     setErr("");
     /* the classic page's payload, unchanged: Sheets and ActiveCampaign read these fields */
     const nm = name.trim(), parts = nm.split(/\s+/);
-    const payload = { tool: "recurring-revenue-12cs", toolName: "The 12 Cs of Recurring Revenue", name: nm,
+    const payload = { tool: "recurring-revenue-12cs", toolName: "The 12 Cs of Recurring Revenue", name: nm, phone: phone.trim(),
+      scoreLabels: Object.fromEntries(DIMS.map(d => [d.key, d.title || d.key])),
       firstName: parts[0] || nm, lastName: parts.slice(1).join(" "), email: email.trim(),
       scores: DIMS.reduce((acc, d) => ({ ...acc, [d.key]: scores[d.key] || 0 }), {}),
       totalScore: R.total, maxScore: R.max, scorePercent: R.pct, fitCount: R.fitCount,
@@ -266,7 +268,8 @@ export default function TwelveCsFlow() {
               <p style={{ fontSize: 15, lineHeight: 1.6, color: C.ink2, margin: "0 0 18px" }}>Where should we send your report? You'll see it right away, and we'll email you a copy.</p>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <input className="sc-in" style={input} placeholder="Full name" autoComplete="name" value={name} onChange={e => { setName(e.target.value); setErr(""); }} />
-                <input className="sc-in" style={input} type="email" placeholder="Email address" autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setErr(""); }} onKeyDown={e => e.key === "Enter" && submit()} />
+                <input className="sc-in" style={input} type="email" placeholder="Email address" autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setErr(""); }} />
+                <input className="sc-in" style={input} type="tel" placeholder="Phone (optional, if you'd like a call about your results)" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} onKeyDown={e => e.key === "Enter" && submit()} />
               </div>
               {err && <p style={{ fontSize: 13, color: T.red.ink, margin: "10px 0 0" }}>{err}</p>}
               <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: mob ? "1fr" : "1fr 1fr", gap: "6px 16px" }}>

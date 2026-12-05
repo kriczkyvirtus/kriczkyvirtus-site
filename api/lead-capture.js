@@ -10,6 +10,7 @@ const { syncContact } = require("../lib/activecampaign");
 const { makeReportToken, writeReport } = require("../lib/reinvest-harvest-reports");
 const valueDriversReports = require("../lib/value-drivers-reports");
 const { WORKSHOP_DATES, ID_PATTERN, KINDS } = require("../lib/workshop-events");
+const { sendLeadAlert } = require("../lib/lead-alert");
 
 const VALUE_DRIVER_KEYS = [
   "marketPosition", "revenueQuality", "financialPerformance", "customerConcentration", "managementTeam",
@@ -278,6 +279,15 @@ module.exports = async function handler(req, res) {
           retryErr => console.error("[Email] Value Drivers retry failed:", retryErr.message),
         ), 0);
       }
+      /* Tell Edward right away (best effort - never fails the submission). */
+      await sendLeadAlert({
+        tool, door, name: name || [first, last].filter(Boolean).join(" "), company, email, phone,
+        headline: `${s.zone} - ${s.totalScore}/60`,
+        results: [["Zone", s.zone], ["Total", `${s.totalScore} / 60`], ["Attractiveness", `${s.attractScore} / 30`], ["Readiness", `${s.readyScore} / 30`], ["Their guess", guess]],
+        scores: report.scores,
+        answers: { industry, ownership, ownerTier, revenueBand, timing, source: [resolvedUtmSource, resolvedUtmCampaign].filter(Boolean).join(" / ") },
+        reportUrl, at: report.createdAt,
+      });
       return res.status(200).json({ token });
     }
 
@@ -379,6 +389,15 @@ module.exports = async function handler(req, res) {
           retryErr => console.error("[Email] Reinvest or Harvest retry failed:", retryErr.message),
         ), 0);
       }
+      /* Tell Edward right away (best effort - never fails the submission). */
+      await sendLeadAlert({
+        tool, door: rhDoor, name: name || [first, last].filter(Boolean).join(" "), company, email, phone,
+        headline: `${quadrant} - business ${bizScore}/30, personal ${persScore}/30`,
+        results: [["Position", quadrant], ["Business capacity", `${bizScore} / 30`], ["Personal foundation", `${persScore} / 30`], ["Total", totalScore], ["Next step they chose", trackIntent], ["Their guess", guess]],
+        scores: report.scores,
+        answers: { industry, ownership, ownerTier, revenueBand, timing, source: [resolvedUtmSource, resolvedUtmCampaign].filter(Boolean).join(" / ") },
+        reportUrl, at: report.createdAt,
+      });
       return res.status(200).json({ token });
     }
 
@@ -504,6 +523,7 @@ body{display:flex;flex-direction:column;align-items:center;padding:24px 0;gap:24
       await syncContact({
         name,
         email,
+        phone: req.body.phone || undefined,
         tool: tool || "constraint-roadmap",
         summary: summary || {},
         utmSource: resolvedUtmSource,
@@ -656,6 +676,27 @@ body{display:flex;flex-direction:column;align-items:center;padding:24px 0;gap:24
       } catch (emailErr) {
         console.error("[Email] sendResultsEmail failed:", emailErr);
       }
+    }
+
+    /* Tell Edward about every finished tool that has no alert of its own (deep dives,
+       12 C's, blueprint, estimator, roadmap). Cohort and valuation forms already email him. */
+    if (!isPartial && !["cohort-waitlist", "valuation-questionnaire"].includes(tool)) {
+      const sum = (summary && typeof summary === "object") ? summary : {};
+      const total = sum.totalScore ?? req.body.totalScore;
+      const max = sum.maxScore ?? req.body.maxScore;
+      const pct = sum.pct ?? req.body.scorePercent;
+      const band = sum.band || req.body.band || resultBand;
+      await sendLeadAlert({
+        tool: tool || "constraint-roadmap", toolName: req.body.toolName, door: req.body.door,
+        name, company: req.body.businessName || req.body.company, email, phone: req.body.phone,
+        headline: [band, total != null && max ? `${total}/${max}` : null].filter(Boolean).join(" - "),
+        results: [["Band", band], ["Total", total != null && max ? `${total} / ${max}` : total], ["Percent", pct != null ? `${pct}%` : null],
+          ["C's that fit", req.body.fitCount != null ? `${req.body.fitCount} of 12` : null], ["Summary", typeof summary === "string" ? summary : null],
+          ["Constraint", constraintId], ["Revenue", revenue]],
+        scores: submittedScores || req.body.scores, scoreLabels: req.body.scoreLabels,
+        answers: { ...(sheetsAnswers || {}), revenueBand, source: [resolvedUtmSource, resolvedUtmCampaign].filter(Boolean).join(" / ") },
+        reportUrl: roadmapUrl,
+      });
     }
 
     return res.status(200).json({
