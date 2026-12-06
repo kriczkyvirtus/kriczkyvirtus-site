@@ -124,7 +124,7 @@ export const MENU_WORKSHOPS = [
     pillars: [
       { title: "Reinvest or Harvest Workshop", icon: "/icons/reinvest-harvest/c1.png", href: "/workshop-rh",
         d: "In person. One afternoon on your own numbers, so you leave knowing where your highest-ROI reinvestment is and how much you can take out." },
-      { title: "Sales Workshop", icon: "/img/icons/stage-sell-light.svg", href: "/workshop-sales",
+      { title: "Sales Workshop", icon: "/img/icons/sales/sales-convert.png", href: "/workshop-sales",
         d: "With Chris Sanchez. Hire, run and systemize a sales team that closes without you, so revenue stops depending on the founder." },
       { title: "Tax Workshop", icon: "/icons/reinvest-harvest/c5.png", href: "/workshop-tax",
         d: "Use the Tax Infrastructure Window while it’s open, so taxes help fund growth and your freedom instead of slowing both." },

@@ -56,27 +56,27 @@ const DatePill = ({ children }) => <span className="hv-datepill ws-date">{childr
 /* ═══════════════════════════ SALES WORKSHOP ═══════════════════════════ */
 
 const SALES_TOPICS = [
-  { icon: "/img/onepagers/icon-team.png", full: true, t: "Recruiting, Hiring, and Retaining Top Talent",
+  { icon: "/img/icons/sales/sales-hire.png", t: "Recruiting, Hiring, and Retaining Top Talent",
     tag: "Closers and setters",
     d: "Where to find reps who can actually close, how to tell them apart in the interview, and how to pay and keep them once they’re performing.",
     so: "So your best salespeople stay and your seats stop turning over every few months." },
-  { icon: "/img/icons/stage-sell-light.svg", t: "Developing an Optimized Sales Process",
+  { icon: "/img/icons/sales/sales-process.png", t: "Developing an Optimized Sales Process",
     tag: "From first call to signed",
     d: "Map every step a buyer takes, cut the ones that slow a yes, and make the process easy to teach.",
     so: "So more of the right buyers say yes, faster, without you on the call." },
-  { icon: "/img/onepagers/icon-systems.png", full: true, t: "Sales Ops",
+  { icon: "/img/icons/sales/sales-ops.png", t: "Sales Ops",
     tag: "Tech, CRM and integrations",
     d: "The CRM, dialer, scheduling and integrations that keep every lead tracked and every follow-up on time.",
     so: "So nothing falls through the cracks and you can see the pipeline without asking anyone." },
-  { icon: "/icons/reinvest-harvest/c3.png", t: "Sales Management",
+  { icon: "/img/icons/sales/sales-mgmt.png", t: "Sales Management",
     tag: "Cadence, tracking and removing the founder",
     d: "The weekly meeting rhythm with your reps, the few numbers to track for each one, and the steps that take you out of the process.",
     so: "So the team performs because of the system, not because you’re watching." },
-  { icon: "/img/icons/saas-light.svg", t: "Leveraging AI in Sales",
+  { icon: "/img/icons/sales/sales-ai.png", t: "Leveraging AI in Sales",
     tag: "Practical, not hype",
     d: "Where AI already earns its keep in sales: research, follow-ups, call reviews and coaching, and where it doesn’t yet.",
     so: "So each rep handles more conversations without the quality of those conversations slipping." },
-  { icon: "/img/icons/stage-leads-light.svg", t: "Lead-to-Sales Conversion",
+  { icon: "/img/icons/sales/sales-convert.png", t: "Lead-to-Sales Conversion",
     tag: "80–90% show rates",
     d: "Driving high-quality, ready-to-buy prospects, getting 80–90% of them to show up, and the systems that automate lead-gen, pre-qualification and follow-ups.",
     so: "So your calendar fills with buyers who are ready, instead of tire-kickers who no-show." },
@@ -102,14 +102,20 @@ const SALES_FAQ = [
 const SalesProof = () => (
   <div className="ws-proof" style={{ ...glow(T.gold) }}>
     <div style={{ ...KICKER, fontSize: "clamp(11px,.72vw,13px)", color: T.gold.ink, marginBottom: 14 }}>Your workshop lead</div>
-    <div style={{ ...H3, fontSize: "clamp(30px,2.4vw,46px)", margin: 0 }}>Chris Sanchez</div>
-    <div style={{ fontSize: "clamp(14px,.95vw,17px)", color: C.ink3, marginTop: 4 }}>Sales, Kriczky Virtus</div>
+    <div style={{ display: "flex", alignItems: "center", gap: "clamp(16px,1.4vw,26px)" }}>
+      <img src="/img/team/chris-sanchez.webp" alt="Chris Sanchez" className="ws-photo" />
+      <div>
+        <div style={{ ...H3, fontSize: "clamp(30px,2.4vw,46px)", margin: 0 }}>Chris Sanchez</div>
+        <div style={{ fontSize: "clamp(14px,.95vw,17px)", color: C.ink3, marginTop: 4 }}>Sales, Kriczky Virtus</div>
+      </div>
+    </div>
     <div className="ws-stats">
       {[["$40M+", "revenue generated for clients"], ["300+", "clients served"], ["10 yrs", "building and scaling businesses"]].map(([n, l]) => (
         <div key={l} className="ws-stat"><b>{n}</b><span>{l}</span></div>
       ))}
     </div>
-    <p style={{ ...P, fontSize: "clamp(15px,1vw,18px)", marginTop: 18 }}>Played a pivotal role in scaling an Inc. 5000 fastest-growing marketing company.</p>
+    <p style={{ ...P, fontSize: "clamp(15px,1vw,18px)", marginTop: 18 }}>Played a pivotal role in scaling an Inc. 5000 fastest-growing marketing company, and has built businesses alongside some of the greats, including:</p>
+    <div className="ws-names">{["Tony Robbins", "Daymond John", "Robert Herjavec", "Grant Cardone"].map(n => <span key={n}>{n}</span>)}</div>
   </div>
 );
 
@@ -312,7 +318,7 @@ export function TaxWorkshopPage() {
       <section className="ws-hero">
         <div style={{ ...wrap, width: "100%" }} className="ws-split">
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
-            <div style={{ ...KICKER, fontSize: "clamp(14.4px,1.04vw,20px)", letterSpacing: ".14em", color: T.green.ink }}>The Tax Workshop</div>
+            <div style={{ ...KICKER, fontSize: "clamp(14.4px,1.04vw,20px)", letterSpacing: ".14em", color: T.green.ink }}>The Tax Workshop &middot; presented by Kriczky Wealth Management</div>
             <h1 style={{ ...H1, fontSize: "clamp(40px,3.95vw,84px)" }}>Taxes should help fund your growth, <span style={EM}>not slow it down.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,1.25vw,23px)", lineHeight: 1.55, marginTop: 24, maxWidth: "36em" }}>
               A tax return looks back twelve months. The decisions that move your lifetime tax bill run on years. Learn which options fit your business while the window is still open, so more of every dollar you earn keeps working for the business, and for your freedom outside it.
@@ -396,7 +402,7 @@ export function TaxWorkshopPage() {
           </div>
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
             <RequestForm kind="tax-workshop" heading="Tax Workshop interest list" fields={INTEREST_FIELDS} button="Join the interest list"
-              detailsHint="What’s on your mind: a big year coming, real estate, a future sale, your CPA..." note="Your details go to our team and are used only to tell you about the Tax Workshop."
+              detailsHint="What’s on your mind: a big year coming, real estate, a future sale, your CPA..." note="Your details go to Kriczky Wealth Management and are used only to tell you about the Tax Workshop."
               thanks="You’re on the list. We’ll be in touch before the first date is announced." />
           </div>
         </div>
@@ -412,7 +418,7 @@ export function TaxWorkshopPage() {
       <section style={{ padding: "0 0 clamp(40px,5vw,72px)" }}>
         <div style={{ ...wrap, maxWidth: 1100 }}>
           <p className="ws-disc">
-            For educational and informational purposes only; not tax, legal or individualized financial advice. Tax planning should be done in coordination with a qualified tax professional (such as a CPA or enrolled agent), an attorney and your financial advisor. The strategies described are general examples; not all are suitable for every individual or business, many depend on strict eligibility rules, documentation, valuations and deadlines, and some (such as trusts, gifts and entity changes) are difficult or impossible to reverse. Executed improperly, a strategy may be disallowed and result in additional tax, interest and penalties. Tax laws change often, sometimes retroactively. Business advisory services are provided by Kriczky Virtus, LLC. Investment advisory services are provided by Kriczky Wealth Management LLC, a registered investment advisor; Edward Kriczky owns both firms, a conflict of interest disclosed in Form ADV. Neither firm provides tax or legal advice.
+            The Tax Workshop is presented by Kriczky Wealth Management LLC, a registered investment advisor. For educational and informational purposes only; not tax, legal or individualized financial advice. Tax planning should be done in coordination with a qualified tax professional (such as a CPA or enrolled agent), an attorney and your financial advisor. The strategies described are general examples; not all are suitable for every individual or business, many depend on strict eligibility rules, documentation, valuations and deadlines, and some (such as trusts, gifts and entity changes) are difficult or impossible to reverse. Executed improperly, a strategy may be disallowed and result in additional tax, interest and penalties. Tax laws change often, sometimes retroactively. Business advisory services are provided by Kriczky Virtus, LLC. Investment advisory services are provided by Kriczky Wealth Management LLC, a registered investment advisor; Edward Kriczky owns both firms, a conflict of interest disclosed in Form ADV. Neither firm provides tax or legal advice.
           </p>
         </div>
       </section>
@@ -440,6 +446,11 @@ const CSS = `
   .ws-stat { padding: 16px 14px; border-radius: 16px; background: linear-gradient(180deg,#FFFEFB 0%,#F7F2E8 100%); border: 1px solid #E6DFD1; text-align: center; }
   .ws-stat b { display: block; font: 700 clamp(28px,2.4vw,46px)/1 'Playfair Display',serif; color: ${T.gold.ink}; }
   .ws-stat span { display: block; margin-top: 6px; font-size: clamp(12.5px,.85vw,15px); color: ${C.ink3}; line-height: 1.3; }
+  .ws-photo { width: clamp(84px,6.4vw,124px); height: clamp(84px,6.4vw,124px); border-radius: 50%; object-fit: cover; flex: 0 0 auto;
+    border: 3px solid #fff; box-shadow: 0 0 0 1px ${T.gold.fill}88, 0 0 22px ${T.gold.fill}55, 0 10px 22px rgba(10,14,20,.16); }
+  .ws-names { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .ws-names span { padding: 8px 14px 7px; border-radius: 999px; background: #fff; border: 1px solid #E6DFD1; font: 600 clamp(13px,.9vw,16px)/1 'DM Sans',sans-serif; color: ${C.ink1};
+    box-shadow: 0 1px 2px rgba(10,14,20,.05); }
   .ws-pains { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(14px,1.4vw,24px); margin-top: 34px; }
   .ws-pain { display: flex; gap: 16px; align-items: flex-start; padding: clamp(18px,1.6vw,28px); border-radius: 18px; background: #fff; border: 1px solid ${C.rule};
     box-shadow: 0 1px 2px rgba(10,14,20,.04), 0 10px 24px rgba(10,14,20,.06); transition: transform .25s ease, box-shadow .25s ease; }
