@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import PageTexture from "./PageTexture.jsx";
 import { C, T, DARK, CREAM_CSS, FONTS, Arrow } from "./CreamKit.jsx";
 import BarbellMark from "./BarbellMark.jsx";
@@ -44,6 +44,7 @@ const TEX_GOLD = guilloche("#B08A3A", 0.5, 0.9);
 const TEX_DARK = guilloche("#C8A24E", 0.13, 0.7);
 
 /* ═══════════════════ THE MENU ═══════════════════
+   NavMenu lets a page (or a preview) swap in another menu, e.g. MENU_WORKSHOPS.
    kind "mega": a full-width panel - numbered pillars, a list of links, a promo card.
    kind "list": a small panel under its trigger.   No kind: a plain link. */
 
@@ -115,6 +116,28 @@ export const MENU = [
             ["Book Speaking Engagements", "/speaking-request", "Bring Edward to your event or association"]] },
   { label: "About", href: `${HOME}#about` },
 ];
+
+/* Preview (not live): "The Workshop" becomes a Workshops menu with all three workshops. */
+export const MENU_WORKSHOPS = [
+  { label: "Workshops", kind: "mega",
+    pillarsTitle: "Live workshops",
+    pillars: [
+      { title: "Reinvest or Harvest Workshop", icon: "/icons/reinvest-harvest/c1.png", href: "/workshop-rh",
+        d: "In person. One afternoon on your own numbers, so you leave knowing where your highest-ROI reinvestment is and how much you can take out." },
+      { title: "Sales Workshop", icon: "/img/icons/stage-sell-light.svg", href: "/workshop-sales",
+        d: "With Chris Sanchez. Hire, run and systemize a sales team that closes without you, so revenue stops depending on the founder." },
+      { title: "Tax Workshop", icon: "/icons/reinvest-harvest/c5.png", href: "/workshop-tax",
+        d: "Use the Tax Infrastructure Window while it’s open, so taxes help fund growth and your freedom instead of slowing both." },
+    ],
+    linksTitle: "Not sure which one?",
+    links: [["Take the free Reinvest or Harvest Scorecard", "/workshop-rh/snapshot"],
+            ["Find the stage holding you back", `${TOOLS}#all`],
+            ["Book a free working session", "/free-session"]],
+    promo: { art: "fan", title: "Next up: the Reinvest or Harvest Workshop",
+             d: "Start where every plan starts: where your next dollar of profit should go.", cta: "Reserve your seat", href: "/workshop-rh" } },
+  ...MENU.slice(1),
+];
+export const NavMenu = createContext(MENU);
 
 /* ═══════════════════ BUTTONS ═══════════════════
    Every CTA on these pages is a button with the shine: dark (CreamKit's
@@ -238,6 +261,7 @@ export function SiteNav({ current }) {
   }, []);
   const hidden = hid && !open && !drawer;
 
+  const MENU = useContext(NavMenu);
   const openMenu = MENU.find(m => m.label === open && m.kind === "mega");
   const pick = () => { setOpen(null); setDrawer(false); };
 

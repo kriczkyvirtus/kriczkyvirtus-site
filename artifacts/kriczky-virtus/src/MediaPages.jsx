@@ -159,7 +159,7 @@ const CHEVRON = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/sv
 
 /* One request form for speaking and podcast invitations. Each field: [key, label, kind, options/placeholder, required].
    Answers go to /api/inquiry, which emails Edward (Resend) with Reply-To set to the sender. */
-function RequestForm({ kind, heading, fields, button, consents = [] }) {
+export function RequestForm({ kind, heading, fields, button, consents = [], detailsHint = "What your audience is wrestling with, timing, and anything else that helps us tailor it.", note = "Your details go straight to Edward and are used only to reply to this request.", thanks = null }) {
   const blank = Object.fromEntries([["kind", kind], ["website", ""], ["details", ""], ...fields.map(([k]) => [k, ""]), ...consents.map(([k]) => [k, ""])]);
   const [f, setF] = useState(blank);
   const [state, setState] = useState("idle");      /* idle | sending | sent | error */
@@ -197,7 +197,7 @@ function RequestForm({ kind, heading, fields, button, consents = [] }) {
   if (state === "sent") return (
     <div className="md-form" style={{ textAlign: "center", padding: "48px 32px" }}>
       <div style={{ ...H3, fontSize: 32, marginBottom: 10 }}>Thank you, <span style={EM}>it’s on its way.</span></div>
-      <p style={{ ...P, maxWidth: 460, margin: "0 auto" }}>Edward will reply to you personally at {f.email}.</p>
+      <p style={{ ...P, maxWidth: 460, margin: "0 auto" }}>{thanks || <>Edward will reply to you personally at {f.email}.</>}</p>
     </div>
   );
 
@@ -208,7 +208,7 @@ function RequestForm({ kind, heading, fields, button, consents = [] }) {
       <div style={{ marginTop: 18 }}>
         <Label>Anything else we should know?</Label>
         <textarea value={f.details} onChange={set("details")} rows={4} className="md-in" style={{ ...inputStyle, resize: "vertical", lineHeight: 1.55 }}
-          placeholder="What your audience is wrestling with, timing, and anything else that helps us tailor it." />
+          placeholder={detailsHint} />
       </div>
       {consents.map(([k, q]) => (
         <div key={k} className="md-consent">
@@ -227,7 +227,7 @@ function RequestForm({ kind, heading, fields, button, consents = [] }) {
       <div style={{ marginTop: 24 }}>
         <HaloButton block size={17.5} type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending..." : button}</HaloButton>
       </div>
-      <p style={{ fontSize: 12.5, lineHeight: 1.6, color: C.ink3, margin: "12px 0 0", textAlign: "center" }}>Your details go straight to Edward and are used only to reply to this request.</p>
+      <p style={{ fontSize: 12.5, lineHeight: 1.6, color: C.ink3, margin: "12px 0 0", textAlign: "center" }}>{note}</p>
     </form>
   );
 }
@@ -414,3 +414,5 @@ const CSS = `
     .md-photo { align-self: center; }
   }
 `;
+
+export { CSS as MEDIA_CSS };
