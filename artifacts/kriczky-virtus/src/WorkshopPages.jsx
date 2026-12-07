@@ -101,8 +101,8 @@ const SALES_FAQ = [
 /* "Built businesses alongside" logos, scrolling sideways on a loop (pauses on hover, still under reduced motion).
    Logo files go in /public/img/partners/; until a file is added, that name shows as a wordmark. */
 const PARTNERS = [
-  { name: "Tony Robbins", src: null }, { name: "Daymond John", src: null },
-  { name: "Robert Herjavec", src: null }, { name: "Grant Cardone", src: null },
+  { name: "Tony Robbins", src: "/img/partners/tony-robbins.png" }, { name: "Daymond John", src: "/img/partners/daymond-john.png" },
+  { name: "Robert Herjavec", src: "/img/partners/robert-herjavec.png" }, { name: "Grant Cardone", src: "/img/partners/grant-cardone.png" },
 ];
 const LogoMarquee = () => {
   const row = PARTNERS.map(p => (
@@ -472,8 +472,8 @@ const CSS = `
   .ws-marq:hover .ws-marqtrack { animation-play-state: paused; }
   @keyframes wsMarq { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .ws-marqtrack { animation: none; } }
-  .ws-logo { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; height: clamp(46px,3.4vw,64px); padding: 0 clamp(18px,1.6vw,30px); }
-  .ws-logo img { height: 100%; width: auto; max-width: 180px; object-fit: contain; filter: grayscale(1) contrast(1.1); opacity: .82; }
+  .ws-logo { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; height: clamp(30px,2.2vw,42px); padding: 0 clamp(20px,1.8vw,34px); }
+  .ws-logo img { height: 100%; width: auto; max-width: 190px; object-fit: contain; opacity: .9; }
   .ws-logo b { font: 700 clamp(18px,1.35vw,25px)/1 'Cormorant Garamond',serif; letter-spacing: .1em; text-transform: uppercase; color: ${C.ink2}; white-space: nowrap; }
   .ws-names { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .ws-names span { padding: 8px 14px 7px; border-radius: 999px; background: #fff; border: 1px solid #E6DFD1; font: 600 clamp(13px,.9vw,16px)/1 'DM Sans',sans-serif; color: ${C.ink1};
