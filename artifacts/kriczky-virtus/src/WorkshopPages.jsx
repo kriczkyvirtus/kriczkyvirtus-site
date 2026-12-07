@@ -98,6 +98,23 @@ const SALES_FAQ = [
   ["When is it, and what does it cost?", "The first date and the price are announced to the interest list first. Join it below and you’ll hear before anyone else."],
 ];
 
+/* "Built businesses alongside" logos, scrolling sideways on a loop (pauses on hover, still under reduced motion).
+   Logo files go in /public/img/partners/; until a file is added, that name shows as a wordmark. */
+const PARTNERS = [
+  { name: "Tony Robbins", src: null }, { name: "Daymond John", src: null },
+  { name: "Robert Herjavec", src: null }, { name: "Grant Cardone", src: null },
+];
+const LogoMarquee = () => {
+  const row = PARTNERS.map(p => (
+    <span key={p.name} className="ws-logo">{p.src ? <img src={p.src} alt={p.name} draggable="false" /> : <b>{p.name}</b>}</span>
+  ));
+  return (
+    <div className="ws-marq" aria-label={PARTNERS.map(p => p.name).join(", ")}>
+      <div className="ws-marqtrack">{row}{row}{row}{row}</div>
+    </div>
+  );
+};
+
 /* Hero proof: Chris's numbers in a porcelain card. */
 const SalesProof = () => (
   <div className="ws-proof" style={{ ...glow(T.gold) }}>
@@ -115,7 +132,7 @@ const SalesProof = () => (
       ))}
     </div>
     <p style={{ ...P, fontSize: "clamp(15px,1vw,18px)", marginTop: 18 }}>Played a pivotal role in scaling an Inc. 5000 fastest-growing marketing company, and has built businesses alongside some of the greats, including:</p>
-    <div className="ws-names">{["Tony Robbins", "Daymond John", "Robert Herjavec", "Grant Cardone"].map(n => <span key={n}>{n}</span>)}</div>
+    <LogoMarquee />
   </div>
 );
 
@@ -318,6 +335,7 @@ export function TaxWorkshopPage() {
       <section className="ws-hero">
         <div style={{ ...wrap, width: "100%" }} className="ws-split">
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
+            <div style={{ marginBottom: 18 }}><Tile src="/img/icons/sales/tax-workshop.png" size={76} /></div>
             <div style={{ ...KICKER, fontSize: "clamp(14.4px,1.04vw,20px)", letterSpacing: ".14em", color: T.green.ink }}>The Tax Workshop &middot; presented by Kriczky Wealth Management</div>
             <h1 style={{ ...H1, fontSize: "clamp(40px,3.95vw,84px)" }}>Taxes should help fund your growth, <span style={EM}>not slow it down.</span></h1>
             <p style={{ ...P, fontSize: "clamp(17px,1.25vw,23px)", lineHeight: 1.55, marginTop: 24, maxWidth: "36em" }}>
@@ -448,6 +466,15 @@ const CSS = `
   .ws-stat span { display: block; margin-top: 6px; font-size: clamp(12.5px,.85vw,15px); color: ${C.ink3}; line-height: 1.3; }
   .ws-photo { width: clamp(84px,6.4vw,124px); height: clamp(84px,6.4vw,124px); border-radius: 50%; object-fit: cover; flex: 0 0 auto;
     border: 3px solid #fff; box-shadow: 0 0 0 1px ${T.gold.fill}88, 0 0 22px ${T.gold.fill}55, 0 10px 22px rgba(10,14,20,.16); }
+  .ws-marq { position: relative; overflow: hidden; margin-top: 14px; padding: 6px 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .ws-marqtrack { display: flex; width: max-content; animation: wsMarq 26s linear infinite; }
+  .ws-marq:hover .ws-marqtrack { animation-play-state: paused; }
+  @keyframes wsMarq { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ws-marqtrack { animation: none; } }
+  .ws-logo { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; height: clamp(46px,3.4vw,64px); padding: 0 clamp(18px,1.6vw,30px); }
+  .ws-logo img { height: 100%; width: auto; max-width: 180px; object-fit: contain; filter: grayscale(1) contrast(1.1); opacity: .82; }
+  .ws-logo b { font: 700 clamp(18px,1.35vw,25px)/1 'Cormorant Garamond',serif; letter-spacing: .1em; text-transform: uppercase; color: ${C.ink2}; white-space: nowrap; }
   .ws-names { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .ws-names span { padding: 8px 14px 7px; border-radius: 999px; background: #fff; border: 1px solid #E6DFD1; font: 600 clamp(13px,.9vw,16px)/1 'DM Sans',sans-serif; color: ${C.ink1};
     box-shadow: 0 1px 2px rgba(10,14,20,.05); }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-210 -210 420 420">
+<defs>
+  <linearGradient id="lmetaltaxb" gradientUnits="userSpaceOnUse" x1="0" y1="-150" x2="0" y2="154"><stop offset="0%" stop-color="#9FE6C8"/><stop offset="14%" stop-color="#55D2A2"/><stop offset="28%" stop-color="#24B07D"/><stop offset="42%" stop-color="#0F5C42"/><stop offset="50%" stop-color="#92E2C2"/><stop offset="64%" stop-color="#21A273"/><stop offset="80%" stop-color="#17805B"/><stop offset="100%" stop-color="#0C4D37"/></linearGradient>
+  <filter id="lcasttaxb" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="llifttaxb" x="-60%" y="-60%" width="220%" height="220%">
+    <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0A0E14" flood-opacity="0.22"/>
+  </filter>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#0A0E14" stroke-opacity="0.20" stroke-width="26" transform="translate(0,13)" filter="url(#lcasttaxb)"><path d="M0 -150 L-118 -98 V-8 C-118 70 -66 128 0 154 C66 128 118 70 118 -8 V-98 Z"/><circle cx="-38" cy="-38" r="24"/><circle cx="38" cy="50" r="24"/><path d="M44 -44 L-44 56"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#0C4D37" stroke-opacity="0.85" stroke-width="27"><path d="M0 -150 L-118 -98 V-8 C-118 70 -66 128 0 154 C66 128 118 70 118 -8 V-98 Z"/><circle cx="-38" cy="-38" r="24"/><circle cx="38" cy="50" r="24"/><path d="M44 -44 L-44 56"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#lmetaltaxb)" stroke-width="22" filter="url(#llifttaxb)"><path d="M0 -150 L-118 -98 V-8 C-118 70 -66 128 0 154 C66 128 118 70 118 -8 V-98 Z"/><circle cx="-38" cy="-38" r="24"/><circle cx="38" cy="50" r="24"/><path d="M44 -44 L-44 56"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF" stroke-opacity="0.70" stroke-width="5" transform="translate(0,-5)"><path d="M0 -150 L-118 -98 V-8 C-118 70 -66 128 0 154 C66 128 118 70 118 -8 V-98 Z"/><circle cx="-38" cy="-38" r="24"/><circle cx="38" cy="50" r="24"/><path d="M44 -44 L-44 56"/></g>
+</svg>
