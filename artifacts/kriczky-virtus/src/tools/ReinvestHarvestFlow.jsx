@@ -461,7 +461,7 @@ export default function ReinvestHarvestFlow({ door = "site" }) {
         text: "Sample pages from a finished scorecard. Yours is built from your answers: your position, both scores, and your first three moves." }}>
       <div className="ff-step" key={step}>
         <CardHead n={step + 1} label={label} labelTone={tone} mob={mob} A={KT.gold}
-          q={S.type === "contact" ? "Before we start - where should we send your results?" : S.type === "final" ? "That's everything." : S.type === "interstitial" ? S.title : S.q}
+          q={S.type === "contact" ? "Before we start - where should we send your results?" : S.type === "final" ? "That's everything." : S.type === "interstitial" ? (S.stat ? <><span className="rh-stat" style={{ display: "block", fontFamily: "'Playfair Display',serif", fontSize: mob ? 52 : 68, fontWeight: 700, lineHeight: 1, color: KT.gold.ink, margin: "2px 0 8px" }}>{S.stat}</span>{S.title}</> : S.title) : S.q}
           sub={S.type === "contact" ? "Your scorecard lands in your inbox the moment you finish." : S.type === "final" ? null : S.sub} />
 
         {/* ── CONTACT ── */}
@@ -536,6 +536,7 @@ export default function ReinvestHarvestFlow({ door = "site" }) {
               </div>
             )}
             {S.foot && <p style={{ fontSize: 15, lineHeight: 1.6, color: C.text2, margin: "0 0 4px" }}>{S.foot}</p>}
+            {S.cite && <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.text4, margin: "6px 0 4px" }}>Source: {S.cite}</p>}
             <NavRow mob={mob} onBack={back} right={btn("Continue", next)} />
           </>
         )}
