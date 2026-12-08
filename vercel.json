@@ -2,6 +2,71 @@
   "buildCommand": "pnpm test && node scripts/compile-shared.cjs && pnpm --filter @workspace/kriczky-virtus build",
   "outputDirectory": "artifacts/kriczky-virtus/dist/public",
   "framework": "vite",
+  "headers": [
+    {
+      "source": "/home-v2",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/tools-v2",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/free-session-v2",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/tools/structural-capital/v2",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/workshop-rh/snapshot",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/workshop-rh/scorecard",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/workshop-rh/scorecard/next",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
   "redirects": [
     {
       "source": "/ig",
@@ -15,9 +80,21 @@
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/engage-giveaway-2026-flyer", "destination": "/engage-giveaway-2026.html" },
-    { "source": "/acq-vantage-bonus-flyer", "destination": "/acq-vantage-bonus-flyer.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/engage-giveaway-2026-flyer",
+      "destination": "/engage-giveaway-2026.html"
+    },
+    {
+      "source": "/acq-vantage-bonus-flyer",
+      "destination": "/acq-vantage-bonus-flyer.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

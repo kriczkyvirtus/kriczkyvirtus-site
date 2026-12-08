@@ -117,7 +117,8 @@ export const MENU = [
   { label: "About", href: `${HOME}#about` },
 ];
 
-/* Preview (not live): "The Workshop" becomes a Workshops menu with all three workshops. */
+/* The live menu: "The Workshop" becomes a Workshops menu with all three workshops.
+   MENU (single workshop) is kept for rollback: change the NavMenu default below. */
 export const MENU_WORKSHOPS = [
   { label: "Workshops", kind: "mega",
     pillarsTitle: "Live workshops",
@@ -137,7 +138,7 @@ export const MENU_WORKSHOPS = [
              d: "Start where every plan starts: where your next dollar of profit should go.", cta: "Reserve your seat", href: "/workshop-rh" } },
   ...MENU.slice(1),
 ];
-export const NavMenu = createContext(MENU);
+export const NavMenu = createContext(MENU_WORKSHOPS);
 
 /* ═══════════════════ BUTTONS ═══════════════════
    Every CTA on these pages is a button with the shine: dark (CreamKit's

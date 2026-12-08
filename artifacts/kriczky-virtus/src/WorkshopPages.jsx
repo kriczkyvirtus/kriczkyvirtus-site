@@ -1,15 +1,13 @@
 import { useState } from "react";
-import { SitePage, SiteNav, SiteFooter, wrap, GoldButton, NavMenu, MENU_WORKSHOPS } from "./SiteChrome.jsx";
+import { SitePage, SiteNav, SiteFooter, wrap, GoldButton } from "./SiteChrome.jsx";
 import { C, T, KICKER, glow, HaloButton } from "./CreamKit.jsx";
 import { Head, Sec, H1, H3, EM, P, Tick, HOME_CSS } from "./HomeV2.jsx";
-import HomeV2 from "./HomeV2.jsx";
 import { RequestForm, MEDIA_CSS } from "./MediaPages.jsx";
 
 /* ═══════════════════════════════════════════════════════════════════
-   PREVIEW ONLY (branch workshops-preview, 6 Dec 2026) - not linked from the live site.
+   Workshop landing pages (live from 7 Dec 2026). Linked from the Workshops menu.
    /workshop-sales   Sales Workshop, led by Chris Sanchez
    /workshop-tax     Tax Workshop, built from the Tax Infrastructure Window one-pager
-   HomeV2Workshops   the homepage with the Workshops menu (MENU_WORKSHOPS)
    Both pages: hero above the fold, pains, what's covered, who leads it, how it fits
    the roadmap, FAQs, and an interest form (posts to /api/inquiry, emails Edward).
    Copy rules: benefit first, then "So ..."; growth-first; no em dashes.
@@ -138,7 +136,6 @@ const SalesProof = () => (
 
 export function SalesWorkshopPage() {
   return (
-    <NavMenu.Provider value={MENU_WORKSHOPS}>
     <SitePage css={HOME_CSS + MEDIA_CSS + CSS}>
       <SiteNav current="Workshops" />
 
@@ -235,7 +232,6 @@ export function SalesWorkshopPage() {
 
       <SiteFooter />
     </SitePage>
-    </NavMenu.Provider>
   );
 }
 
@@ -328,7 +324,6 @@ const OptionGrid = ({ items, start }) => (
 
 export function TaxWorkshopPage() {
   return (
-    <NavMenu.Provider value={MENU_WORKSHOPS}>
     <SitePage css={HOME_CSS + MEDIA_CSS + CSS} glowTone={T.green}>
       <SiteNav current="Workshops" />
 
@@ -443,13 +438,7 @@ export function TaxWorkshopPage() {
 
       <SiteFooter />
     </SitePage>
-    </NavMenu.Provider>
   );
-}
-
-/* The homepage as it would look with the Workshops menu. */
-export function HomeV2Workshops() {
-  return <NavMenu.Provider value={MENU_WORKSHOPS}><HomeV2 /></NavMenu.Provider>;
 }
 
 const CSS = `

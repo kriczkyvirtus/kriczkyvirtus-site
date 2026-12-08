@@ -20,7 +20,7 @@ import BookIntensive from './BookIntensive.jsx'
 import PartnerQualify from './PartnerQualify.jsx'
 import FreeWorkingSession from './FreeWorkingSession.jsx'
 import FreeSessionV2 from './FreeSessionV2.jsx'
-import { SalesWorkshopPage, TaxWorkshopPage, HomeV2Workshops } from './WorkshopPages.jsx'
+import { SalesWorkshopPage, TaxWorkshopPage } from './WorkshopPages.jsx'
 import Unsubscribe from './Unsubscribe.jsx'
 import ValuationEstimate from './ValuationEstimate.jsx'
 import Cohort from './Cohort.jsx'
@@ -59,7 +59,6 @@ const TITLES = {
   '/free-session-v2':         'Book a Free Working Session - Kriczky Virtus',
   '/workshop-sales':          'The Sales Workshop - Kriczky Virtus',
   '/workshop-tax':            'The Tax Workshop - Kriczky Virtus',
-  '/home-workshops':          'Kriczky Virtus',
   '/podcast-request':         'Invite Edward Kriczky to Your Podcast - Kriczky Virtus',
   '/tools/value-drivers':     'Value Drivers for Sustainable Growth - Free Tool - Kriczky Virtus',
   '/tools/team':              'Human Capital Deep Dive - Free Tool - Kriczky Virtus',
@@ -72,7 +71,7 @@ const TITLES = {
 }
 
 /* Unlinked previews and rollbacks stay out of search. */
-const NOINDEX = new Set(['/home-v2', '/tools-v2', '/tools/structural-capital/v2', '/workshop-rh/snapshot', '/workshop-rh/scorecard', '/workshop-rh/scorecard/next'])
+const NOINDEX = new Set(['/home-v2', '/tools-v2', '/free-session-v2', '/tools/structural-capital/v2', '/workshop-rh/snapshot', '/workshop-rh/scorecard', '/workshop-rh/scorecard/next'])
 
 const DEFAULT_TITLE = 'Build Businesses Worth Owning - Kriczky Virtus'
 
@@ -111,7 +110,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/free-session-v2" element={<FreeSessionV2 />} />
         <Route path="/workshop-sales" element={<SalesWorkshopPage />} />
         <Route path="/workshop-tax" element={<TaxWorkshopPage />} />
-        <Route path="/home-workshops" element={<HomeV2Workshops />} />
         <Route path="/tools/value-drivers" element={<ValueDriversLanding />} />
         <Route path="/tools/team" element={<TeamLanding />} />
         <Route path="/tools/customers" element={<CustomersLanding />} />
