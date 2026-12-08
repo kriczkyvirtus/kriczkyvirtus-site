@@ -159,6 +159,12 @@ const CHEVRON = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/sv
 
 /* One request form for speaking and podcast invitations. Each field: [key, label, kind, options/placeholder, required].
    Answers go to /api/inquiry, which emails Edward (Resend) with Reply-To set to the sender. */
+/* Where the visitor came from (?utm_source=...&utm_campaign=...), passed on to ActiveCampaign and the lead sheet. */
+const utmFromUrl = () => {
+  try { const q = new URLSearchParams(window.location.search); return { utmSource: q.get("utm_source") || "", utmCampaign: q.get("utm_campaign") || "" }; }
+  catch { return {}; }
+};
+
 export function RequestForm({ kind, heading, fields, button, consents = [], detailsHint = "What your audience is wrestling with, timing, and anything else that helps us tailor it.", note = "Your details go straight to Edward and are used only to reply to this request.", thanks = null }) {
   const blank = Object.fromEntries([["kind", kind], ["website", ""], ["details", ""], ...fields.map(([k]) => [k, ""]), ...consents.map(([k]) => [k, ""])]);
   const [f, setF] = useState(blank);
@@ -184,7 +190,7 @@ export function RequestForm({ kind, heading, fields, button, consents = [], deta
     e.preventDefault();
     setState("sending"); setErr("");
     try {
-      const r = await fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
+      const r = await fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, ...utmFromUrl() }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Something went wrong. Please email ekriczky@kriczkyvirtus.com.");
       setState("sent");
