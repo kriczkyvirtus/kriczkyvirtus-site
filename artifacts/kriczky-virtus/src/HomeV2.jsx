@@ -72,6 +72,8 @@ const VSL = { src: null, poster: null };
 /* Verified 5-star Google reviews, added by hand with each reviewer's permission to use
    their photo. The live feed skips anyone already listed here, so nobody shows twice. */
 const REVIEWS = [
+  { name: "Phil C.", industry: "Home Services", stars: 5, when: "Dec 2026", photo: "/img/reviewers/phil-c.webp",
+    text: "One of the things I appreciate most about working with Eddie is his ability to make the complicated feel simple. He’s helped us think differently about our business, make fewer but better decisions, and really zero in on the one or two things that matter most.\n\nWorking with Eddie has taken a tremendous amount of mental weight off my shoulders. He’s helped us realize that growing our business isn’t always about doing more, but rather doing less of the wrong things and more of the right things.\n\nIf you’re looking for someone who is a high-level, creative thinker, genuinely cares about your success, and can help you get back your time to focus on what truly matters in your business, I can’t recommend Eddie enough. I’m incredibly grateful for the perspective and clarity he’s brought to our business." },
   { name: "Mark S.", stars: 5, when: "Dec 2026", photo: "/img/reviewers/mark-sauer.webp",
     text: "Working with Edward has been the biggest unlock for our business. He helped us find the real constraints holding us back and fix a business model that wouldn’t have lasted. He also keeps us accountable week after week. His advice is clear, practical and honest. I’d recommend Kriczky Virtus to any business owner who’s serious about growth." },
   { name: "Brandon A.", stars: 5, when: "Dec 2026", photo: "/img/reviewers/brandon-augustine.webp",
@@ -120,6 +122,15 @@ const Tile = ({ src, size = 56, tone }) => {
       <img src={src} alt="" width={full ? size : Math.round(size * 0.68)} height={full ? size : Math.round(size * 0.68)} draggable="false" style={{ display: "block", ...(full ? { width: "100%", height: "100%", objectFit: "cover" } : {}) }} /></span>
   );
 };
+/* Google's "G", marking reviews that were posted on the Google Business Profile. */
+const GoogleG = () => (
+  <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true" style={{ flex: "0 0 auto" }}>
+    <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/>
+    <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/>
+    <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/>
+    <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/>
+  </svg>
+);
 const Stars = ({ n = 5, size = 16, color = "#C8A24E" }) => (
   <span style={{ display: "inline-flex", gap: 2 }} aria-label={`${n} out of 5 stars`}>
     {[0, 1, 2, 3, 4].map(i => (
@@ -350,7 +361,6 @@ export default function HomeV2({ demoGoogle = null }) {
 
   /* the proof wall: real items first, then (review build only) the empty slots */
   const wall = [
-    { kind: "quote" },
     ...allReviews.map(r => ({ kind: "review", r })),
     ...VIDEO_TESTIMONIALS.map(v => ({ kind: "video", v })),
     ...WORKSHOP_PHOTOS.map(p => ({ kind: "photo", p })),
@@ -531,16 +541,6 @@ export default function HomeV2({ demoGoogle = null }) {
           )}
           <div className="hv-wall" style={{ marginTop: 34 }}>
             {wall.map((item, k) => {
-              if (item.kind === "quote") return (
-                <figure key="phil" className="hv-brick" style={{ ...CARD, margin: 0, padding: "26px 26px 22px" }}>
-                  <Stars size={30} />
-                  <blockquote style={{ margin: "20px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1 }}>
-                    &ldquo;Within 9 months of working with Edward we have implemented two core improvements in our business and both our revenue and profit are on track now to be up ~50% compared to last year. He also helped us see that we still have a Profit Gap of $300K per year we are leaving on the table that we are actively working to close so we can attract and retain better talent.&rdquo;
-                  </blockquote>
-                  <figcaption className="hv-cap">Phil C.
-                    <span>$3.0M revenue &middot; Home Services</span></figcaption>
-                </figure>
-              );
               if (item.kind === "review") { const r = item.r; return (
                 <figure key={`r${k}`} className="hv-brick" style={{ ...CARD, margin: 0, padding: "22px 24px" }}>
                   <Stars n={r.stars || 5} size={30} />
@@ -551,7 +551,7 @@ export default function HomeV2({ demoGoogle = null }) {
                     <span>
                       {r.source === "google"
                         ? <a href={r.url || G.url || "#"} target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Posted on Google{r.when ? ` · ${r.when}` : ""}</a>
-                        : <>Verified Google review{r.industry ? ` · ${r.industry}` : ""}</>}
+                        : <span className="hv-gver"><GoogleG />Google verified review{r.industry ? ` · ${r.industry}` : ""}</span>}
                     </span></figcaption>
                 </figure>); }
               if (item.kind === "video") { const v = item.v; return (
@@ -800,6 +800,7 @@ const CSS = `
 
   /* review strip */
   .hv-strip { padding: 6px 0 30px; }
+  .hv-gver { display: inline-flex; align-items: center; gap: 7px; }
   .hv-cap { margin-top: 18px; text-align: center; font-size: clamp(21px,1.45vw,27px); font-weight: 700; line-height: 1.25; color: ${C.ink1}; }
   .hv-capimg { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin: 0 auto 10px; border: 3px solid #fff; box-shadow: 0 0 0 1px #E6DFD1, 0 6px 14px rgba(10,14,20,.14); }
   .hv-cap > span { display: block; margin-top: 4px; font-size: clamp(17px,1.2vw,23px); font-weight: 500; color: ${C.ink3}; }
