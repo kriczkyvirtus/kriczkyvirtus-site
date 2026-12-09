@@ -348,8 +348,18 @@ export default function HomeV2({ demoGoogle = null }) {
   const toWorkshop = (e) => { e.preventDefault(); window.location.href = "/workshop-rh"; };
 
   const hasGoogle = !!(G.rating && G.count);
+  /* The live feed skips anyone already on a hand-added card: same review text, or the same
+     person under a longer first name (Phil C. = Phillip Carnuccio). Live names show as "First L." */
+  const norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 60);
+  const nameParts = (n) => { const w = String(n).trim().toLowerCase().split(/\s+/); return [w[0] || "", (w[w.length - 1] || "")[0] || ""]; };
+  const samePerson = (x, r) => {
+    if (norm(x.text) && norm(x.text) === norm(r.text)) return true;
+    const [xf, xl] = nameParts(x.name), [rf, rl] = nameParts(r.name);
+    return xl === rl && (xf.startsWith(rf) || rf.startsWith(xf));
+  };
+  const shortName = (n) => { const w = String(n).trim().split(/\s+/); return w.length > 1 ? `${w[0]} ${w[w.length - 1][0]}.` : w[0]; };
   const liveReviews = (G.reviews || []).filter(r => r.stars >= 4 && !WEALTH_WORDS.test(r.text) && !REVIEW_HIDE_NAMES.includes(r.name)
-    && !REVIEWS.some(x => x.name.split(" ")[0].toLowerCase() === String(r.name).split(" ")[0].toLowerCase()));
+    && !REVIEWS.some(x => samePerson(x, r))).map(r => ({ ...r, name: shortName(r.name) }));
   const allReviews = [...REVIEWS, ...liveReviews];
   /* Reviewer faces use the photo from each person's Google profile (sent by the live feed);
      anyone without one yet shows initials. */
