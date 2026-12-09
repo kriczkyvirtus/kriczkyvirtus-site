@@ -72,13 +72,13 @@ const VSL = { src: null, poster: null };
 /* Verified 5-star Google reviews, added by hand with each reviewer's permission to use
    their photo. The live feed skips anyone already listed here, so nobody shows twice. */
 const REVIEWS = [
-  { name: "Phil C.", industry: "Home Services", stars: 5, when: "Dec 2026", photo: "/img/reviewers/phil-c.webp",
+  { name: "Phil C.", industry: "Landscaping", stars: 5, when: "Dec 2026", photo: "/img/reviewers/phil-c.webp",
     text: "One of the things I appreciate most about working with Eddie is his ability to make the complicated feel simple. He’s helped us think differently about our business, make fewer but better decisions, and really zero in on the one or two things that matter most.\n\nWorking with Eddie has taken a tremendous amount of mental weight off my shoulders. He’s helped us realize that growing our business isn’t always about doing more, but rather doing less of the wrong things and more of the right things.\n\nIf you’re looking for someone who is a high-level, creative thinker, genuinely cares about your success, and can help you get back your time to focus on what truly matters in your business, I can’t recommend Eddie enough. I’m incredibly grateful for the perspective and clarity he’s brought to our business." },
-  { name: "Mark S.", stars: 5, when: "Dec 2026", photo: "/img/reviewers/mark-sauer.webp",
+  { name: "Mark S.", industry: "B2B SaaS", stars: 5, when: "Dec 2026", photo: "/img/reviewers/mark-sauer.webp",
     text: "Working with Edward has been the biggest unlock for our business. He helped us find the real constraints holding us back and fix a business model that wouldn’t have lasted. He also keeps us accountable week after week. His advice is clear, practical and honest. I’d recommend Kriczky Virtus to any business owner who’s serious about growth." },
-  { name: "Brandon A.", stars: 5, when: "Dec 2026", photo: "/img/reviewers/brandon-augustine.webp",
+  { name: "Brandon A.", industry: "Construction and Home Remodeling", stars: 5, when: "Dec 2026", photo: "/img/reviewers/brandon-augustine.webp",
     text: "Working with Edward has helped me pin down my challenges and figure out how to fix them. He’s also helped me break the work into manageable pieces with 90-day sprints, so I can take on one challenge at a time instead of trying to fix everything at once.\n\nI already had a fire to grow my business, and working with Edward has made it burn even hotter. I leave every meeting with more energy and drive to keep moving toward my North Star. Honestly, he makes me want to skip sleep and keep working on the business so I can knock out the next challenge and get to the next level." },
-  { name: "Arman A.", industry: "Marketing agency", stars: 5, when: "Dec 2026", photo: "/img/reviewers/arman-a.webp",
+  { name: "Arman A.", industry: "Marketing Agency", stars: 5, when: "Dec 2026", photo: "/img/reviewers/arman-a.webp",
     text: "Edward and I share a client in common, where he is an advisor and we are a marketing agency to the same client. The depth of knowledge that Edward provides for this client and his expertise helps us provide better outcomes for our client.\n\nSo much so that it lead me to engage in his services, because every business owner deserves an advisor that is looking out for your best interests for the next 10 to 20+ years in business and actively helping them in their growth." },
 ];
 
