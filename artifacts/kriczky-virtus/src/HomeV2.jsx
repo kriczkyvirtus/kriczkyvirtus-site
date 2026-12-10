@@ -392,9 +392,9 @@ export default function HomeV2({ demoGoogle = null }) {
       <Sec style={{ paddingTop: "clamp(22px,2.6vw,40px)", paddingBottom: "clamp(22px,2.4vw,34px)" }}>
         <div style={{ ...wrap, display: "flex", gap: "clamp(28px,4.4vw,72px)", alignItems: "center" }} className="hv-split">
           <div style={{ flex: "1 1 0", minWidth: 0 }} className="hv-herocopy">
-            <div style={{ ...KICKER, fontSize: "clamp(14.4px,1.04vw,20px)", letterSpacing: ".14em" }}>For owners doing $1M–$10M+ a year</div>
-            <h1 style={{ ...H1, fontSize: "clamp(40px,3.95vw,84px)" }}>Your business, wealth, and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
-            <p style={{ ...P, fontSize: "clamp(17px,1.08vw,22px)", lineHeight: 1.55, marginTop: 24, maxWidth: "none", textWrap: "pretty" }}>
+            <div style={{ ...KICKER, fontSize: "clamp(16px,1.3vw,25px)", letterSpacing: ".14em" }} className="hv-herokick">For owners doing $1M–$10M+ a year</div>
+            <h1 style={{ ...H1, fontSize: "clamp(44px,4.9vw,104px)" }}>Your business, wealth, and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
+            <p style={{ ...P, fontSize: "clamp(19px,1.55vw,29px)", lineHeight: 1.55, marginTop: 28, maxWidth: "none", textWrap: "pretty" }}>
               We build all three into an aligned plan.<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
             </p>
             <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 28 }}>
@@ -706,6 +706,7 @@ const CSS = `
   .hv-notes sup { font-weight: 700; color: ${T.gold.ink}; margin-right: 3px; } .hv-notes a { color: ${T.gold.ink}; }
   .hv-notes:target p { color: ${C.ink2}; }
 
+  @media (max-width: 480px) { .hv-herokick { font-size: 14px !important; letter-spacing: .1em !important; } }
   @media (min-width: 981px) and (max-width: 1640px) {
     .hv-split { gap: 40px !important; }
     .hv-heroright { width: 41% !important; }
