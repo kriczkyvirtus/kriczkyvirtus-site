@@ -141,7 +141,7 @@ export default function CheckIn() {
           <h1 style={{ ...H, fontSize: "clamp(38px,7vw,60px)", lineHeight: 1.05, margin: "0 0 12px" }}>
             {state === "done" ? <>You&rsquo;re checked in{who ? `, ${who}` : ""}.</> : <>Welcome. Let&rsquo;s get you <i style={{ color: T.gold.ink }}>checked in.</i></>}
           </h1>
-          {state !== "done" && <p style={{ ...P, fontSize: 16.5, maxWidth: 520, margin: "0 auto" }}>
+          {state !== "done" && <p style={{ ...P, fontSize: 16.5, maxWidth: 680, margin: "0 auto" }}>
             About a minute. Fill in your details, tick the box, and sign at the bottom.</p>}
         </header>
 
@@ -152,7 +152,7 @@ export default function CheckIn() {
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke={T.gold.fill} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg>
             </div>
             <p style={{ ...P, fontSize: 17, maxWidth: 460, margin: "0 auto" }}>
-              Grab your name tag and workbook, and find a seat. Your signed confirmation is on its way to your email.</p>
+              Grab your nametag - your workbook and seat are reserved. Your signed confirmation is on its way to your email.</p>
             <div style={{ marginTop: 26 }}>
               <button type="button" className="pbtn" onClick={reset}
                 style={{ padding: "15px 30px", borderRadius: 999, font: "700 15px 'DM Sans',sans-serif" }}>Check in the next person</button>
