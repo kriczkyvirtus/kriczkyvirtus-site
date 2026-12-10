@@ -394,7 +394,7 @@ export default function HomeV2({ demoGoogle = null }) {
           <div style={{ flex: "1 1 0", minWidth: 0 }} className="hv-herocopy">
             <div style={{ ...KICKER, fontSize: "clamp(16px,1.3vw,25px)", letterSpacing: ".14em" }} className="hv-herokick">For owners doing $1M–$10M+<span className="hv-kickyear"> a year</span></div>
             <h1 style={{ ...H1, fontSize: "clamp(44px,4.9vw,104px)" }}>Your business, wealth, and tax strategies should compound together, <span style={EM}>not silently sabotage each other.</span></h1>
-            <p style={{ ...P, fontSize: "clamp(19px,1.55vw,29px)", lineHeight: 1.55, marginTop: 28, maxWidth: "none", textWrap: "pretty" }}>
+            <p style={{ ...P, fontSize: "clamp(19px,1.55vw,29px)", lineHeight: 1.55, marginTop: 28, maxWidth: "none", textWrap: "balance" }}>
               We build all three into an aligned plan.<a href="#notes" className="hv-fn" aria-label="Note 1: who does what">1</a> So every dollar you reinvest has a reason behind it, and your freedom grows alongside the company instead of waiting on it.
             </p>
             <div className="hv-ctas" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 28 }}>
