@@ -588,7 +588,7 @@ const Footer = () => {
           <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: C.text4 }}>© {new Date().getFullYear()} Kriczky Virtus, LLC</span>
           <div style={{ display: "flex", gap: 24 }}>
             {["Privacy Policy", "Terms of Service", "Disclaimer"].map(l => (
-              <a key={l} href="#" style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: C.text4, textDecoration: "none", transition: "color 0.2s" }}
+              <a key={l} href={{ "Privacy Policy": "/privacy", "Terms of Service": "/terms", "Disclaimer": "/disclosures" }[l]} style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: C.text4, textDecoration: "none", transition: "color 0.2s" }}
                 onMouseEnter={e => e.currentTarget.style.color = C.text2}
                 onMouseLeave={e => e.currentTarget.style.color = C.text4}
               >{l}</a>

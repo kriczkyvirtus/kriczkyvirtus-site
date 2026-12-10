@@ -25,6 +25,8 @@ import Unsubscribe from './Unsubscribe.jsx'
 import ValuationEstimate from './ValuationEstimate.jsx'
 import Cohort from './Cohort.jsx'
 import Disclosures from './Disclosures.jsx'
+import { TermsPage, PrivacyPage } from './LegalPages.jsx'
+import CheckIn from './CheckIn.jsx'
 import WorkshopPageCream from './WorkshopPageCream.jsx'
 import ExecutionDebrief from './ExecutionDebrief.jsx'
 import ReinvestHarvestLandingCream from './tools/ReinvestHarvestLandingCream.jsx'
@@ -68,10 +70,13 @@ const TITLES = {
   '/execution-debrief':       'Execution Debrief — Kriczky Virtus',
   '/tools/structural-capital/v2': 'Systems to Run Your Business Without You',
   '/12cs-recurring-revenue':  'The 12 Cs of Recurring Revenue',
+  '/terms':                   'Terms and Conditions - Kriczky Virtus',
+  '/privacy':                 'Privacy Policy - Kriczky Virtus',
+  '/check-in':                'Event Check-In - Kriczky Virtus',
 }
 
 /* Unlinked previews and rollbacks stay out of search. */
-const NOINDEX = new Set(['/home-v2', '/tools-v2', '/free-session-v2', '/tools/structural-capital/v2', '/workshop-rh/snapshot', '/workshop-rh/scorecard', '/workshop-rh/scorecard/next'])
+const NOINDEX = new Set(['/home-v2', '/tools-v2', '/free-session-v2', '/tools/structural-capital/v2', '/workshop-rh/snapshot', '/workshop-rh/scorecard', '/workshop-rh/scorecard/next', '/check-in'])
 
 const DEFAULT_TITLE = 'Build Businesses Worth Owning - Kriczky Virtus'
 
@@ -165,6 +170,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/workshop-rh/scorecard/next" element={<WorkshopScorecardNextRoute />} />
         <Route path="/cohort" element={<Cohort />} />
         <Route path="/disclosures" element={<Disclosures />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        {/* Event check-in (QR code at the door, or the front-desk tablet) - unlinked and noindex. */}
+        <Route path="/check-in" element={<CheckIn />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

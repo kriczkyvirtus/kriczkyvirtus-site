@@ -1,0 +1,58 @@
+{
+  "_note": "In-person event terms. One copy, read by /check-in, /terms (section 7) and the emailed receipt. Change the words -> bump version.",
+  "version": "2026-12-10",
+  "items": [
+    {
+      "id": "media",
+      "title": "Photos, video and audio",
+      "body": [
+        "I give Kriczky Virtus, LLC, and the photography and video companies it hires for its events (including Simmons Media LLC), the unqualified right to take pictures, video and audio recordings of me at this event and any other in-person event hosted by Kriczky Virtus that I attend, and to use them for marketing, educational, or other purposes as each sees fit. This includes, but is not limited to, social media, websites, email, video platforms, online advertising and print. I understand these pictures and recordings may be accessible to anyone with internet access.",
+        "Recordings may include my name, image, likeness and voice, and anything I say or visibly show at the event, including my business's financial figures and other business information. These do not have to be edited out. I will not be paid for this use and do not need to approve the final content. Kriczky Virtus will not publish information or figures from reports, tools, documents or 1-on-1 meetings that I provide to or have with it without my express written consent."
+      ]
+    },
+    {
+      "id": "education",
+      "title": "An educational event, not advice",
+      "body": [
+        "This is a Kriczky Virtus, LLC event. Kriczky Virtus provides business advisory services and education. Nothing said, shown or handed out at the event is individualized tax, legal, accounting, financial or investment advice, and Kriczky Virtus is not an investment adviser.",
+        "Kriczky Wealth Management LLC is a separate firm. Attending the event does not make me a client of Kriczky Virtus or Kriczky Wealth Management LLC, and does not create an advisory, fiduciary or other professional relationship with either. I will check tax matters with my CPA and legal matters with my attorney before acting on them."
+      ]
+    },
+    {
+      "id": "results",
+      "title": "No promised results",
+      "body": [
+        "Examples, numbers, worksheets, scorecards and case studies are illustrations. Business results depend on many factors outside anyone's control. Kriczky Virtus does not promise any level of revenue, profit, cash flow, business valuation estimate or tax savings, and every decision I make about my business and my money is my own."
+      ]
+    },
+    {
+      "id": "confidentiality",
+      "title": "What other owners share stays in the room",
+      "body": [
+        "Other business owners share real numbers and real problems at these events. I will keep what they share confidential and use it only for my own learning. I will not record, photograph or post about other attendees or what they share without their permission. Only Kriczky Virtus and its media team record the event."
+      ]
+    },
+    {
+      "id": "ip",
+      "title": "Workshop materials",
+      "body": [
+        "The workbooks, Sprint Ledgers, scorecards, frameworks, slides and other materials belong to Kriczky Virtus. I may keep my copies and use them inside my own business. I will not copy, resell, publish or share them outside my business."
+      ]
+    },
+    {
+      "id": "conduct",
+      "title": "My own costs, conduct and safety",
+      "body": [
+        "I pay my own costs of attending, including travel, lodging, parking and meals not provided at the event. I am responsible for my own conduct, including drinking responsibly where alcohol is served, and Kriczky Virtus may ask anyone who disrupts the event to leave.",
+        "I attend at my own risk. To the extent the law allows, Kriczky Virtus is not responsible for lost or damaged personal property, or for any injury, unless it is caused by its gross negligence or willful misconduct."
+      ]
+    },
+    {
+      "id": "agreement",
+      "title": "Terms, privacy and my signature",
+      "body": [
+        "I am 18 or older. I have read and agree to the Kriczky Virtus Terms and Conditions (kriczkyvirtus.com/terms) and Privacy Policy (kriczkyvirtus.com/privacy). I agree that typing my name below is my electronic signature, with the same effect as signing on paper."
+      ]
+    }
+  ]
+}

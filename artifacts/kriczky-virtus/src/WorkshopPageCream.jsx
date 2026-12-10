@@ -997,7 +997,9 @@ export default function WorkshopPageCream() {
               {state === "badcode" && <p style={{ color: C.red, fontSize: 14, textAlign: "center", margin: "12px 0 0" }}>This client link isn't valid. Please contact Edward for a new one.</p>}
 
               <p style={{ fontSize: 11.5, lineHeight: 1.6, color: C.text3, margin: "16px 0 0" }}>
-                By providing your information you consent to Kriczky Virtus, LLC contacting you by phone, text, or email using automated telephone dialing systems and AI to the information provided, even if the phone number is present on a state or national Do Not Call List. We do not sell your personal information. By providing this information you agree to our Privacy Policy and Terms of Service.
+                By providing your information you consent to Kriczky Virtus, LLC contacting you by phone, text, or email using automated telephone dialing systems and AI to the information provided, even if the phone number is present on a state or national Do Not Call List. We do not sell your personal information. By providing this information you agree to our{" "}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 2 }}>Privacy Policy</a> and{" "}
+                <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 2 }}>Terms and Conditions</a>.
               </p>
             </div>
             )}

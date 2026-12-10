@@ -40,6 +40,15 @@
       ]
     },
     {
+      "source": "/check-in",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/workshop-rh/snapshot",
       "headers": [
         {
