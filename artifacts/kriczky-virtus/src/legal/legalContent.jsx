@@ -1,4 +1,4 @@
-import { EVENT_TERMS } from "./eventTerms.jsx";
+import { EVENT_TERMS, TERMS_EFFECTIVE, PRIVACY_EFFECTIVE } from "./eventTerms.jsx";
 
 // ═══════════════════════════════════════════════════════════════════
 // TERMS AND CONDITIONS (/terms) and PRIVACY POLICY (/privacy)
@@ -7,11 +7,11 @@ import { EVENT_TERMS } from "./eventTerms.jsx";
 // matched to the Kriczky Virtus Membership Agreement (Dec 2026): same scope
 // limits, same dispute process, same recordings and media terms.
 // Each section: { id, title, body: [paragraph | { list: [...] }] }.
-// Paragraphs may hold <A> links. Bump the EFFECTIVE date with any change.
+// Paragraphs may hold <A> links. The effective dates live in lib/event-terms.json:
+// update them there with any change, so the check-in record names the right version.
 // ═══════════════════════════════════════════════════════════════════
 
-export const TERMS_EFFECTIVE = "December 10, 2026";
-export const PRIVACY_EFFECTIVE = "December 10, 2026";
+export { TERMS_EFFECTIVE, PRIVACY_EFFECTIVE };
 
 const A = ({ href, children }) => <a href={href} className="lg-link">{children}</a>;
 const MAIL = <A href="mailto:ekriczky@kriczkyvirtus.com">ekriczky@kriczkyvirtus.com</A>;

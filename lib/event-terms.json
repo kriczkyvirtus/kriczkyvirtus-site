@@ -1,6 +1,9 @@
 {
-  "_note": "In-person event terms. One copy, read by /check-in, /terms (section 7) and the emailed receipt. Change the words -> bump version.",
+  "_note": "Legal versions and the check-in consent, read by /check-in, /terms, /privacy and the server. The event terms (items) print as section 7 of /terms. Change any wording -> bump version (and the effective dates if /terms or /privacy changed).",
   "version": "2026-12-10",
+  "termsEffective": "December 10, 2026",
+  "privacyEffective": "December 10, 2026",
+  "consent": "I am 18 or older, and I have read and agree to the Kriczky Virtus {terms} and {privacy}, including the in-person event terms in section 7 of the Terms, which allow Kriczky Virtus and its media team to photograph and record me at its events and to use those photos and recordings. I agree that typing my name below is my electronic signature.",
   "items": [
     {
       "id": "media",
