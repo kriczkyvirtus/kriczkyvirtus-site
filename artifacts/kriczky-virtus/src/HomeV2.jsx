@@ -561,7 +561,7 @@ export default function HomeV2({ demoGoogle = null }) {
                     <span>
                       {r.source === "google"
                         ? <a href={r.url || G.url || "#"} target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Posted on Google{r.when ? ` · ${r.when}` : ""}</a>
-                        : <span className="hv-gver"><GoogleG />Google verified review{r.industry ? ` · ${r.industry}` : ""}</span>}
+                        : <><span className="hv-gver"><GoogleG />Google verified review</span>{r.industry && <span className="hv-ind">{r.industry}</span>}</>}
                     </span></figcaption>
                 </figure>); }
               if (item.kind === "video") { const v = item.v; return (
@@ -810,7 +810,8 @@ const CSS = `
 
   /* review strip */
   .hv-strip { padding: 6px 0 30px; }
-  .hv-gver { display: inline-flex; align-items: center; gap: 7px; }
+  .hv-gver { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .hv-ind { display: block; margin-top: 2px; }
   .hv-cap { margin-top: 18px; text-align: center; font-size: clamp(21px,1.45vw,27px); font-weight: 700; line-height: 1.25; color: ${C.ink1}; }
   .hv-capimg { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin: 0 auto 10px; border: 3px solid #fff; box-shadow: 0 0 0 1px #E6DFD1, 0 6px 14px rgba(10,14,20,.14); }
   .hv-cap > span { display: block; margin-top: 4px; font-size: clamp(17px,1.2vw,23px); font-weight: 500; color: ${C.ink3}; }
