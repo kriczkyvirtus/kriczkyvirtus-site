@@ -2,7 +2,6 @@
   "buildCommand": "pnpm test && node scripts/compile-shared.cjs && pnpm --filter @workspace/kriczky-virtus build",
   "outputDirectory": "artifacts/kriczky-virtus/dist/public",
   "framework": "vite",
-  "cleanUrls": true,
   "headers": [
     {
       "source": "/home-v2",
