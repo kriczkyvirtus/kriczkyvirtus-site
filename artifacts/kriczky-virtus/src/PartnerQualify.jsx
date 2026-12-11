@@ -10,7 +10,8 @@ import { BIO } from "./bookingBio.jsx";
 // Clarity Partner and Growth Partner cards in the Pricing section.
 // Embeds the iClosed scheduler inline.
 //
-// Cream (27 Nov 2026): shared layout in CreamBooking.jsx. Copy unchanged.
+// Cream (27 Nov 2026): shared layout in CreamBooking.jsx.
+// 10 Dec 2026: guarantee card replaced with homepage v2 messaging (growth without it owning you).
 // ═══════════════════════════════════════════════════════════════════
 
 export default function PartnerQualify() {
@@ -30,8 +31,8 @@ export default function PartnerQualify() {
           title: "Monthly reviews, quarterly execution through 90-day sprints, bi-annual strategy half-days",
           desc: "Regular cadence of reviewing your numbers, prioritizing 1–3 decisions, assigning a 90-day action plan, and helping you execute on your core constraint at any given time - all prioritized by ROI potential." },
         { icon: "/icons/roadmap-system/why.png",
-          title: "Guaranteed valuation growth",
-          desc: "Our partner tiers come with conditional valuation growth guarantees backed by continued hands-on execution at no additional cost for a period of time. Conditions apply - discussed prior to working together." },
+          title: "Grow the business without it owning you",
+          desc: "Every reinvestment gets a reason behind it, ranked by ROI, so the business grows sustainably long-term and depends less on you. And because your business, wealth, and tax strategies are built into one aligned plan, your personal freedom grows alongside the company instead of waiting on it." },
         { icon: "/icons/roadmap-system/shield.png",
           title: "Full advisor team coordination",
           desc: "Your CPA, attorney, wealth advisor, M&A professionals, etc. - all rowing in the same direction. We coordinate so you can focus on running the business without worrying about conflicting advice or things falling through the cracks." },
