@@ -51,7 +51,7 @@ const REVIEW_ALIASES = {
   "BrianQCFX": { name: "Ethan S.", industry: "Landscaping", photo: "/img/reviewers/ethan-s.webp" },
   /* Matched by "First L." too. strip: words taken out of the shown text (Andrew is removing
      "wealth" from his Google review; once his edit is live this does nothing). */
-  "Andrew R.": { name: "Andrew R.", photo: "/img/reviewers/andrew-r.webp", strip: /\s*\bwealth\b/gi },
+  "Andrew R.": { name: "Andrew R.", industry: "Accounting Firm", photo: "/img/reviewers/andrew-r.webp", strip: /\s*\bwealth\b/gi },
 };
 const tidy = (t, re) => re ? String(t).replace(re, "").replace(/\s+([,.;:!?])/g, "$1").replace(/ {2,}/g, " ").trim() : t;
 const WEALTH_WORDS = /wealth management|financial advis|investment|portfolio|retirement|kriczky wealth|\bKWM\b/i;
