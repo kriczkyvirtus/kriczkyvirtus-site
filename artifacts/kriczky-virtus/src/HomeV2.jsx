@@ -49,7 +49,11 @@ const REVIEW_HIDE_NAMES = [];
    their industry and a headshot they gave permission for, like the hand-added cards. */
 const REVIEW_ALIASES = {
   "BrianQCFX": { name: "Ethan S.", industry: "Landscaping", photo: "/img/reviewers/ethan-s.webp" },
+  /* Matched by "First L." too. strip: words taken out of the shown text (Andrew is removing
+     "wealth" from his Google review; once his edit is live this does nothing). */
+  "Andrew R.": { name: "Andrew R.", photo: "/img/reviewers/andrew-r.webp", strip: /\s*\bwealth\b/gi },
 };
+const tidy = (t, re) => re ? String(t).replace(re, "").replace(/\s+([,.;:!?])/g, "$1").replace(/ {2,}/g, " ").trim() : t;
 const WEALTH_WORDS = /wealth management|financial advis|investment|portfolio|retirement|kriczky wealth|\bKWM\b/i;
 
 function useGoogleProfile(demo) {
@@ -369,8 +373,10 @@ export default function HomeV2({ demoGoogle = null }) {
   const shortName = (n) => { const w = String(n).trim().split(/\s+/); return w.length > 1 ? `${w[0]} ${w[w.length - 1][0]}.` : w[0]; };
   const liveReviews = (G.reviews || []).filter(r => r.stars >= 4 && !WEALTH_WORDS.test(r.text) && !REVIEW_HIDE_NAMES.includes(r.name)
     && !REVIEWS.some(x => samePerson(x, r)))
-    .map(r => { const a = REVIEW_ALIASES[String(r.name).trim()];
-      return a ? { ...r, ...a, source: "verified", authorUrl: null } : { ...r, name: shortName(r.name) }; });
+    .map(r => { const a = REVIEW_ALIASES[String(r.name).trim()] || REVIEW_ALIASES[shortName(r.name)];
+      if (!a) return { ...r, name: shortName(r.name) };
+      const { strip, ...rest } = a;
+      return { ...r, ...rest, text: tidy(r.text, strip), source: "verified", authorUrl: null }; });
   const allReviews = [...REVIEWS, ...liveReviews];
   /* Reviewer faces use the photo from each person's Google profile (sent by the live feed);
      anyone without one yet shows initials. */
