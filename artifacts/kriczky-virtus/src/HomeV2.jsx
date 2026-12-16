@@ -101,10 +101,27 @@ const REVIEWS = [
     text: "I recently attended Eddie’s workshop on reinvesting and harvesting. He is incredibly knowledgeable and passionate about what he does. I got a lot out of the event and made some good connections too. I would highly recommend making time for one and exploring how Eddie and his team can help improve your business." },
 ];
 
-/* { name, business, industry, poster: "/img/…jpg", src: "embed or .mp4 URL" } */
+/* "In their words" videos, filmed at the workshop.
+   { src: ".mp4 URL or YouTube link", poster: "/img/workshop/videos/…jpg",
+     quote: "Their one-line takeaway", who: "Fencing company owner", revenue: "$3M a year" }
+   revenue is optional (shown as the owner stated it; see the disclaimer under the section). */
 const VIDEO_TESTIMONIALS = [];
+/* review build only: what an empty carousel looks like */
+const VIDEO_SLOTS = [
+  { slot: true, quote: "Their biggest takeaway, in one line", who: "Industry owner", revenue: "$X a year" },
+  { slot: true, quote: "What changed in how they’ll reinvest", who: "Industry owner", revenue: "$X a year" },
+  { slot: true, quote: "Why they’d tell another owner to come", who: "Industry owner", revenue: "$X a year" },
+  { slot: true, quote: "The constraint they found in the room", who: "Industry owner", revenue: "$X a year" },
+];
+/* Where each hand-added review sits on desktop (left, middle, right). */
+const REVIEW_COLUMNS = [
+  ["Phil C.", "Arman A.", "Mark S."],
+  ["Brandon A.", "Dan C.", "John B."],
+  ["John R.", "Andrew R.", "Ethan S."],
+];
 
-/* { src: "/img/workshop/photos/…jpg", alt: "Owners working through Station 02" } */
+/* "From the room" photos under the videos.
+   { src: "/img/workshop/photos/…jpg", alt: "Owners working through Station 02" } */
 const WORKSHOP_PHOTOS = [];
 
 /* Case study breakdowns and trainings. href null = not published yet. */
@@ -141,6 +158,113 @@ const Tile = ({ src, size = 56, tone }) => {
       <img src={src} alt="" width={full ? size : Math.round(size * 0.68)} height={full ? size : Math.round(size * 0.68)} draggable="false" style={{ display: "block", ...(full ? { width: "100%", height: "100%", objectFit: "cover" } : {}) }} /></span>
   );
 };
+function ReviewCard({ r, G }) {
+  return (
+    <figure className="hv-brick" style={{ ...CARD, margin: 0, padding: "22px 24px" }}>
+      <Stars n={r.stars || 5} size={30} />
+      <blockquote style={{ margin: "20px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1, whiteSpace: "pre-line" }}>&ldquo;{r.text}&rdquo;</blockquote>
+      <figcaption className="hv-cap">
+        {r.photo && <img src={r.photo} alt="" className="hv-capimg" referrerPolicy="no-referrer" loading="lazy" />}
+        {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{r.name}</a> : r.name}
+        <span>
+          {r.source === "google"
+            ? <a href={r.url || G.url || "#"} target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Posted on Google{r.when ? ` · ${r.when}` : ""}</a>
+            : <><span className="hv-gver"><GoogleG />Google verified review</span>{r.industry && <span className="hv-ind">{r.industry}</span>}</>}
+        </span></figcaption>
+    </figure>
+  );
+}
+
+/* ── IN THEIR WORDS: workshop video testimonials (carousel + play-in-place) and photos ── */
+const ytId = (u) => { const m = String(u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : null; };
+const VIDEO_DISCLAIMER = "Testimonials represent the personal experiences of specific workshop attendees and may not be typical. Revenue figures are as stated by each business owner and are not guaranteed results. Individual results vary and depend on many factors unique to each business. Videos describe Kriczky Virtus business advisory work only.";
+
+function VideoModal({ v, onClose }) {
+  const ref = useRef(null);
+  const [muted, setMuted] = useState(true);
+  useEffect(() => {
+    const k = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k); document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; };
+  }, [onClose]);
+  const yt = ytId(v.src);
+  return (
+    <div className="itw-modal" role="dialog" aria-modal="true" aria-label={v.who || "Video testimonial"} onClick={onClose}>
+      <button className="itw-x" onClick={onClose} aria-label="Close">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg>
+      </button>
+      <div className="itw-mbox" onClick={(e) => e.stopPropagation()}>
+        <div className="itw-player">
+          {yt ? <iframe src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&modestbranding=1&playsinline=1`} title={v.who || "Video testimonial"}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+              : <>
+                  <video ref={ref} src={v.src} poster={v.poster} autoPlay muted={muted} playsInline controls={!muted} />
+                  {muted && <button className="itw-unmute" onClick={() => { setMuted(false); const el = ref.current; if (el) { el.muted = false; el.currentTime = 0; el.play?.(); } }}>
+                    <svg width="58" height="58" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" /></svg>
+                    <b>Your video is playing</b><span>Click to unmute</span>
+                  </button>}
+                </>}
+        </div>
+        <div className="itw-mcap"><b>{v.who}</b>{v.revenue ? ` · ${v.revenue}` : ""} · workshop attendee</div>
+        <p className="itw-mdisc">{VIDEO_DISCLAIMER}</p>
+      </div>
+    </div>
+  );
+}
+
+function InTheirWords({ videos, photos }) {
+  const track = useRef(null);
+  const [open, setOpen] = useState(null);
+  const [edge, setEdge] = useState([true, false]);
+  const sync = () => { const t = track.current; if (!t) return; setEdge([t.scrollLeft < 8, t.scrollLeft + t.clientWidth > t.scrollWidth - 8]); };
+  useEffect(() => { sync(); }, [videos.length]);
+  const step = (d) => { const t = track.current; if (!t) return; const card = t.firstElementChild; const w = card ? card.offsetWidth + 20 : t.clientWidth;
+    t.scrollBy({ left: d * w, behavior: "smooth" }); };
+  if (!videos.length && !photos.length) return null;
+  return (
+    <Sec id="in-their-words" style={{ paddingTop: 0 }}>
+      <div style={wrap}>
+        <Head kicker="In their words" center maxW={1600} sub="Filmed in West Chester, right after their workshop.">
+          Here&rsquo;s what owners say about <span style={EM}>the workshop</span>
+        </Head>
+        {videos.length > 0 && <>
+          <div className="itw-track" ref={track} onScroll={sync}>
+            {videos.map((v, i) => (
+              <figure key={i} className={`itw-card${v.slot ? " slot" : ""}`}>
+                <button className="itw-thumb" onClick={() => !v.slot && setOpen(v)} disabled={v.slot} aria-label={v.slot ? undefined : `Play: ${v.who}`}
+                  style={{ backgroundImage: v.poster ? `url(${v.poster})` : undefined }}>
+                  {v.revenue && <span className="itw-rev">{v.revenue}</span>}
+                  <Play size={58} />
+                  {v.slot && <span className="itw-slotlab">Video testimonial · filmed at the workshop</span>}
+                </button>
+                <figcaption>
+                  <q>{v.quote}</q>
+                  <span>{v.who}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          {videos.length > 1 && (
+            <div className="itw-arrows">
+              <button onClick={() => step(-1)} disabled={edge[0]} aria-label="Previous videos">&larr;</button>
+              <button onClick={() => step(1)} disabled={edge[1]} aria-label="More videos">&rarr;</button>
+            </div>
+          )}
+        </>}
+        {photos.length > 0 && (
+          <div className="itw-photos">
+            {photos.map((p, i) => p.src
+              ? <img key={i} src={p.src} alt={p.alt || "At the Reinvest or Harvest Workshop"} loading="lazy" />
+              : <Slot key={i} label="Workshop photo" note="From the room" icon={<Tile src="/img/icons/venue-pin-light.svg" size={40} />} style={{ aspectRatio: "4 / 3", minHeight: 0 }} />)}
+          </div>
+        )}
+        <p className="itw-disc">{VIDEO_DISCLAIMER}</p>
+      </div>
+      {open && <VideoModal v={open} onClose={() => setOpen(null)} />}
+    </Sec>
+  );
+}
+
 /* Google's "G", marking reviews that were posted on the Google Business Profile. */
 const GoogleG = () => (
   <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true" style={{ flex: "0 0 auto" }}>
@@ -393,19 +517,17 @@ export default function HomeV2({ demoGoogle = null }) {
   const people = allReviews.map(p => ({ ...p, photo: p.photo || photoOf(p.name) })).filter(p => p.photo);
   const vslEmbed = VSL.src && /youtube|vimeo/.test(VSL.src);
 
-  /* the proof wall: real items first, then (review build only) the empty slots */
-  const wall = [
-    ...allReviews.map(r => ({ kind: "review", r })),
-    ...VIDEO_TESTIMONIALS.map(v => ({ kind: "video", v })),
-    ...WORKSHOP_PHOTOS.map(p => ({ kind: "photo", p })),
-  ];
-  if (PLACEHOLDERS) {
-    const fill = [["photo", "4 / 3"], ["review"], ["video", "9 / 13"], ["review"], ["photo", "1 / 1"], ["review"], ["photo", "16 / 10"]];
-    fill.forEach(([kind, ar]) => {
-      const have = kind === "review" ? allReviews.length : kind === "video" ? VIDEO_TESTIMONIALS.length : WORKSHOP_PHOTOS.length;
-      if (!have) wall.push({ kind: `slot-${kind}`, ar });
-    });
-  }
+  /* Reviews only, in three fixed columns (REVIEW_COLUMNS), so every card stays where it was put.
+     Anyone not listed (a new live review) goes to the shortest column. Phones: one column, in this order. */
+  const byName = Object.fromEntries(allReviews.map(r => [r.name, r]));
+  const cols = REVIEW_COLUMNS.map(c => c.map(n => byName[n]).filter(Boolean));
+  const placed = new Set(REVIEW_COLUMNS.flat());
+  allReviews.filter(r => !placed.has(r.name)).forEach(r => {
+    const weight = (c) => c.reduce((t, x) => t + 260 + String(x.text).length, 0);
+    cols.reduce((a, b) => weight(b) < weight(a) ? b : a).push(r);
+  });
+  const videos = VIDEO_TESTIMONIALS.length ? VIDEO_TESTIMONIALS : PLACEHOLDERS ? VIDEO_SLOTS : [];
+  const photos = WORKSHOP_PHOTOS.length ? WORKSHOP_PHOTOS : PLACEHOLDERS ? [{}, {}, {}, {}] : [];
 
   return (
     <SitePage css={CSS + LV_CSS}>
@@ -565,7 +687,7 @@ export default function HomeV2({ demoGoogle = null }) {
       <Sec id="proof" style={{ paddingTop: 0 }}>
         <div style={wrap}>
           <Head kicker="Don’t take our word for it" center maxW={1600} subW="66em"
-            sub="Every review, video and photo here comes from owners and their team members who’ve been to a workshop, joined us at an in-person event, or worked hands-on, one-on-one with our team. Shared exactly as they came in.">
+            sub="Every review here comes from owners and their team members who’ve been to a workshop, joined us at an in-person event, or worked hands-on, one-on-one with our team. Shared exactly as they came in.">
             Owners, Teams, and Businesses <span style={EM}>We&rsquo;ve Helped</span>
           </Head>
           {(hasGoogle || PLACEHOLDERS) && (
@@ -574,39 +696,19 @@ export default function HomeV2({ demoGoogle = null }) {
             </div>
           )}
           <div className="hv-wall" style={{ marginTop: 34 }}>
-            {wall.map((item, k) => {
-              if (item.kind === "review") { const r = item.r; return (
-                <figure key={`r${k}`} className="hv-brick" style={{ ...CARD, margin: 0, padding: "22px 24px" }}>
-                  <Stars n={r.stars || 5} size={30} />
-                  <blockquote style={{ margin: "20px 0 0", fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(16.5px,1.05vw,19px)", fontWeight: 500, lineHeight: 1.6, color: C.ink1, whiteSpace: "pre-line" }}>&ldquo;{r.text}&rdquo;</blockquote>
-                  <figcaption className="hv-cap">
-                    {r.photo && <img src={r.photo} alt="" className="hv-capimg" referrerPolicy="no-referrer" loading="lazy" />}
-                    {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>{r.name}</a> : r.name}
-                    <span>
-                      {r.source === "google"
-                        ? <a href={r.url || G.url || "#"} target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Posted on Google{r.when ? ` · ${r.when}` : ""}</a>
-                        : <><span className="hv-gver"><GoogleG />Google verified review</span>{r.industry && <span className="hv-ind">{r.industry}</span>}</>}
-                    </span></figcaption>
-                </figure>); }
-              if (item.kind === "video") { const v = item.v; return (
-                <a key={`v${k}`} href={v.src} target="_blank" rel="noopener noreferrer" className="hv-brick hv-vid" style={{ backgroundImage: v.poster ? `url(${v.poster})` : undefined }}>
-                  <Play size={56} /><span className="hv-vidcap"><b>{v.name}</b>{v.business}{v.industry ? ` · ${v.industry}` : ""}</span>
-                </a>); }
-              if (item.kind === "photo") { const p = item.p; return (
-                <img key={`p${k}`} src={p.src} alt={p.alt} loading="lazy" className="hv-brick" style={{ width: "100%", borderRadius: 16, display: "block" }} />); }
-              if (item.kind === "slot-review") return (
-                <Slot key={`s${k}`} label="Google review" note="A verbatim review, name and industry" icon={<Stars n={0} size={15} />} style={{ minHeight: 170 }} />);
-              if (item.kind === "slot-video") return (
-                <Slot key={`s${k}`} label="Video testimonial" note="Filmed at the workshop" icon={<Play size={46} />} style={{ aspectRatio: item.ar }} />);
-              return (
-                <Slot key={`s${k}`} label="Workshop photo" note="From the first workshop" icon={<Tile src="/img/icons/venue-pin-light.svg" size={44} />} style={{ aspectRatio: item.ar }} />);
-            })}
+            {cols.map((col, ci) => (
+              <div key={ci} className="hv-wallcol" style={{ "--ord": ci }}>
+                {col.map(r => <ReviewCard key={r.name} r={r} G={G} />)}
+              </div>
+            ))}
           </div>
           <p style={{ fontSize: "clamp(15px,1.6vw,23px)", color: C.ink4, textAlign: "center", margin: "26px auto 0", maxWidth: 1240, lineHeight: 1.55 }}>
             Individual experiences presented here may not be typical. Their background, education, effort, and application affected their experience. Information shared is for example purposes and not a guarantee of a rate of return or a specific result. Your results may vary. Reviews describe Kriczky Virtus business advisory work only.
           </p>
         </div>
       </Sec>
+
+      <InTheirWords videos={videos} photos={photos} />
 
       {/* ── FAQs ── */}
       <Sec id="faq" style={{ paddingTop: 0 }}>
@@ -885,7 +987,47 @@ const CSS = `
   @media (prefers-reduced-motion: reduce) { .hv-marq { animation: none; } }
 
   /* proof wall */
-  .hv-wall { columns: 3 300px; column-gap: 20px; }
+  .hv-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .hv-wallcol { display: flex; flex-direction: column; gap: 20px; }
+  .hv-wallcol > .hv-brick { margin-bottom: 0 !important; }
+  @media (max-width: 1100px) { .hv-wall { grid-template-columns: 1fr 1fr; } .hv-wallcol:nth-child(3) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; align-items: start; } }
+  @media (max-width: 720px) { .hv-wall { grid-template-columns: 1fr; } .hv-wallcol:nth-child(3) { display: flex; } }
+  .itw-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 40px) / 3); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin-top: 38px; padding: 4px 2px 18px; scrollbar-width: none; }
+  .itw-track::-webkit-scrollbar { display: none; }
+  .itw-card { margin: 0; scroll-snap-align: start; background: #fff; border: 1px solid ${C.rule}; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(10,14,20,.05), 0 12px 28px rgba(10,14,20,.08); display: flex; flex-direction: column; transition: transform .25s ease, box-shadow .25s ease; }
+  @media (hover: hover) and (pointer: fine) { .itw-card:not(.slot):hover { transform: translateY(-3px); box-shadow: 0 0 26px ${T.gold.fill}40, 0 16px 34px rgba(10,14,20,.12); } }
+  .itw-thumb { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; width: 100%; border: 0; padding: 0; cursor: pointer;
+    background: ${DARK} center / cover; }
+  .itw-card.slot .itw-thumb { cursor: default; background: repeating-linear-gradient(135deg, #F6F1E7 0 14px, #F1EADC 14px 28px); border-bottom: 1px dashed ${T.gold.fill}99; }
+  .itw-rev { position: absolute; top: 12px; left: 12px; padding: 6px 12px 5px; border-radius: 999px; font: 700 14px/1 'DM Sans',sans-serif; color: ${T.gold.fill};
+    background: linear-gradient(160deg,#141B26 0%,#0A0E14 72%); box-shadow: 0 4px 12px rgba(10,14,20,.25); }
+  .itw-slotlab { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: ${T.gold.ink}; }
+  .itw-card figcaption { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .itw-card q { font: 600 clamp(17px,1.15vw,21px)/1.4 'DM Sans',sans-serif; color: ${C.ink1}; quotes: "“" "”"; }
+  .itw-card.slot q { color: ${C.ink3}; font-style: italic; }
+  .itw-card figcaption span { font-size: clamp(14px,.95vw,16.5px); color: ${C.ink3}; }
+  .itw-arrows { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+  .itw-arrows button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid ${C.rule}; background: #fff; font-size: 22px; color: ${C.ink1}; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(10,14,20,.08); transition: border-color .2s ease, box-shadow .2s ease, opacity .2s ease; }
+  .itw-arrows button:hover:not(:disabled) { border-color: ${T.gold.fill}; box-shadow: 0 0 16px ${T.gold.fill}55; }
+  .itw-arrows button:disabled { opacity: .35; cursor: default; }
+  .itw-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
+  .itw-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; display: block; box-shadow: 0 10px 24px rgba(10,14,20,.1); }
+  .itw-disc { font-size: clamp(13px,.85vw,15px); color: ${C.ink4}; text-align: center; max-width: 1100px; margin: 26px auto 0; line-height: 1.6; }
+  .itw-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(10,14,20,.88); display: flex; align-items: center; justify-content: center; padding: 70px 24px 24px; }
+  .itw-x { position: absolute; top: 18px; right: 20px; background: none; border: 0; cursor: pointer; padding: 8px; }
+  .itw-mbox { width: min(1120px, 100%); }
+  .itw-player { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; overflow: hidden; }
+  .itw-player iframe, .itw-player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+  .itw-unmute { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(520px, 70%); padding: 32px 20px; border: 0; border-radius: 18px; cursor: pointer;
+    background: rgba(10,14,20,.55); backdrop-filter: blur(4px); color: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .itw-unmute b { font: 700 clamp(20px,2.2vw,34px)/1.15 'DM Sans',sans-serif; } .itw-unmute span { font: 600 clamp(16px,1.6vw,26px)/1.2 'DM Sans',sans-serif; color: ${T.gold.fill}; }
+  .itw-mcap { color: #fff; font-size: 17px; margin-top: 14px; } .itw-mcap b { font-weight: 700; }
+  .itw-mdisc { color: rgba(255,255,255,.75); font-size: 13.5px; line-height: 1.5; margin: 8px 0 0; }
+  @media (max-width: 1100px) { .itw-track { grid-auto-columns: calc((100% - 20px) / 2); } .itw-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .itw-track { grid-auto-columns: 86%; } }
   .hv-brick { break-inside: avoid; margin-bottom: 20px !important; display: block; }
   .hv-slot { break-inside: avoid; margin-bottom: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     padding: 22px; border-radius: 16px; border: 1.5px dashed ${T.gold.fill}99; background: rgba(255,255,255,.5); }
