@@ -115,9 +115,9 @@ const VIDEO_SLOTS = [
 ];
 /* Where each hand-added review sits on desktop (left, middle, right). */
 const REVIEW_COLUMNS = [
-  ["Phil C.", "Arman A.", "Mark S."],
+  ["Phil C.", "John R.", "Mark S."],
   ["Brandon A.", "Dan C.", "John B."],
-  ["John R.", "Andrew R.", "Ethan S."],
+  ["Arman A.", "Andrew R.", "Ethan S."],
 ];
 
 /* "From the room" photos under the videos.
