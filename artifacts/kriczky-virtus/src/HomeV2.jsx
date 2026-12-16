@@ -45,8 +45,8 @@ const GOOGLE = { rating: null, count: null, url: null };
 /* Live Google reviews never show if they mention the wealth side (SEC marketing rule),
    or if the reviewer's name is listed here. */
 const REVIEW_HIDE_NAMES = [];
-/* Live Google reviews posted under a username: shown under the reviewer's real name, with
-   their industry and a headshot they gave permission for, like the hand-added cards. */
+/* Google only sends the site 5 reviews (its pick), so every review is hand-added to REVIEWS.
+   These map a live review to its hand-added card (username → real name), so it never shows twice. */
 const REVIEW_ALIASES = {
   "BrianQCFX": { name: "Ethan S.", industry: "Landscaping", photo: "/img/reviewers/ethan-s.webp" },
   /* Matched by "First L." too. strip: words taken out of the shown text (Andrew is removing
@@ -95,6 +95,10 @@ const REVIEWS = [
     text: "Wow! What a great workshop. Eddie was insightful, organized, and provided real value. 10/10 recommendation for any business owners out there who actually care about growing their business into something special." },
   { name: "John R.", industry: "Accounting Firm", stars: 5, when: "Dec 2026", photo: "/img/reviewers/john-r.webp",
     text: "We only recently started working with Kriczky Virtus, and the depth of their business and tax knowledge is already clear. With so much information out there, what sets the Kriczky team apart is a real framework, both for growing our business and for my own goals. It’s brought us momentum and genuine peace of mind." },
+  { name: "Andrew R.", industry: "Accounting Firm", stars: 5, when: "Dec 2026", photo: "/img/reviewers/andrew-r.webp",
+    text: "The team at Virtus has helped my business partner and I significantly when it comes to thinking through how to build our business. For example, they’ve helped us refine our Offer so we can better explain how what we do adds value to our clients, which has been very valuable in sales conversations. I also appreciate how they consider not only short term success but long term goals, particularly how to include personal and family goals into the long term strategy for our business." },
+  { name: "Ethan S.", industry: "Landscaping", stars: 5, when: "Dec 2026", photo: "/img/reviewers/ethan-s.webp",
+    text: "I recently attended Eddie’s workshop on reinvesting and harvesting. He is incredibly knowledgeable and passionate about what he does. I got a lot out of the event and made some good connections too. I would highly recommend making time for one and exploring how Eddie and his team can help improve your business." },
 ];
 
 /* { name, business, industry, poster: "/img/…jpg", src: "embed or .mp4 URL" } */
@@ -373,12 +377,13 @@ export default function HomeV2({ demoGoogle = null }) {
     return xl === rl && (xf.startsWith(rf) || rf.startsWith(xf));
   };
   const shortName = (n) => { const w = String(n).trim().split(/\s+/); return w.length > 1 ? `${w[0]} ${w[w.length - 1][0]}.` : w[0]; };
-  const liveReviews = (G.reviews || []).filter(r => r.stars >= 4 && !WEALTH_WORDS.test(r.text) && !REVIEW_HIDE_NAMES.includes(r.name)
-    && !REVIEWS.some(x => samePerson(x, r)))
+  const liveReviews = (G.reviews || [])
     .map(r => { const a = REVIEW_ALIASES[String(r.name).trim()] || REVIEW_ALIASES[shortName(r.name)];
       if (!a) return { ...r, name: shortName(r.name) };
       const { strip, ...rest } = a;
-      return { ...r, ...rest, text: tidy(r.text, strip), source: "verified", authorUrl: null }; });
+      return { ...r, ...rest, text: tidy(r.text, strip), source: "verified", authorUrl: null }; })
+    .filter(r => r.stars >= 4 && !WEALTH_WORDS.test(r.text) && !REVIEW_HIDE_NAMES.includes(r.name)
+      && !REVIEWS.some(x => samePerson(x, r)));
   const allReviews = [...REVIEWS, ...liveReviews];
   /* Reviewer faces use the photo from each person's Google profile (sent by the live feed);
      anyone without one yet shows initials. */
