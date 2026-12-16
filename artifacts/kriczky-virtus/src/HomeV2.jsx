@@ -93,6 +93,8 @@ const REVIEWS = [
     text: "Edward’s help has been huge for us at Clean Peak Landscaping. One of the things he does best is combining solid business practices with our own personal goals, both inside and outside the business, and finding the best way to bring those together so we can run and grow Clean Peak the right way.\n\nHe also helped us recognize our biggest constraints and prioritize the best way to remove them. That was really important for us because it kept us from getting overwhelmed by too many priorities at once. My partner and I really grateful for Eddie and thankful to have him in our corner." },
   { name: "John B.", industry: "B2B SaaS", stars: 5, when: "Dec 2026", photo: "/img/reviewers/john-b.webp",
     text: "Wow! What a great workshop. Eddie was insightful, organized, and provided real value. 10/10 recommendation for any business owners out there who actually care about growing their business into something special." },
+  { name: "John R.", industry: "Accounting Firm", stars: 5, when: "Dec 2026", photo: "/img/reviewers/john-r.webp",
+    text: "We only recently started working with Kriczky Virtus, and the depth of their business and tax knowledge is already clear. With so much information out there, what sets the Kriczky team apart is a real framework, both for growing our business and for my own goals. It’s brought us momentum and genuine peace of mind." },
 ];
 
 /* { name, business, industry, poster: "/img/…jpg", src: "embed or .mp4 URL" } */
