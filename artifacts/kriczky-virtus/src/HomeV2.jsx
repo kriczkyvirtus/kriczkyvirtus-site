@@ -99,6 +99,8 @@ const REVIEWS = [
     text: "The team at Virtus has helped my business partner and I significantly when it comes to thinking through how to build our business. For example, they’ve helped us refine our Offer so we can better explain how what we do adds value to our clients, which has been very valuable in sales conversations. I also appreciate how they consider not only short term success but long term goals, particularly how to include personal and family goals into the long term strategy for our business." },
   { name: "Ethan S.", industry: "Landscaping", stars: 5, when: "Dec 2026", photo: "/img/reviewers/ethan-s.webp",
     text: "I recently attended Eddie’s workshop on reinvesting and harvesting. He is incredibly knowledgeable and passionate about what he does. I got a lot out of the event and made some good connections too. I would highly recommend making time for one and exploring how Eddie and his team can help improve your business." },
+  { name: "Evan L.", industry: "Digital Media & Advertising", stars: 5, when: "Dec 2026", photo: "/img/reviewers/evan-l.webp",
+    text: "Eddie is an absolute business expert. He is surgical in his ability to identify your roadblocks standing between you and your goals. I run a social media platform, which to me always felt unique, and I never felt like the advice that I read online applied directly to my business. After working with Eddie, I feel I have a much better understanding of my business and how to grow. Not only how to grow in the next year or two but action steps to take in the next 3 to 6 months. Specifically, we outline strategies to capture more qualified customers, Reduce churn of those qualified customers, And build out an offer that allows those qualified customers to get more value from my business and increase my revenue. After working with Eddie, I’ve realized what I thought was my main business is actually just the tip of the iceberg. I feel not only a sense of greater understanding, but also personal confidence. For me personally, I value stability greater than absolute maximum possible revenue. Eddie and I have developed the strategy that increases revenue substantially while also ensuring business Stability. Which is something that if you were just reading a book or watching YouTube videos you would never get that type of personalized feedback and strategy.\n\nAltogether, I highly recommend working with Edward Kriczky. He’s not only a highly intelligent business mind but also a person of exceptional character." },
 ];
 
 /* "In their words" videos, filmed at the workshop.
@@ -115,9 +117,9 @@ const VIDEO_SLOTS = [
 ];
 /* Where each hand-added review sits on desktop (left, middle, right). */
 const REVIEW_COLUMNS = [
-  ["Phil C.", "John R.", "Mark S."],
-  ["Brandon A.", "Dan C.", "John B."],
-  ["Arman A.", "Andrew R.", "Ethan S."],
+  ["Phil C.", "John R.", "Mark S.", "John B."],
+  ["Brandon A.", "Dan C.", "Andrew R."],
+  ["Arman A.", "Ethan S.", "Evan L."],
 ];
 
 /* "From the room" photos under the videos.
