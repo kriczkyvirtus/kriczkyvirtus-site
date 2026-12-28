@@ -90,6 +90,11 @@
       "source": "/ig",
       "destination": "/tools/reinvest-harvest?utm_source=instagram&utm_campaign=bio-link",
       "permanent": false
+    },
+    {
+      "source": "/call",
+      "destination": "/free-session",
+      "permanent": false
     }
   ],
   "functions": {

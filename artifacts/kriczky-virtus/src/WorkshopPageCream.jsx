@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import RoadmapSystem from "./RoadmapSystem";
 import WorkshopDates, { useWorkshopCounts } from "./WorkshopDates.jsx";
-import { WORKSHOPS } from "./workshopEvents.js";
+import { upcomingWorkshops } from "./workshopEvents.js";
 /* Icons are the Virtus metallic set - three-pass SVGs from the icon recipe,
    served as files. They carry their own gradients, filters and glow, so they
    are referenced as <img> rather than inlined: inlining several would collide
@@ -27,11 +27,16 @@ const ICON = (slug) => `/img/icons/${slug}-light.svg`;
      waitlist      a full date - workshop-<id>-waitlist
    Dates and counts: workshopEvents.js, WorkshopDates.jsx, /api/workshop-seats. */
 
+const UPCOMING = upcomingWorkshops();
+/* The next workshop with a date. Null while every quarter is still "Date TBA" -
+   then the whole page asks for priority access instead of a seat and a deposit. */
+const NEXT = UPCOMING.find(w => w.date) || null;
+
 const EVENT = {
-  date: WORKSHOPS[0].long,            /* the next dated workshop - see workshopEvents.js */
+  date: NEXT?.long,                   /* see workshopEvents.js */
   time: "Noon – 5:00 PM",
   /* Set venueConfirmed once the venue is booked; until then the page shows the town. */
-  venueConfirmed: true,
+  venueConfirmed: Boolean(NEXT),      /* no date yet: the page shows the town only */
   area: "West Chester, PA",
   venueLine1: "2 W. Market Street",
   venueLine2: "West Chester, PA 19382",
@@ -556,10 +561,12 @@ const CTA = ({ note = true, align = "center" }) => (
   <div style={{ textAlign: align }}>
     <a href="#register" onClick={toForm} className="cta shine" style={{ display: "inline-block", padding: "24px 60px", borderRadius: 999, textDecoration: "none",
       background: DARK_BTN, border: "1.5px solid #0A0E14" }}>
-      <span style={{ fontWeight: 700, fontSize: "clamp(17.5px,2.5vw,21.5px)", color: C.goldFill }}>Reserve Your Seat<CtaArrow /></span>
+      <span style={{ fontWeight: 700, fontSize: "clamp(17.5px,2.5vw,21.5px)", color: C.goldFill }}>{NEXT ? "Reserve Your Seat" : "Get Priority Access"}<CtaArrow /></span>
     </a>
     {note && <p style={{ fontSize: 13.5, color: C.text3, margin: "13px 0 0" }}>
-      Free. Limited to {EVENT.seats} owners. A $250 deposit holds your seat, and you get it back when you walk in.</p>}
+      {NEXT
+        ? `Free. Limited to ${EVENT.seats} owners. A $250 deposit holds your seat, and you get it back when you walk in.`
+        : "No deposit now. The priority list hears first when the date is set, with 48 hours to claim a seat."}</p>}
   </div>
 );
 
@@ -626,10 +633,11 @@ export default function WorkshopPageCream() {
   const [clientCode] = useState(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("seat")));
   const [attribution] = useState(readAttribution);
   const counts = useWorkshopCounts();
-  const [pick, setPick] = useState({ id: WORKSHOPS[0].id, kind: null });
-  const event = WORKSHOPS.find(w => w.id === pick.id) || WORKSHOPS[0];
-  /* Until a card is picked, the form is for the first dated workshop. */
-  const kind = pick.kind || (clientCode ? "client" : "seat");
+  const [pick, setPick] = useState({ id: (NEXT || UPCOMING[0]).id, kind: null });
+  const event = UPCOMING.find(w => w.id === pick.id) || NEXT || UPCOMING[0];
+  /* Until a card is picked, the form is for the next dated workshop, or the next
+     quarter's priority list when no date is set. */
+  const kind = pick.kind || (!event.date ? "priority" : clientCode ? "client" : "seat");
   const short = kind === "priority" || kind === "waitlist";
   const choose = (id, k) => { setPick({ id, kind: k }); setState("idle"); setTimeout(toFields, 30); };
   const [openQ, setOpenQ] = useState(null);   /* all closed until clicked */
@@ -847,7 +855,7 @@ export default function WorkshopPageCream() {
             </p>
             <div style={{ margin: "32px 0 0" }}><CTA /></div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))", gap: 10, maxWidth: 860, margin: "32px auto 0", textAlign: "left" }}>
-              <Meta k="Date" v={EVENT.date || "Announced soon"} />
+              <Meta k="Date" v={EVENT.date || `${UPCOMING[0].quarter} - date announced soon`} />
               <Meta k="Time" v={EVENT.time} note="Happy Hour afterwards - food and drinks covered" />
               {EVENT.venueConfirmed
                 ? <Meta k="Where" v={<>{EVENT.venueLine1}<br />{EVENT.venueLine2}</>} href={EVENT.mapUrl} note="Tap for directions" />
@@ -872,7 +880,9 @@ export default function WorkshopPageCream() {
         <Sec id="dates" style={{ scrollMarginTop: 16, paddingBottom: "clamp(10px,2vw,20px)" }}>
           <div style={wrap}>
             <Head kicker="Upcoming workshops" align="center"
-              sub={clientCode
+              sub={!NEXT
+                ? "Get priority access to the next workshops. You hear first, with 48 hours to claim a seat before each date goes public."
+                : clientCode
                 ? "Client reservation: pick the workshop you want. No deposit for clients."
                 : "Reserve a seat at the next workshop, or get priority access to the two after it before their dates go public."}>
               One room a quarter, <span style={EM}>twenty owners</span>

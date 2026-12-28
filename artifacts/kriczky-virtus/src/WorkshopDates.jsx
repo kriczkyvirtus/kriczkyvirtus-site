@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { WORKSHOPS, SEAT_CAP, statusOf } from "./workshopEvents.js";
+import { upcomingWorkshops, SEAT_CAP, statusOf } from "./workshopEvents.js";
 
 /* ═══════════════════════════════════════════════════════════════
    The "Upcoming workshops" cards on /workshop-rh.
@@ -36,7 +36,7 @@ const toneOf = (s) => s.kind === "priority" ? T.cyan : s.kind === "waitlist" ? T
 export default function WorkshopDates({ counts, picked, onPick, client = false }) {
   return (
     <div className="wdates">
-      {WORKSHOPS.map(w => {
+      {upcomingWorkshops().map(w => {
         const s = statusOf(w, counts);
         const t = toneOf(s);
         const on = picked === w.id;

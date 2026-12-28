@@ -19,7 +19,13 @@ export const WORKSHOPS = [
     short: "Fri, Dec 11", long: "Friday, December 11, 2026", time: "Noon – 5:00 PM" },
   { id: "2027q1", quarter: "Q1 2027", date: null },
   { id: "2027q2", quarter: "Q2 2027", date: null },
+  { id: "2027q3", quarter: "Q3 2027", date: null },
 ];
+
+/* What /workshop-rh shows. A workshop leaves the page by itself the day after it
+   happens (Eastern time). Its line stays in the list above because check-in uses it. */
+const todayET = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+export const upcomingWorkshops = (today = todayET()) => WORKSHOPS.filter(w => !w.date || w.date >= today).slice(0, 3);
 
 /* What a card shows, from the live counts. counts === null (not loaded, or the
    count couldn't be read) never shows a number - just "Open". */

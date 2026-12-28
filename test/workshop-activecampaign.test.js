@@ -102,7 +102,7 @@ test("priority reservation gets only its priority tag", async () => {
 test("waitlist joins its waitlist and the priority list of every Date TBA workshop", async () => {
   calls.length = 0;
   const realFetch = global.fetch;
-  const ids = { "workshop-2026q4-waitlist": "98", "workshop-2027q1-priority": "99", "workshop-2027q2-priority": "100" };
+  const ids = { "workshop-2026q4-waitlist": "98", "workshop-2027q1-priority": "99", "workshop-2027q2-priority": "100", "workshop-2027q3-priority": "104" };
   global.fetch = async (url, options = {}) => {
     calls.push({ url: String(url), body: options.body && JSON.parse(options.body) });
     const u = String(url);
@@ -118,7 +118,7 @@ test("waitlist joins its waitlist and the priority list of every Date TBA worksh
   });
   global.fetch = realFetch;
   const tagged = calls.filter(c => c.url.endsWith("/contactTags")).map(c => String(c.body.contactTag.tag));
-  assert.deepEqual(tagged, ["98", "99", "100"]);
+  assert.deepEqual(tagged, ["98", "99", "100", "104"]);
 });
 
 test("business name is written to field 18 when a form sends one", async () => {
