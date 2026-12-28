@@ -76,6 +76,15 @@
       ]
     },
     {
+      "source": "/work-with-us(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/spotlight-(.*)",
       "headers": [
         {
@@ -114,6 +123,10 @@
     {
       "source": "/acq-vantage-bonus-flyer",
       "destination": "/acq-vantage-bonus-flyer.html"
+    },
+    {
+      "source": "/work-with-us",
+      "destination": "/work-with-us.html"
     },
     {
       "source": "/(.*)",
