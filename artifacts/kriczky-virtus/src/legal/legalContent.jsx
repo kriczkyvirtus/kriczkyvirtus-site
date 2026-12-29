@@ -64,12 +64,15 @@ export const TERMS = [
     body: [
       "Ticket prices, deposits, and any refund or guarantee terms for an event are shown on its event page or checkout when you register. Those terms apply to that registration. Payments are processed by our payment providers.",
       "Seats are limited and are confirmed only once any required deposit or ticket is paid. We may change an event's date, time, venue, speakers or agenda. If we cancel an event, we will refund what you paid for it or, if you prefer, move your seat to a later date.",
+      "Owners' Roundtables: non-member tickets are for owners of businesses with $1 million or more in annual revenue. Each ticket admits one owner to one roundtable. If you buy a ticket and your business does not meet that requirement, we may cancel the ticket and refund it in full. Seats for members are included in their membership. We may stop selling non-member tickets and limit roundtables to members at any time, but we will honor any ticket already paid for or refund it in full.",
+      "Owners' Roundtable refund guarantee: if you attend a roundtable on a non-member ticket and do not feel you received at least $200 worth of value, tell a member of our team in person before you leave the event and we will refund the full ticket price to your original payment method. This guarantee applies only if you attend, and requests made after you leave the event are not covered by it.",
+      "If you cannot attend a roundtable you have a ticket for: email growth@kriczkyvirtus.com at least 48 hours before it starts and we will move your ticket to the next roundtable. If you tell us later than that, or do not attend, the ticket is not moved or refunded.",
     ],
   },
   {
     id: "events",
     title: "In-person events",
-    intro: "These terms apply to every in-person event Kriczky Virtus hosts, including workshops and happy hours. Every attendee accepts them again at check-in.",
+    intro: "These terms apply to every in-person event Kriczky Virtus hosts, including workshops, Owners' Roundtables and happy hours. Every attendee accepts them again at check-in.",
     events: true,
   },
   {

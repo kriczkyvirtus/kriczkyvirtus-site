@@ -85,6 +85,15 @@
       ]
     },
     {
+      "source": "/roundtable(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/spotlight-(.*)",
       "headers": [
         {
@@ -127,6 +136,10 @@
     {
       "source": "/work-with-us",
       "destination": "/work-with-us.html"
+    },
+    {
+      "source": "/roundtable",
+      "destination": "/roundtable.html"
     },
     {
       "source": "/(.*)",

@@ -191,6 +191,12 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ success: true });
     }
 
+    /* Owners' Roundtable form (/roundtable): see lib/roundtable.js */
+    if (tool === "roundtable-registration") {
+      const result = await require("../lib/roundtable").register(req.body);
+      return res.status(result.status).json(result.body);
+    }
+
     if (!name || !email) {
       return res.status(400).json({ error: "Missing required fields: name, email" });
     }
