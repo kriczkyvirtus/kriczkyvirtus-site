@@ -6,6 +6,8 @@
 // page never shows a number someone typed in. Cached for two minutes per instance.
 // If ActiveCampaign can't be reached the endpoint answers 503 and the page falls
 // back to "Open" with no number.
+//
+// GET /api/workshop-seats?roundtable=<eventId> → the counter on /roundtable (lib/roundtable-seats.js).
 
 const { WORKSHOP_DATES } = require("../lib/workshop-events");
 
@@ -39,6 +41,7 @@ async function loadCounts() {
 
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  if (req.query?.roundtable !== undefined) return require("../lib/roundtable-seats").handler(req, res);
   if (!process.env.ACTIVECAMPAIGN_URL || !process.env.ACTIVECAMPAIGN_KEY) {
     return res.status(503).json({ error: "Counts unavailable" });
   }
